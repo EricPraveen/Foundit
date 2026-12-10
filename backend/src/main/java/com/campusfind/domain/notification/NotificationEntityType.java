@@ -4,5 +4,6 @@ public enum NotificationEntityType {
     FOUND_ITEM,
     CLAIM,
     LOST_REPORT,
-    REPUTATION
+    REPUTATION,
+    MATCH
 }

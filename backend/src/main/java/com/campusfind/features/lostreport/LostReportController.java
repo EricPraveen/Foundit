@@ -1,9 +1,11 @@
 package com.campusfind.features.lostreport;
 
+import com.campusfind.domain.lostreport.LostReportStatus;
 import com.campusfind.features.lostreport.dto.CancelLostReportRequest;
 import com.campusfind.features.lostreport.dto.CreateLostReportRequest;
 import com.campusfind.features.lostreport.dto.LostReportImageResponse;
 import com.campusfind.features.lostreport.dto.LostReportResponse;
+import com.campusfind.features.lostreport.dto.PublicLostItemResponse;
 import com.campusfind.features.lostreport.dto.ResolveLostReportRequest;
 import com.campusfind.features.lostreport.dto.UpdateLostReportRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,10 +14,13 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +55,40 @@ public class LostReportController {
             @Valid @RequestBody CreateLostReportRequest request) {
         LostReportResponse response = lostReportService.createLostReport(principal.getName(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    private static final Set<String> ALLOWED_PUBLIC_SORT_FIELDS = Set.of("lostAt", "createdAt", "title");
+
+    @GetMapping("/public")
+    @Operation(summary = "Browse anonymized lost items", description = "Shared university discovery endpoint for authenticated users. Excludes student personal details, private identifiers, and cancelled reports.")
+    public ResponseEntity<Page<PublicLostItemResponse>> browsePublicLostItems(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) UUID locationId,
+            @RequestParam(required = false) Instant fromDate,
+            @RequestParam(required = false) Instant toDate,
+            @RequestParam(required = false) LostReportStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "lostAt,desc") String sort) {
+        String[] sortParts = sort.split(",");
+        String requestedProperty = sortParts[0];
+        String property = ALLOWED_PUBLIC_SORT_FIELDS.contains(requestedProperty) ? requestedProperty : "lostAt";
+        Sort.Direction direction = sortParts.length > 1 && sortParts[1].equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, 50));
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, property));
+        return ResponseEntity.ok(
+                lostReportService.getPublicLostItems(query, categoryId, locationId, fromDate, toDate, status, pageable));
+    }
+
+    @GetMapping("/public/{id}")
+    @Operation(summary = "Get anonymized lost item public details", description = "Returns safe public lost item details without owner identity or private fields.")
+    public ResponseEntity<PublicLostItemResponse> getPublicLostReportById(@PathVariable UUID id) {
+        return ResponseEntity.ok(lostReportService.getPublicLostReportById(id));
     }
 
     @GetMapping

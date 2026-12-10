@@ -16,6 +16,7 @@ vi.mock('@/features/dashboard/services/dashboardService', () => ({
     getMyFoundReports: vi.fn(),
     getMyLostReports: vi.fn(),
     getMyClaims: vi.fn(),
+    getMyMatches: vi.fn(),
     getReputationBalance: vi.fn(),
     getRecentReputationTransactions: vi.fn(),
   },
@@ -139,6 +140,16 @@ describe('DashboardPage Component', () => {
     vi.mocked(dashboardService.getMyFoundReports).mockResolvedValue(mockFoundReports);
     vi.mocked(dashboardService.getMyLostReports).mockResolvedValue(mockLostReports);
     vi.mocked(dashboardService.getMyClaims).mockResolvedValue(mockClaims);
+    vi.mocked(dashboardService.getMyMatches).mockResolvedValue({
+      content: [],
+      totalElements: 1,
+      totalPages: 1,
+      size: 5,
+      number: 0,
+      first: true,
+      last: true,
+      empty: false,
+    });
     vi.mocked(dashboardService.getReputationBalance).mockResolvedValue(mockReputationBalance);
     vi.mocked(dashboardService.getRecentReputationTransactions).mockResolvedValue(mockReputationTransactions);
     vi.mocked(categoryService.getActiveCategories).mockResolvedValue([]);

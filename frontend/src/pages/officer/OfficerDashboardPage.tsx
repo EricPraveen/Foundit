@@ -27,17 +27,17 @@ export const OfficerDashboardPage: React.FC = () => {
 
   return (
     <PageContainer>
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      {/* Editorial Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-8 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Security Officer Operational Console
-            </h1>
-            <Badge variant="default">Officer Portal</Badge>
+          <div className="flex items-center gap-2 mb-2">
+            <Badge variant="brand" size="sm" dot>Officer Portal</Badge>
           </div>
-          <p className="text-sm text-slate-500 flex items-center gap-1.5">
-            <Building2 className="h-4 w-4 text-slate-400" />
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            Security Officer Operational Console
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)] flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-[var(--accent-orange)]" />
             <span>
               {data?.officeName || 'Central Security Office'} &bull; Custody Safe, Review Desk & Collection
             </span>
@@ -75,27 +75,27 @@ export const OfficerDashboardPage: React.FC = () => {
       {/* Metrics Grid */}
       {data && (
         <div className="space-y-6">
-          {/* Action-Required Highlights Banner */}
+          {/* Action-Required Dark Charcoal Highlight Banner */}
           {(data.pendingHandovers > 0 || data.pendingClaims > 0 || data.pendingCollection > 0) && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-4">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+            <div className="rounded-[22px] border border-[#2D3944] bg-[var(--bg-dark)] text-[#F7F2EA] p-5 sm:p-6">
+              <div className="flex items-center justify-between flex-wrap gap-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-dark-surface)] text-[var(--accent-orange)] border border-white/10">
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-amber-950">
+                    <h3 className="text-sm font-semibold text-[#FFFCF7]">
                       Triage Queue Action Required
                     </h3>
-                    <p className="text-xs text-amber-800">
+                    <p className="text-xs text-[#B4ADA4] mt-0.5">
                       {data.pendingHandovers} handover(s) to verify &bull; {data.pendingClaims} claim(s) under review &bull; {data.pendingCollection} item(s) awaiting collection
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   {data.pendingHandovers > 0 && (
                     <Link to={ROUTES.OFFICER.HANDOVERS}>
-                      <Button size="sm" variant="outline" className="bg-white">
+                      <Button size="sm" variant="secondary">
                         Review Handovers
                       </Button>
                     </Link>
@@ -115,80 +115,80 @@ export const OfficerDashboardPage: React.FC = () => {
           {/* Operational Metrics Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Available Items */}
-            <Card hoverable className="border-emerald-200">
+            <Card hoverable>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Available in Catalog</CardDescription>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Available in Custody</CardDescription>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-orange)]">
                     <Layers className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-3xl font-extrabold text-emerald-950">
+                <CardTitle className="text-4xl font-bold tabular-nums">
                   {data.availableItems}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
-                  Verified items physically in safe and visible in public student browse.
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Verified items physically in custody and active for rule-based matching.
                 </p>
               </CardContent>
             </Card>
 
             {/* Pending Handovers */}
-            <Card hoverable className="border-amber-200">
+            <Card hoverable>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Pending Handovers</CardDescription>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Pending Handovers</CardDescription>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-orange)]">
                     <ShieldAlert className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-3xl font-extrabold text-amber-950">
+                <CardTitle className="text-4xl font-bold text-[var(--accent-orange)] tabular-nums">
                   {data.pendingHandovers}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Student reports awaiting physical receipt confirmation at office.
                 </p>
               </CardContent>
             </Card>
 
             {/* Pending Claims */}
-            <Card hoverable className="border-sky-200">
+            <Card hoverable>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Pending Claims</CardDescription>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-100 text-sky-800">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Pending Claims</CardDescription>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                     <ClipboardCheck className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-3xl font-extrabold text-sky-950">
+                <CardTitle className="text-4xl font-bold tabular-nums">
                   {data.pendingClaims}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Ownership claims awaiting Student ID and evidence evaluation.
                 </p>
               </CardContent>
             </Card>
 
             {/* Pending Collections */}
-            <Card hoverable className="border-purple-200">
+            <Card hoverable>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Pending Collections</CardDescription>
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 text-purple-800">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Pending Collections</CardDescription>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-orange)]">
                     <PackageCheck className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-3xl font-extrabold text-purple-950">
+                <CardTitle className="text-4xl font-bold tabular-nums">
                   {data.pendingCollection}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Approved claims awaiting physical claimant handover at office.
                 </p>
               </CardContent>
@@ -200,17 +200,17 @@ export const OfficerDashboardPage: React.FC = () => {
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Returned Items</CardDescription>
-                  <div className="flex h-7 w-7 items-center justify-center rounded bg-slate-100 text-slate-700">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Returned Items</CardDescription>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                     <Archive className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-2xl font-bold text-slate-900">
+                <CardTitle className="text-3xl font-bold tabular-nums">
                   {data.returnedItems}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Items physically reunited with verified claimants.
                 </p>
               </CardContent>
@@ -219,17 +219,17 @@ export const OfficerDashboardPage: React.FC = () => {
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Active Lost Reports</CardDescription>
-                  <div className="flex h-7 w-7 items-center justify-center rounded bg-slate-100 text-slate-700">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Active Lost Reports</CardDescription>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                     <FileQuestion className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-2xl font-bold text-slate-900">
+                <CardTitle className="text-3xl font-bold tabular-nums">
                   {data.activeLostReports}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Private lost reports registered within designated office scope.
                 </p>
               </CardContent>
@@ -238,17 +238,17 @@ export const OfficerDashboardPage: React.FC = () => {
             <Card>
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardDescription>Unclaimed Custody Items</CardDescription>
-                  <div className="flex h-7 w-7 items-center justify-center rounded bg-slate-100 text-slate-700">
+                  <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Unclaimed Custody Items</CardDescription>
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                     <Shield className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-2xl font-bold text-slate-900">
+                <CardTitle className="text-3xl font-bold tabular-nums">
                   {data.unclaimedItems}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-0">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[var(--text-secondary)]">
                   Past threshold without confirmed claims; stored per university policy.
                 </p>
               </CardContent>
@@ -257,7 +257,7 @@ export const OfficerDashboardPage: React.FC = () => {
 
           {/* Quick Action Navigation Panels */}
           <div className="pt-4">
-            <h2 className="text-base font-semibold text-slate-900 mb-3">
+            <h2 className="text-lg font-bold text-[var(--text-primary)] mb-3 tracking-tight">
               Officer Operations Modules
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

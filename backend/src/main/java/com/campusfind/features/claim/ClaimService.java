@@ -5,6 +5,7 @@ import com.campusfind.domain.claim.ClaimStatus;
 import com.campusfind.domain.claim.EvidenceType;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
+import com.campusfind.domain.lostreport.LostReportStatus;
 import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.claim.dto.ApproveClaimRequest;
 import com.campusfind.features.claim.dto.ClaimEvidenceResponse;
@@ -19,11 +20,13 @@ import com.campusfind.common.event.ClaimSubmittedEvent;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.ClaimEvidenceEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
+import com.campusfind.infrastructure.persistence.entity.ItemMatchEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficerProfileEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
 import com.campusfind.infrastructure.persistence.repository.ClaimEvidenceRepository;
 import com.campusfind.infrastructure.persistence.repository.ClaimRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
+import com.campusfind.infrastructure.persistence.repository.ItemMatchRepository;
 import com.campusfind.infrastructure.persistence.repository.SecurityOfficerProfileRepository;
 import com.campusfind.infrastructure.persistence.repository.UserRepository;
 import com.campusfind.infrastructure.storage.StorageService;
@@ -57,6 +60,7 @@ public class ClaimService {
     private final ClaimRepository claimRepository;
     private final ClaimEvidenceRepository claimEvidenceRepository;
     private final FoundItemRepository foundItemRepository;
+    private final ItemMatchRepository itemMatchRepository;
     private final UserRepository userRepository;
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final StorageService storageService;
@@ -68,6 +72,7 @@ public class ClaimService {
             ClaimRepository claimRepository,
             ClaimEvidenceRepository claimEvidenceRepository,
             FoundItemRepository foundItemRepository,
+            ItemMatchRepository itemMatchRepository,
             UserRepository userRepository,
             SecurityOfficerProfileRepository securityOfficerProfileRepository,
             StorageService storageService,
@@ -77,12 +82,41 @@ public class ClaimService {
         this.claimRepository = claimRepository;
         this.claimEvidenceRepository = claimEvidenceRepository;
         this.foundItemRepository = foundItemRepository;
+        this.itemMatchRepository = itemMatchRepository;
         this.userRepository = userRepository;
         this.securityOfficerProfileRepository = securityOfficerProfileRepository;
         this.storageService = storageService;
         this.storageBucket = storageBucket;
         this.eventPublisher = eventPublisher;
         this.auditService = auditService;
+    }
+
+    @Transactional
+    public ClaimResponse submitClaimForMatch(
+            UUID matchId,
+            String studentEmail,
+            String indexNumber,
+            String ownershipDescription,
+            MultipartFile studentIdCard,
+            MultipartFile ownershipProof,
+            MultipartFile additionalProof) {
+        UserEntity student = getUserByEmail(studentEmail);
+        ItemMatchEntity match = itemMatchRepository.findByIdAndLostReportStudentId(matchId, student.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found: " + matchId));
+
+        if (match.getLostReport().getStatus() == LostReportStatus.CANCELLED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot submit a claim for a cancelled lost report");
+        }
+
+        return submitClaim(
+                match.getFoundItem().getId(),
+                studentEmail,
+                indexNumber,
+                ownershipDescription,
+                studentIdCard,
+                ownershipProof,
+                additionalProof
+        );
     }
 
     @Transactional
@@ -100,15 +134,21 @@ public class ClaimService {
         FoundItemEntity foundItem = foundItemRepository.findById(foundItemId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + foundItemId));
 
+        // The finder cannot submit an ownership claim on the item they reported finding
+        if (foundItem.getFinder().getId().equals(student.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot submit a claim for an item you reported finding");
+        }
+
         // Found Item must be verified and in AVAILABLE status
         if (foundItem.getHandoverStatus() != HandoverStatus.CONFIRMED ||
                 foundItem.getAvailabilityStatus() != ItemAvailabilityStatus.AVAILABLE) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
         }
 
-        // The finder cannot submit an ownership claim on the item they reported finding
-        if (foundItem.getFinder().getId().equals(student.getId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot submit a claim for an item you reported finding");
+        // Only the owner of a matching Lost Report may submit a claim
+        if (itemMatchRepository.findByLostReportStudentIdAndFoundItemId(student.getId(), foundItemId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Access denied: Only students with a matching lost report may submit a claim for this item");
         }
 
         // Check for existing active or approved claim by this student on this item

@@ -53,10 +53,9 @@ export const claimService = {
   },
 
   /**
-   * Submits an ownership claim against an available found item.
+   * Builds validated multipart FormData for claim submission.
    */
-  async submitClaim(foundItemId: string, payload: SubmitClaimPayload): Promise<ClaimResponse> {
-    // Validate evidence files before submitting
+  buildClaimFormData(payload: SubmitClaimPayload): FormData {
     validateEvidenceFile(payload.studentIdCard, 'Student ID Card');
     validateEvidenceFile(payload.ownershipProof, 'Ownership Proof');
 
@@ -74,6 +73,22 @@ export const claimService = {
       formData.append('additionalProof', payload.additionalProof);
     }
 
+    return formData;
+  },
+
+  /**
+   * Submits an ownership claim against a potential match for the student's Lost Report.
+   */
+  async submitClaimForMatch(matchId: string, payload: SubmitClaimPayload): Promise<ClaimResponse> {
+    const formData = this.buildClaimFormData(payload);
+    return apiClient.upload<ClaimResponse>(`/matches/${matchId}/claims`, formData);
+  },
+
+  /**
+   * Submits an ownership claim against an available found item.
+   */
+  async submitClaim(foundItemId: string, payload: SubmitClaimPayload): Promise<ClaimResponse> {
+    const formData = this.buildClaimFormData(payload);
     return apiClient.upload<ClaimResponse>(`/found-items/${foundItemId}/claims`, formData);
   },
 

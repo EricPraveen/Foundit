@@ -19,7 +19,7 @@ describe('Application Layouts', () => {
 
       expect(screen.getByText('CampusFind')).toBeInTheDocument();
       expect(screen.getByText('University Lost & Found')).toBeInTheDocument();
-      expect(screen.getByText('Browse Items')).toBeInTheDocument();
+      expect(screen.getByText('Browse Lost Items')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Log in/i })).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /Register/i })).toBeInTheDocument();
       expect(screen.getByText(/University of Moratuwa Central Security Office/i)).toBeInTheDocument();
@@ -84,12 +84,18 @@ describe('Application Layouts', () => {
       expect(screen.getByText('student@uom.lk')).toBeInTheDocument();
       expect(screen.getByText('Student')).toBeInTheDocument();
 
-      // Navigation links
+      // Student Navigation links
       expect(screen.getByText('Dashboard')).toBeInTheDocument();
-      expect(screen.getByText('Browse Found Items')).toBeInTheDocument();
-      expect(screen.getByText('My Lost Reports')).toBeInTheDocument();
+      expect(screen.getByText('Report Found Item')).toBeInTheDocument();
+      expect(screen.getByText('My Found Reports')).toBeInTheDocument();
+      expect(screen.getByText('Report Lost Item')).toBeInTheDocument();
+      expect(screen.getByText('My Lost Items')).toBeInTheDocument();
+      expect(screen.getByText('Browse Lost Items')).toBeInTheDocument();
+      expect(screen.getByText('Potential Matches')).toBeInTheDocument();
       expect(screen.getByText('My Claims')).toBeInTheDocument();
-      expect(screen.getByText('Profile & Reputation')).toBeInTheDocument();
+      expect(screen.getByText('Notifications')).toBeInTheDocument();
+      expect(screen.getByText('Profile')).toBeInTheDocument();
+      expect(screen.queryByText('Browse Found Items')).not.toBeInTheDocument();
 
       // Officer/Admin groups shouldn't be rendered for a Student
       expect(screen.queryByText('Security Office')).not.toBeInTheDocument();

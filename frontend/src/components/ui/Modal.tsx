@@ -63,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#19242C]/65 backdrop-blur-xs transition-opacity"
         onClick={closeOnOutsideClick ? onClose : undefined}
         aria-hidden="true"
       />
@@ -72,26 +72,26 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         ref={modalRef}
         className={cn(
-          'relative w-full rounded-xl bg-white shadow-2xl transition-all my-8 max-h-[90vh] flex flex-col z-10',
+          'relative w-full rounded-[24px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl transition-all my-8 max-h-[90vh] flex flex-col z-10 overflow-hidden',
           sizeClasses[size],
           className
         )}
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between border-b border-slate-100 p-5 sm:p-6">
+          <div className="flex items-start justify-between border-b border-[var(--border-subtle)] p-5 sm:p-6 bg-[var(--bg-secondary)]/55">
             <div>
               {title && (
-                <h2 className="text-lg font-bold text-slate-900 tracking-tight">{title}</h2>
+                <h2 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">{title}</h2>
               )}
               {description && (
-                <p className="mt-1 text-xs text-slate-500 leading-relaxed">{description}</p>
+                <p className="mt-1 text-xs text-[var(--text-secondary)] leading-relaxed">{description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-campus-600 transition-colors"
+              className="rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)] transition-colors"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />

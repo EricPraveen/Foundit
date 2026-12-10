@@ -103,7 +103,7 @@ describe('ProfilePage Component', () => {
       expect(screen.getAllByText('kamal@uom.lk').length).toBeGreaterThan(0);
       expect(screen.getByText('+94771234567')).toBeInTheDocument();
       expect(screen.getByText('ACTIVE')).toBeInTheDocument();
-      expect(screen.getByText('Verified University Email')).toBeInTheDocument();
+      expect(screen.queryByText('Verified University Email')).not.toBeInTheDocument();
     });
   });
 

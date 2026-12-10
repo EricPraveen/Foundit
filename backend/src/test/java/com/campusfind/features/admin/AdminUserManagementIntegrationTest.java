@@ -131,16 +131,19 @@ class AdminUserManagementIntegrationTest {
     }
 
     @Test
-    @DisplayName("Cannot activate an unverified account (400 Bad Request)")
-    void testUpdateUserStatus_FailsToActivateUnverifiedUser() throws Exception {
-        UpdateUserStatusRequest request = new UpdateUserStatusRequest(UserStatus.ACTIVE, "Attempting activation");
+    @DisplayName("Super Admin can activate a deactivated account without email verification")
+    void testUpdateUserStatus_ActivatesUserWithoutEmailVerification() throws Exception {
+        UpdateUserStatusRequest request = new UpdateUserStatusRequest(UserStatus.ACTIVE, "Activating student account");
 
         mockMvc.perform(patch("/api/v1/admin/users/" + studentUnverified.getId() + "/status")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message", equalTo("Cannot activate an unverified account. The user must verify their university email address first.")));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", equalTo("ACTIVE")));
+
+        UserEntity updated = userRepository.findById(studentUnverified.getId()).orElseThrow();
+        assertEquals(UserStatus.ACTIVE, updated.getStatus());
     }
 
     @Test

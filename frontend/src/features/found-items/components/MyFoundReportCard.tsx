@@ -139,10 +139,10 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
   const canUploadMore = isPending && imagesCount < MAX_IMAGES_PER_ITEM;
 
   return (
-    <Card className={`border-slate-200 shadow-xs hover:border-slate-300 transition-colors ${className}`}>
-      <CardContent className="p-5">
+    <Card className={`rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento hover:shadow-bento-hover transition-all ${className}`}>
+      <CardContent className="p-5 sm:p-6">
         {/* Header & Badges */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2 flex-wrap">
             {renderHandoverBadge(report.handoverStatus)}
             {renderAvailabilityBadge(report.availabilityStatus)}
@@ -150,50 +150,50 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
               {report.categoryName}
             </Badge>
           </div>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-slate-400 dark:text-slate-500">
             Reported {new Date(report.createdAt).toLocaleDateString()}
           </span>
         </div>
 
         {/* Title & Description */}
         <div className="mt-3">
-          <h3 className="text-base font-bold text-slate-900">{report.title}</h3>
-          <p className="mt-1 text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{report.title}</h3>
+          <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
             {report.description}
           </p>
         </div>
 
-        {/* Location & Metadata */}
-        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 rounded-lg p-3">
+        {/* Location & Metadata (Bento style) */}
+        <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-300 bg-slate-50/70 dark:bg-slate-800/40 rounded-xl p-3.5 border border-slate-200/60 dark:border-slate-700/60">
           <div className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
+            <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              <strong>Found at:</strong> {report.locationName}
+              <strong className="text-slate-700 dark:text-slate-200">Found at:</strong> {report.locationName}
               {report.specificLocation ? ` (${report.specificLocation})` : ''}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-slate-400 shrink-0" />
+            <Calendar className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              <strong>Found time:</strong> {formattedDate}
+              <strong className="text-slate-700 dark:text-slate-200">Found time:</strong> {formattedDate}
             </span>
           </div>
-          <div className="flex items-center gap-2 sm:col-span-2">
-            <Building2 className="h-4 w-4 text-campus-700 shrink-0" />
+          <div className="flex items-center gap-2 sm:col-span-2 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
+            <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              <strong>Designated Custody Office:</strong> {report.designatedSecurityOfficeName}
+              <strong className="text-slate-700 dark:text-slate-200">Designated Custody Office:</strong> {report.designatedSecurityOfficeName}
             </span>
           </div>
         </div>
 
         {/* Handover Guidance Alert for Pending Items */}
         {isPending && (
-          <div className="mt-3 rounded-md bg-amber-50/80 border border-amber-200 p-3 text-xs text-amber-900">
-            <div className="flex items-start gap-2">
-              <Clock className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+          <div className="mt-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 text-xs text-amber-900 dark:text-amber-200">
+            <div className="flex items-start gap-2.5">
+              <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-amber-950">Next Step: Physical Handover Required</p>
-                <p className="mt-0.5 text-amber-800 leading-relaxed">
+                <p className="font-semibold text-amber-950 dark:text-amber-100">Next Step: Physical Handover Required</p>
+                <p className="mt-0.5 text-amber-800 dark:text-amber-300 leading-relaxed">
                   This report is currently unconfirmed and hidden from the public catalog. Please hand over
                   the item to an officer at the <strong>{report.designatedSecurityOfficeName}</strong>. Once
                   verified, it becomes available and your reputation points will be awarded.
@@ -205,27 +205,27 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
 
         {/* Officer Verification Notes if Confirmed */}
         {isConfirmed && report.officerNotes && (
-          <div className="mt-3 rounded-md bg-emerald-50/80 border border-emerald-200 p-3 text-xs text-emerald-900">
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="mt-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-emerald-950">
+                <p className="font-semibold text-emerald-950 dark:text-emerald-100">
                   Verified by Officer {report.receivingOfficerName || ''}
                 </p>
-                <p className="mt-0.5 text-emerald-800 italic">"{report.officerNotes}"</p>
+                <p className="mt-0.5 text-emerald-800 dark:text-emerald-300 italic">"{report.officerNotes}"</p>
               </div>
             </div>
           </div>
         )}
 
         {/* Photo Gallery & Upload Section */}
-        <div className="mt-4 pt-3 border-t border-slate-100">
-          <div className="flex items-center justify-between text-xs mb-2">
-            <span className="font-medium text-slate-700">
+        <div className="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between text-xs mb-2.5">
+            <span className="font-medium text-slate-700 dark:text-slate-300">
               Attached Photos ({imagesCount}/{MAX_IMAGES_PER_ITEM})
             </span>
             {canUploadMore && (
-              <label className="cursor-pointer text-campus-800 hover:text-campus-950 font-medium inline-flex items-center gap-1">
+              <label className="cursor-pointer text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium inline-flex items-center gap-1.5 transition-colors">
                 {isUploading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -250,27 +250,31 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
             </Alert>
           )}
 
+          {/* Photos thumbnail preview */}
           {imagesCount > 0 ? (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {report.images.map((img) => (
-                <div key={img.id} className="relative group/thumb rounded-md overflow-hidden border border-slate-200">
+                <div
+                  key={img.id}
+                  className="group relative h-16 w-16 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+                >
                   <img
                     src={resolveImageUrl(img.publicUrl)}
-                    alt={img.originalFilename || 'Item photo'}
-                    className="h-16 w-16 object-cover"
+                    alt={img.originalFilename || 'Found item photo'}
+                    className="h-full w-full object-cover"
                   />
                   {isPending && onDeleteImage && (
                     <button
                       type="button"
                       aria-label="Delete image"
-                      disabled={deletingImageId === img.id}
                       onClick={() => handleDeleteImage(img.id)}
-                      className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover/thumb:opacity-100 transition-opacity focus:opacity-100"
+                      disabled={deletingImageId === img.id}
+                      className="absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
                     >
                       {deletingImageId === img.id ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <Trash2 className="h-4 w-4 text-rose-300 hover:text-rose-100" />
+                        <Trash2 className="h-4 w-4 text-rose-300" />
                       )}
                     </button>
                   )}
@@ -278,21 +282,52 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-400 italic">No photos attached yet.</p>
+            <p className="text-xs text-slate-400 dark:text-slate-500 italic">No photos attached</p>
           )}
         </div>
 
+        {/* Cancel Confirmation Prompt */}
+        {showCancelConfirm && (
+          <div className="mt-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/20 p-3.5 text-xs text-rose-900 dark:text-rose-200">
+            <p className="font-semibold text-rose-950 dark:text-rose-100">Cancel this report?</p>
+            <p className="mt-0.5 text-rose-800 dark:text-rose-300">
+              This action cannot be undone. You will not receive reputation points for this item.
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  setShowCancelConfirm(false);
+                  if (onCancel) onCancel(report.id);
+                }}
+                disabled={isActionLoading}
+              >
+                Yes, Cancel
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCancelConfirm(false)}
+                disabled={isActionLoading}
+              >
+                No
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Action Buttons */}
-        <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2">
             {onViewDetails && (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={() => onViewDetails(report.id)}
                 leftIcon={<Eye className="h-3.5 w-3.5" />}
               >
-                View
+                View Details
               </Button>
             )}
 
@@ -301,51 +336,24 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={() => onEdit(report)}
-                disabled={isActionLoading}
                 leftIcon={<Edit2 className="h-3.5 w-3.5" />}
+                disabled={isActionLoading}
               >
                 Edit
               </Button>
             )}
           </div>
 
-          {isPending && onCancel && (
-            <div>
-              {showCancelConfirm ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-rose-700 font-medium">Cancel this report?</span>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    disabled={isActionLoading}
-                    onClick={() => {
-                      onCancel(report.id);
-                      setShowCancelConfirm(false);
-                    }}
-                  >
-                    Yes, Cancel
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowCancelConfirm(false)}
-                  >
-                    No
-                  </Button>
-                </div>
-              ) : (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={isActionLoading}
-                  onClick={() => setShowCancelConfirm(true)}
-                  className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
-                  leftIcon={<Trash2 className="h-3.5 w-3.5" />}
-                >
-                  Cancel Report
-                </Button>
-              )}
-            </div>
+          {isPending && onCancel && !showCancelConfirm && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowCancelConfirm(true)}
+              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+              disabled={isActionLoading}
+            >
+              Cancel Report
+            </Button>
           )}
         </div>
       </CardContent>

@@ -6,7 +6,7 @@ Base path: `/api/v1/auth`
 
 - **Endpoint:** `POST /api/v1/auth/register`
 - **Access:** Public
-- **Institutional Rule:** Accepts only exact `@uom.lk` email addresses. Subdomains (`@student.uom.lk`) and lookalikes are strictly rejected.
+- **Institutional Rule:** Accepts only exact `@uom.lk` email addresses. Subdomains (`@eng.uom.lk`, `@student.uom.lk`) and lookalikes (`@uom.lk.example.com`, `@uom.lk.com`) are strictly rejected. Email verification is not required.
 - **Role Assignment:** Automatically assigns `STUDENT` role. Privileged roles (`SECURITY_OFFICER`, `SUPER_ADMIN`) cannot be registered publicly.
 - **Request Body:**
   ```json
@@ -17,37 +17,15 @@ Base path: `/api/v1/auth`
   }
   ```
 - **Responses:**
-  - `201 Created`: `{"message": "Registration successful. Please check your @uom.lk inbox to verify your account."}`
-  - `400 Bad Request`: Validation error or non-@uom.lk domain.
+  - `201 Created`: `{"message": "Registration successful. You may now log in with your @uom.lk account."}`
+  - `400 Bad Request`: Validation error or non-`@uom.lk` domain (`"Only University of Moratuwa email addresses (@uom.lk) are allowed."`).
   - `409 Conflict`: Email already registered.
 
-## 2. Verify Email
-
-- **Endpoint:** `GET /api/v1/auth/verify-email?token={token}`
-- **Access:** Public
-- **Security:** Single-use token, expires after 24 hours, stored as SHA-256 hash.
-- **Responses:**
-  - `200 OK`: `{"message": "Email successfully verified! You may now log in to Foundit."}`
-  - `400 Bad Request`: Invalid, expired, or reused token.
-
-## 3. Resend Verification Link
-
-- **Endpoint:** `POST /api/v1/auth/resend-verification`
-- **Access:** Public
-- **Request Body:**
-  ```json
-  {
-    "email": "student@uom.lk"
-  }
-  ```
-- **Responses:**
-  - `200 OK`: `{"message": "If an unverified account exists for this email, a new verification link has been sent."}` (Timing-safe generic response).
-
-## 4. Login
+## 2. Login
 
 - **Endpoint:** `POST /api/v1/auth/login`
 - **Access:** Public
-- **Pre-conditions:** Email must be verified and account must be active.
+- **Pre-conditions:** Email must match `@uom.lk` and account status must be `ACTIVE`. Email verification is not required.
 - **Request Body:**
   ```json
   {
@@ -70,10 +48,11 @@ Base path: `/api/v1/auth`
       }
     }
     ```
+  - `400 Bad Request`: Non-`@uom.lk` domain.
   - `401 Unauthorized`: Invalid email or password.
-  - `403 Forbidden`: Email not verified or account suspended.
+  - `403 Forbidden`: Account suspended or deactivated.
 
-## 5. Current User Profile
+## 3. Current User Profile
 
 - **Endpoint:** `GET /api/v1/auth/me`
 - **Access:** Authenticated (`Bearer <token>`)
@@ -81,7 +60,7 @@ Base path: `/api/v1/auth`
   - `200 OK`: `{"id": "...", "email": "...", "fullName": "...", "role": "..."}`
   - `401 Unauthorized`: Missing or invalid JWT.
 
-## 6. Role Authorization Rules
+## 4. Role Authorization Rules
 
 - Roles: `STUDENT`, `SECURITY_OFFICER`, `SUPER_ADMIN`
 - Server-side enforcement with Spring Security `@PreAuthorize("hasRole('...')")`.

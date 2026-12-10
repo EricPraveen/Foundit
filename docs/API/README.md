@@ -4,11 +4,12 @@ This directory contains the documented REST API contracts for the CampusFind (Fo
 
 ## Resource Families
 
-- [Authentication & Identity](AUTH.md): Registration, email verification, login, password management, and user profiles.
+- [Authentication & Identity](AUTH.md): Registration (`@uom.lk`), login, password management, and user profiles.
 - [Reference Data](REFERENCE_DATA.md): Public categories, locations, and security offices.
-- [Found Items](FOUND_ITEMS.md): Found item reporting, public catalog, and officer handover.
-- [Lost Reports](LOST_REPORTS.md): Private lost reports, student ownership, and officer search.
-- [Claims & Verification](CLAIMS.md): Claim submission, private evidence handling, and officer approvals.
+- [Found Items](FOUND_ITEMS.md): Found item reporting, finder custody tracking, and officer-only inventory browsing.
+- [Lost Reports](LOST_REPORTS.md): Private lost reports, anonymized shared Lost Items discovery, and officer search.
+- [Potential Matches](MATCHES.md): Rule-based matching between Lost Reports and Available Found Items.
+- [Claims & Verification](CLAIMS.md): Match-verified claim submission, private evidence handling, and officer approvals.
 - [Physical Collection & Return](COLLECTION.md): Officer physical verification at security desks, return transitions, and reputation awards.
 - [Notifications & Reminders](NOTIFICATIONS.md): In-app notifications, mock email dispatch, and scheduled escalation jobs.
 - [Security Officer Operational APIs](OFFICER.md): Officer operational dashboard, inventory management, claim review, and collection history.

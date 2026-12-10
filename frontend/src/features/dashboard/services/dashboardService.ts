@@ -9,6 +9,7 @@ import {
   ReputationBalanceResponse,
   ReputationTransactionResponse,
 } from '@/features/reputation/types';
+import type { MatchResponse } from '@/features/matches/types';
 
 export const dashboardService = {
   /**
@@ -58,5 +59,9 @@ export const dashboardService = {
     return apiClient.get<Page<ReputationTransactionResponse>>(
       `/users/me/reputation/transactions?page=${page}&size=${size}`
     );
+  },
+
+  async getMyMatches(page: number = 0, size: number = 5): Promise<Page<MatchResponse>> {
+    return apiClient.get<Page<MatchResponse>>(`/matches?page=${page}&size=${size}`);
   },
 };

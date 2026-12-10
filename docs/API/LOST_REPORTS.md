@@ -11,11 +11,11 @@ This document describes the REST APIs for private Lost Report submission, owner 
 - Either report may be submitted first without requiring the other.
 - No automatic matching or ownership assignment is performed.
 
-### 1.2 Strict Privacy & Zero Public Exposure
-- Lost Reports contain sensitive personal ownership details (e.g., distinctive marks, serial numbers, personal belongings) and are **never publicly discoverable**.
-- Public endpoints (`GET /api/v1/found-items`) strictly exclude all lost report records.
-- Students can **only** browse and view their own submitted reports.
-- Any attempt by a student to retrieve or modify another student's lost report by ID returns **`404 Not Found`**, strictly preventing report ID enumeration and IDOR vulnerabilities.
+### 1.2 Privacy Isolation & Shared Anonymized Discovery
+- Full Lost Reports contain sensitive personal ownership details (`distinctiveFeatures`, `specificLocation`, `studentContact`) and are **strictly private** to the report owner and assigned Security Officers.
+- Students may browse shared **anonymized** Lost Item listings via `GET /api/v1/lost-reports/public` and `GET /api/v1/lost-reports/public/{id}`, which return a dedicated `PublicLostItemResponse` DTO containing only general item info (`id`, `title`, `description`, `categoryId`, `categoryName`, `locationId`, `locationName`, `lostAt`, `status`, `imageUrls`, `createdAt`) and excluding `CANCELLED` reports and all personal/private fields.
+- Students can **only** view or manage their full private reports via `/api/v1/lost-reports` and `/api/v1/lost-reports/{id}`.
+- Any attempt by a student to retrieve or modify another student's private lost report via `/api/v1/lost-reports/{id}` returns **`404 Not Found`**, strictly preventing IDOR vulnerabilities.
 
 ### 1.3 Security Office Scope Isolation
 - Security Officers only have operational access to Lost Reports designated to their assigned `SecurityOffice`.
@@ -87,10 +87,22 @@ Student submits Lost Report
       "email": "alice@uom.lk",
       "phoneNumber": "+94771234567"
     },
+    "matchCount": 0,
     "createdAt": "2026-11-15T08:05:00Z",
     "updatedAt": "2026-11-15T08:05:00Z"
   }
   ```
+
+### 1b. Browse Anonymized Public Lost Items
+- **Endpoint:** `GET /api/v1/lost-reports/public`
+- **Authorization:** Authenticated (`STUDENT`, `SECURITY_OFFICER`, `SUPER_ADMIN`)
+- **Query Parameters:** `query`, `categoryId`, `locationId`, `fromDate`, `toDate`, `status` (`ACTIVE`, `RESOLVED`, `RECOVERED`; `CANCELLED` excluded), `page`, `size`, `sort` (`lostAt,desc`).
+- **Response (`200 OK`):** Paginated `PublicLostItemResponse` list without student contact info, index numbers, `distinctiveFeatures`, or `specificLocation`.
+
+### 1c. View Anonymized Public Lost Item Details
+- **Endpoint:** `GET /api/v1/lost-reports/public/{id}`
+- **Authorization:** Authenticated
+- **Response (`200 OK` / `404 Not Found` if missing or `CANCELLED`):** Safe `PublicLostItemResponse`.
 
 ### 2. View My Lost Reports
 - **Endpoint:** `GET /api/v1/lost-reports`

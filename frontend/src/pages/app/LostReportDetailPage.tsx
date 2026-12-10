@@ -51,7 +51,7 @@ export const LostReportDetailPage: React.FC = () => {
       case 'RECOVERED':
         return <Badge variant="info">Recovered</Badge>;
       case 'CANCELLED':
-        return <Badge variant="outline" className="text-slate-500">Cancelled</Badge>;
+        return <Badge variant="outline" className="text-slate-500 dark:text-slate-400">Cancelled</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -73,7 +73,7 @@ export const LostReportDetailPage: React.FC = () => {
         <div className="mb-6">
           <Link
             to={ROUTES.APP.LOST_REPORTS}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to My Lost Reports
@@ -106,7 +106,7 @@ export const LostReportDetailPage: React.FC = () => {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <Link
           to={ROUTES.APP.LOST_REPORTS}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to My Lost Reports
@@ -126,7 +126,7 @@ export const LostReportDetailPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setIsResolveOpen(true)}
-              className="text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+              className="text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
               <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
               Mark Resolved
@@ -135,7 +135,7 @@ export const LostReportDetailPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setIsCancelOpen(true)}
-              className="text-rose-700 border-rose-200 hover:bg-rose-50"
+              className="text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40"
             >
               <XCircle className="mr-1.5 h-3.5 w-3.5" />
               Cancel Report
@@ -145,29 +145,29 @@ export const LostReportDetailPage: React.FC = () => {
       </div>
 
       <div className="space-y-6">
-        {/* Title & Metadata Strip */}
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        {/* Title & Metadata Strip (Fernly Bento card) */}
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-bento">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-wrap items-center gap-2">
               {renderStatusBadge(report.status)}
               <Badge variant="default">{report.category?.name}</Badge>
-              <Badge variant="outline" className="flex items-center gap-1 text-campus-700 border-campus-200">
+              <Badge variant="outline" className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/60">
                 <Lock className="h-3 w-3" />
                 <span>Private to Owner & Officers</span>
               </Badge>
             </div>
-            <span className="text-xs text-slate-400 font-mono">
-              Report Ref: <code className="font-mono text-slate-700">{report.id}</code>
+            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
+              Report Ref: <code className="font-mono text-slate-700 dark:text-slate-300 font-semibold">{report.id}</code>
             </span>
           </div>
 
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {report.title}
           </h1>
 
           {/* Photo Gallery */}
           <div className="mt-6">
-            <div className="relative aspect-video max-h-96 w-full overflow-hidden rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center">
+            <div className="relative aspect-video max-h-96 w-full overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center">
               {activeImage ? (
                 <img
                   src={activeImage.publicUrl}
@@ -175,24 +175,24 @@ export const LostReportDetailPage: React.FC = () => {
                   className="h-full w-full object-contain"
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center text-slate-400 p-6 text-center">
+                <div className="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 p-6 text-center">
                   <PackageSearch className="h-14 w-14 stroke-[1.5]" />
-                  <p className="mt-2 text-xs font-medium text-slate-500">No photos attached</p>
+                  <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400">No photos attached</p>
                 </div>
               )}
             </div>
 
             {report.images && report.images.length > 1 && (
-              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+              <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
                 {report.images.map((img: LostReportImageResponse, idx: number) => (
                   <button
                     key={img.id}
                     type="button"
                     onClick={() => setSelectedImageIndex(idx)}
-                    className={`relative rounded-md overflow-hidden border-2 transition-all ${
+                    className={`relative rounded-xl overflow-hidden border-2 transition-all ${
                       selectedImageIndex === idx
-                        ? 'border-campus-700 ring-2 ring-campus-200'
-                        : 'border-slate-200 opacity-70 hover:opacity-100'
+                        ? 'border-emerald-600 ring-2 ring-emerald-500/20'
+                        : 'border-slate-200 dark:border-slate-700 opacity-70 hover:opacity-100'
                     }`}
                   >
                     <img
@@ -206,42 +206,42 @@ export const LostReportDetailPage: React.FC = () => {
             )}
           </div>
 
-          {/* Core Info Grid */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 border border-slate-200 text-xs">
+          {/* Core Info Grid (Bento style) */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 p-5 border border-slate-200/60 dark:border-slate-700/60 text-xs">
             <div className="space-y-1">
-              <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-campus-700" />
+              <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 Lost Location
               </span>
-              <p className="text-slate-900 font-medium pl-5.5">{report.location?.name}</p>
+              <p className="text-slate-900 dark:text-slate-100 font-medium pl-5.5">{report.location?.name}</p>
               {report.specificLocation && (
-                <p className="text-slate-600 pl-5.5 text-[11px]">{report.specificLocation}</p>
+                <p className="text-slate-500 dark:text-slate-400 pl-5.5 text-[11px]">{report.specificLocation}</p>
               )}
             </div>
 
             <div className="space-y-1">
-              <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-campus-700" />
+              <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 Time When Lost
               </span>
-              <p className="text-slate-900 font-medium pl-5.5">
+              <p className="text-slate-900 dark:text-slate-100 font-medium pl-5.5">
                 {new Date(report.lostAt).toLocaleString()}
               </p>
-              <p className="text-slate-500 pl-5.5 text-[11px]">
+              <p className="text-slate-500 dark:text-slate-400 pl-5.5 text-[11px]">
                 Reported: {new Date(report.createdAt).toLocaleString()}
               </p>
             </div>
 
-            <div className="space-y-1 sm:col-span-2 pt-2 border-t border-slate-200">
-              <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-                <Building2 className="h-4 w-4 text-campus-700" />
+            <div className="space-y-1 sm:col-span-2 pt-3 border-t border-slate-200/80 dark:border-slate-700/60">
+              <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 Designated Security Office
               </span>
-              <p className="text-slate-900 font-medium pl-5.5">
+              <p className="text-slate-900 dark:text-slate-100 font-medium pl-5.5">
                 {report.designatedSecurityOffice?.name}
               </p>
               {report.designatedSecurityOffice?.contactPhone && (
-                <p className="text-slate-500 pl-5.5 text-[11px]">
+                <p className="text-slate-500 dark:text-slate-400 pl-5.5 text-[11px]">
                   Contact: {report.designatedSecurityOffice.contactPhone}
                 </p>
               )}
@@ -250,10 +250,10 @@ export const LostReportDetailPage: React.FC = () => {
 
           {/* Description */}
           <div className="mt-6">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
               Item Description
             </h3>
-            <div className="rounded-lg bg-white border border-slate-200 p-4 text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+            <div className="rounded-xl bg-white dark:bg-slate-800/30 border border-slate-200/80 dark:border-slate-700/60 p-4 text-sm text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed">
               {report.description}
             </div>
           </div>
@@ -261,52 +261,35 @@ export const LostReportDetailPage: React.FC = () => {
           {/* Distinctive Features */}
           {report.distinctiveFeatures && (
             <div className="mt-6">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2 flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                Distinctive Features / Confidential Proof
+                Distinctive Features (Confidential Evidence)
               </h3>
-              <div className="rounded-lg bg-amber-50/50 border border-amber-200 p-4 text-xs text-amber-950 whitespace-pre-line leading-relaxed">
+              <div className="rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-4 text-xs text-amber-950 dark:text-amber-200 leading-relaxed italic">
                 {report.distinctiveFeatures}
               </div>
             </div>
           )}
 
-          {/* Status Resolutions */}
-          {report.status === 'RESOLVED' && (
-            <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 text-xs">
-              <div className="flex items-center gap-2 text-emerald-800 font-semibold mb-1">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>Report Resolved</span>
+          {/* Resolution Details */}
+          {report.status === 'RESOLVED' && report.resolutionNotes && (
+            <div className="mt-6 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 p-5 text-xs text-emerald-950 dark:text-emerald-200">
+              <div className="flex items-center gap-2 font-bold mb-1">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span>Resolution Note</span>
               </div>
-              {report.resolvedAt && (
-                <p className="text-emerald-700 text-[11px]">
-                  Resolved on {new Date(report.resolvedAt).toLocaleString()}
-                </p>
-              )}
-              {report.resolutionNotes && (
-                <p className="mt-2 text-slate-700 bg-white/70 p-2.5 rounded-md border border-emerald-100">
-                  Notes: {report.resolutionNotes}
-                </p>
-              )}
+              <p className="leading-relaxed pl-6">{report.resolutionNotes}</p>
             </div>
           )}
 
-          {report.status === 'CANCELLED' && (
-            <div className="mt-6 rounded-lg border border-rose-200 bg-rose-50/60 p-4 text-xs">
-              <div className="flex items-center gap-2 text-rose-800 font-semibold mb-1">
-                <XCircle className="h-4 w-4 text-rose-600" />
-                <span>Report Cancelled / Withdrawn</span>
+          {/* Cancellation Details */}
+          {report.status === 'CANCELLED' && report.cancellationReason && (
+            <div className="mt-6 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 p-5 text-xs text-slate-700 dark:text-slate-300">
+              <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-slate-100 mb-1">
+                <XCircle className="h-4 w-4 text-slate-500" />
+                <span>Cancellation Reason</span>
               </div>
-              {report.cancelledAt && (
-                <p className="text-rose-700 text-[11px]">
-                  Cancelled on {new Date(report.cancelledAt).toLocaleString()}
-                </p>
-              )}
-              {report.cancellationReason && (
-                <p className="mt-2 text-slate-700 bg-white/70 p-2.5 rounded-md border border-rose-100">
-                  Reason: {report.cancellationReason}
-                </p>
-              )}
+              <p className="leading-relaxed pl-6">{report.cancellationReason}</p>
             </div>
           )}
         </div>

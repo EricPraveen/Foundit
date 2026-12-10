@@ -13,12 +13,19 @@ public class MockEmailService implements EmailService {
 
     @Override
     public void sendVerificationEmail(String toEmail, String token) {
-        log.info("Simulated email dispatch: Verification email prepared for recipient [{}]", toEmail);
+        log.info("===============================================================================");
+        log.info("[MOCK EMAIL] Verification Email for recipient: {}", toEmail);
+        log.info("[MOCK EMAIL] Verification Token: {}", token);
+        log.info("[MOCK EMAIL] Verification Link: http://localhost:5173/verify-email?token={}&email={}", token, toEmail);
+        log.info("===============================================================================");
     }
 
     @Override
     public void sendPasswordResetEmail(String toEmail, String token) {
-        log.info("Simulated email dispatch: Password reset email prepared for recipient [{}]", toEmail);
+        log.info("===============================================================================");
+        log.info("[MOCK EMAIL] Password Reset Email for recipient: {}", toEmail);
+        log.info("[MOCK EMAIL] Reset Token: {}", token);
+        log.info("===============================================================================");
     }
 
     @Override

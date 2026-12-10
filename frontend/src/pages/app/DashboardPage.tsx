@@ -7,13 +7,14 @@ import {
   Award,
   PlusCircle,
   Search,
-  User,
+  Sparkles,
   ArrowRight,
   RefreshCw,
   Clock,
   AlertCircle,
   MapPin,
   Tag,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { useStudentDashboard } from '@/features/dashboard';
@@ -104,317 +105,365 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <PageContainer>
-      {/* 1. Welcome Section */}
-      <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+      {/* 1. Editorial Hero Introduction */}
+      <section className="mb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="lg:col-span-8 rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-7 sm:p-9 flex flex-col justify-between gap-6">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="inline-flex items-center gap-2">
+                <Badge variant="brand" size="sm" dot>Student</Badge>
+                <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
+                  University of Moratuwa &bull; Central Custody
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => refetchAll()}
+                disabled={isLoading}
+                className="text-xs"
+              >
+                <RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-[1.08]">
               Welcome back, {user?.fullName || 'Student'}
+              <span className="text-[var(--accent-orange)]">.</span>
             </h1>
-            <Badge variant="info" size="sm" className="hidden sm:inline-flex">
-              Student
-            </Badge>
+
+            <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+              Manage your private lost reports, track items handed in at the Central Security Desk, and review potential matches verified by university custody.
+            </p>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
-            University of Moratuwa Lost & Found Portal &bull; Central Security Office Custody
-          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link to={ROUTES.APP.REPORT_LOST}>
+              <Button variant="primary" size="md" leftIcon={<PlusCircle className="h-4 w-4" />}>
+                Report Lost Item
+              </Button>
+            </Link>
+            <Link to={ROUTES.APP.REPORT_FOUND}>
+              <Button variant="outline" size="md" leftIcon={<PackageSearch className="h-4 w-4" />}>
+                Report Found Item
+              </Button>
+            </Link>
+            <Link to={ROUTES.APP.BROWSE_LOST_ITEMS}>
+              <Button variant="ghost" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Browse Lost Items
+              </Button>
+            </Link>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetchAll()}
-            disabled={isLoading}
-            className="flex items-center gap-2"
-          >
-            <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </Button>
-        </div>
-      </div>
+        {/* Contrast Charcoal Reputation & Custody Panel */}
+        <div className="lg:col-span-4 rounded-[26px] bg-[var(--bg-dark)] text-[#F7F2EA] p-7 sm:p-8 border border-[#2D3944] flex flex-col justify-between gap-6">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-[11px] uppercase tracking-[0.16em] text-[#B4ADA4] font-semibold">
+                Reputation Standing
+              </span>
+              {isLoading && stats.reputationBalance === null ? (
+                <Skeleton className="h-10 w-24 mt-2 bg-white/10" />
+              ) : errors.reputation ? (
+                <div className="mt-2 flex items-center gap-2 text-xs text-rose-300">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>Unavailable</span>
+                  <button
+                    onClick={() => refetchSection('reputation')}
+                    className="underline text-[#F07B3F] font-medium"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[#FFFCF7] tabular-nums">
+                    {stats.reputationBalance ?? 0}
+                  </span>
+                  <span className="text-xs font-medium text-[#F07B3F] bg-white/10 px-2.5 py-1 rounded-full">
+                    ({stats.reputationTotalEarned ?? 0} earned)
+                  </span>
+                </div>
+              )}
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--bg-dark-surface)] border border-white/10 text-[var(--accent-orange)]">
+              <Award className="h-5 w-5" />
+            </div>
+          </div>
 
-      {/* Global partial errors alert if any section failed */}
+          <div className="border-t border-white/10 pt-4 space-y-3">
+            <div className="flex items-start gap-2.5 text-xs text-[#B4ADA4] leading-relaxed">
+              <ShieldCheck className="h-4 w-4 text-[var(--accent-orange)] shrink-0 mt-0.5" />
+              <span>Points are awarded only after physical handover confirmation by Security Officers.</span>
+            </div>
+            <Link
+              to={ROUTES.APP.PROFILE}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F07B3F] hover:underline"
+            >
+              View standing &amp; profile <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Partial Errors Banner */}
       {hasErrors && (
-        <Alert variant="warning" title="Some dashboard data could not be refreshed" className="mb-6">
+        <Alert variant="warning" title="Some dashboard data could not be refreshed" className="mb-8">
           <div className="text-xs space-y-1">
             {errors.reputation && <p>&bull; Reputation: {errors.reputation}</p>}
             {errors.foundReports && <p>&bull; Found Reports: {errors.foundReports}</p>}
             {errors.lostReports && <p>&bull; Lost Reports: {errors.lostReports}</p>}
+            {errors.matches && <p>&bull; Potential Matches: {errors.matches}</p>}
             {errors.claims && <p>&bull; Claims: {errors.claims}</p>}
           </div>
         </Alert>
       )}
 
-      {/* 2. Summary Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {/* Reputation Points */}
-        <Card className="border-l-4 border-l-amber-500">
-          <CardContent className="p-5">
+      {/* 2. Oversized Editorial Statistics Strip */}
+      <section className="mb-12 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
+          {/* My Lost Reports */}
+          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Reputation Points
-                </p>
-                {isLoading && stats.reputationBalance === null ? (
-                  <Skeleton className="h-8 w-16 mt-1" />
-                ) : errors.reputation ? (
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-rose-600">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>Unavailable</span>
-                    <button
-                      onClick={() => refetchSection('reputation')}
-                      className="text-campus-700 underline ml-1"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="text-2xl font-bold text-slate-900">
-                      {stats.reputationBalance ?? 0}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      ({stats.reputationTotalEarned ?? 0} earned)
-                    </span>
-                  </div>
-                )}
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 shadow-xs">
-                <Award className="h-6 w-6" />
-              </div>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                My Lost Reports
+              </span>
+              <FileQuestion className="h-4 w-4 text-[var(--text-secondary)]" />
             </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-2.5">
-              <span>Verified student standing</span>
-              <Link to={ROUTES.APP.PROFILE} className="text-campus-700 hover:text-campus-900 font-medium inline-flex items-center">
-                History &rarr;
+            {isLoading && stats.lostReportsCount === null ? (
+              <Skeleton className="h-10 w-16" />
+            ) : errors.lostReports ? (
+              <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
+                <span>Unavailable</span>
+                <button onClick={() => refetchSection('lostReports')} className="underline font-semibold text-[var(--accent-orange)]">
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  {stats.lostReportsCount ?? 0}
+                </span>
+                <span className="text-xs text-[var(--text-secondary)]">filed</span>
+              </div>
+            )}
+            <Link to={ROUTES.APP.LOST_REPORTS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+              Manage private reports <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {/* My Found Reports */}
+          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                My Found Reports
+              </span>
+              <PackageSearch className="h-4 w-4 text-[var(--text-secondary)]" />
+            </div>
+            {isLoading && stats.foundReportsCount === null ? (
+              <Skeleton className="h-10 w-16" />
+            ) : errors.foundReports ? (
+              <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
+                <span>Unavailable</span>
+                <button onClick={() => refetchSection('foundReports')} className="underline font-semibold text-[var(--accent-orange)]">
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  {stats.foundReportsCount ?? 0}
+                </span>
+                <span className="text-xs text-[var(--text-secondary)]">submitted</span>
+              </div>
+            )}
+            <Link to={ROUTES.APP.MY_FOUND_REPORTS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+              Track handovers <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {/* Potential Matches */}
+          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                Potential Matches
+              </span>
+              <Sparkles className="h-4 w-4 text-[var(--accent-orange)]" />
+            </div>
+            {isLoading && stats.matchesCount === null ? (
+              <Skeleton className="h-10 w-16" />
+            ) : errors.matches ? (
+              <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
+                <span>Unavailable</span>
+                <button onClick={() => refetchSection('matches')} className="underline font-semibold text-[var(--accent-orange)]">
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--accent-orange)] tabular-nums">
+                  {stats.matchesCount ?? 0}
+                </span>
+                <span className="text-xs text-[var(--text-secondary)]">matched</span>
+              </div>
+            )}
+            <Link to={ROUTES.APP.MATCHES} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+              Inspect matches <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {/* Active Claims */}
+          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                My Claims
+              </span>
+              <ClipboardCheck className="h-4 w-4 text-[var(--text-secondary)]" />
+            </div>
+            {isLoading && stats.claimsCount === null ? (
+              <Skeleton className="h-10 w-16" />
+            ) : errors.claims ? (
+              <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
+                <span>Unavailable</span>
+                <button onClick={() => refetchSection('claims')} className="underline font-semibold text-[var(--accent-orange)]">
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-baseline gap-2">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums">
+                  {stats.claimsCount ?? 0}
+                </span>
+                <span className="text-xs text-[var(--text-secondary)]">claims</span>
+              </div>
+            )}
+            <Link to={ROUTES.APP.CLAIMS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+              Review claim status <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Potential Matches & Anonymized Campus Discovery Split */}
+      <section className="mb-12 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left: Potential Matches Section */}
+        <div className="lg:col-span-7 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[var(--border-subtle)]">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--accent-orange)] font-semibold">
+                  Rule-Based Verification
+                </span>
+                <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                  Your Potential Matches
+                </h2>
+              </div>
+              <Link to={ROUTES.APP.MATCHES}>
+                <Button variant="secondary" size="sm" rightIcon={<ArrowRight className="h-3.5 w-3.5" />}>
+                  View All
+                </Button>
               </Link>
             </div>
-          </CardContent>
-        </Card>
 
-        {/* My Found Reports */}
-        <Card className="border-l-4 border-l-campus-600">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  My Found Reports
+            {recentActivity.recentMatches.length > 0 ? (
+              <div className="space-y-3">
+                {recentActivity.recentMatches.slice(0, 3).map((match) => (
+                  <div
+                    key={match.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)]/50 p-4"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant="brand" size="sm">
+                          {match.relevance} ({match.matchScore}%)
+                        </Badge>
+                        <span className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                          {match.matchedItem.title}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        {match.matchedItem.locationName || 'Campus'} &bull; Found {formatDate(match.matchedItem.foundAt)}
+                      </p>
+                    </div>
+                    <Link to={`/matches/${match.id}`} className="shrink-0">
+                      <Button variant="outline" size="sm">View Match</Button>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-secondary)]/45 p-6 text-center">
+                <p className="text-sm font-medium text-[var(--text-primary)]">
+                  No potential matches right now
                 </p>
-                {isLoading && stats.foundReportsCount === null ? (
-                  <Skeleton className="h-8 w-16 mt-1" />
-                ) : errors.foundReports ? (
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-rose-600">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>Unavailable</span>
-                    <button
-                      onClick={() => refetchSection('foundReports')}
-                      className="text-campus-700 underline ml-1"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-2xl font-bold text-slate-900">
-                      {stats.foundReportsCount ?? 0}
-                    </span>
-                    <span className="text-xs text-slate-500">submitted</span>
-                  </div>
-                )}
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-campus-50 text-campus-700 shadow-xs">
-                <PackageSearch className="h-6 w-6" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-2.5">
-              <span>Awaiting / completed custody</span>
-              <Link to={ROUTES.APP.FOUND_ITEMS} className="text-campus-700 hover:text-campus-900 font-medium inline-flex items-center">
-                Browse &rarr;
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* My Lost Reports */}
-        <Card className="border-l-4 border-l-blue-500">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  My Lost Reports
+                <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-md mx-auto">
+                  Keep an active Lost Report updated with clear keywords. We notify you automatically once Security Officers confirm custody of a matching item.
                 </p>
-                {isLoading && stats.lostReportsCount === null ? (
-                  <Skeleton className="h-8 w-16 mt-1" />
-                ) : errors.lostReports ? (
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-rose-600">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>Unavailable</span>
-                    <button
-                      onClick={() => refetchSection('lostReports')}
-                      className="text-campus-700 underline ml-1"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-2xl font-bold text-slate-900">
-                      {stats.lostReportsCount ?? 0}
-                    </span>
-                    <span className="text-xs text-slate-500">filed</span>
-                  </div>
-                )}
               </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shadow-xs">
-                <FileQuestion className="h-6 w-6" />
-              </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-2.5">
-              <span>Private officer-inspected</span>
-              <Link to={ROUTES.APP.LOST_REPORTS} className="text-campus-700 hover:text-campus-900 font-medium inline-flex items-center">
-                Reports &rarr;
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
+            )}
+          </div>
+        </div>
 
-        {/* My Ownership Claims */}
-        <Card className="border-l-4 border-l-emerald-500">
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  My Claims
-                </p>
-                {isLoading && stats.claimsCount === null ? (
-                  <Skeleton className="h-8 w-16 mt-1" />
-                ) : errors.claims ? (
-                  <div className="mt-1 flex items-center gap-1.5 text-xs text-rose-600">
-                    <AlertCircle className="h-3.5 w-3.5" />
-                    <span>Unavailable</span>
-                    <button
-                      onClick={() => refetchSection('claims')}
-                      className="text-campus-700 underline ml-1"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-2xl font-bold text-slate-900">
-                      {stats.claimsCount ?? 0}
-                    </span>
-                    <span className="text-xs text-slate-500">claims</span>
-                  </div>
-                )}
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 shadow-xs">
-                <ClipboardCheck className="h-6 w-6" />
-              </div>
+        {/* Right: Browse Lost Items Discovery Card */}
+        <div className="lg:col-span-5 rounded-[24px] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-6 sm:p-7 flex flex-col justify-between gap-5">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--accent-orange)] font-semibold">
+                Shared Campus Board
+              </span>
+              <Search className="h-4 w-4 text-[var(--text-secondary)]" />
             </div>
-            <div className="mt-3 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100 pt-2.5">
-              <span>Evidence-backed ownership</span>
-              <Link to={ROUTES.APP.CLAIMS} className="text-campus-700 hover:text-campus-900 font-medium inline-flex items-center">
-                Review &rarr;
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              Browse Lost Items
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+              Spot something someone lost on campus? Browse anonymized community listings by category or location without exposing reporter privacy.
+            </p>
 
-      {/* 3. Quick Actions Section */}
-      <div className="mb-8">
-        <h2 className="text-lg font-bold text-slate-900 mb-3">Quick Actions</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          <Link
-            to={ROUTES.APP.FOUND_ITEMS}
-            className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-campus-400 hover:shadow-xs transition-all text-slate-800"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-campus-100 text-campus-800 shrink-0">
-              <Search className="h-4 w-4" />
+            <div className="mt-5 flex flex-wrap gap-2">
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]">
+                Keyword Search
+              </span>
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]">
+                Category &amp; Location Filters
+              </span>
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]">
+                Zero Personal PII
+              </span>
             </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold block truncate">Browse Found</span>
-              <span className="text-xs text-slate-500 block truncate">Inspect verified items</span>
-            </div>
-          </Link>
+          </div>
 
-          <Link
-            to={ROUTES.APP.LOST_REPORTS}
-            className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-campus-400 hover:shadow-xs transition-all text-slate-800"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-blue-800 shrink-0">
-              <PlusCircle className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold block truncate">Report Lost Item</span>
-              <span className="text-xs text-slate-500 block truncate">Private report</span>
-            </div>
-          </Link>
-
-          <Link
-            to={ROUTES.APP.FOUND_ITEMS}
-            className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-campus-400 hover:shadow-xs transition-all text-slate-800"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800 shrink-0">
-              <PackageSearch className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold block truncate">Report Found Item</span>
-              <span className="text-xs text-slate-500 block truncate">Hand over to officer</span>
-            </div>
-          </Link>
-
-          <Link
-            to={ROUTES.APP.CLAIMS}
-            className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-campus-400 hover:shadow-xs transition-all text-slate-800"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 text-purple-800 shrink-0">
-              <ClipboardCheck className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold block truncate">My Claims</span>
-              <span className="text-xs text-slate-500 block truncate">Check pickup status</span>
-            </div>
-          </Link>
-
-          <Link
-            to={ROUTES.APP.PROFILE}
-            className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-campus-400 hover:shadow-xs transition-all text-slate-800"
-          >
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-800 shrink-0">
-              <User className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-sm font-semibold block truncate">Profile & Points</span>
-              <span className="text-xs text-slate-500 block truncate">Manage details</span>
-            </div>
+          <Link to={ROUTES.APP.BROWSE_LOST_ITEMS}>
+            <Button variant="dark" size="md" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
+              Explore Lost Items Board
+            </Button>
           </Link>
         </div>
-      </div>
+      </section>
 
-      {/* 4. Recent Activity Section */}
-      <div className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+      {/* 4. Recent Student Activity */}
+      <section className="mb-12">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5 pb-4 border-b border-[var(--border-subtle)]">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Recent Student Activity</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">Recent Student Activity</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               Your recent reports, claims, and verified reputation awards
             </p>
           </div>
 
-          {/* Activity Filter Tabs */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+          {/* Segmented Pill Controls */}
+          <div className="flex items-center gap-1 bg-[var(--bg-secondary)] p-1 rounded-full border border-[var(--border-subtle)] overflow-x-auto">
             {(['all', 'lost', 'found', 'claims', 'reputation'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
                   activeTab === tab
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[var(--bg-dark)] text-[#FFFCF7] font-semibold'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {tab === 'all' && 'All'}
@@ -427,7 +476,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Loading state for activity */}
         {isLoading && (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
@@ -444,27 +492,26 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* Render Activity Items */}
         {!isLoading && (
           <div className="space-y-3">
             {/* 1. Lost Reports */}
             {(activeTab === 'all' || activeTab === 'lost') &&
               recentActivity.recentLostReports.map((report) => (
                 <Card key={report.id} hoverable>
-                  <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100 text-blue-700 shrink-0 mt-0.5">
-                        <FileQuestion className="h-4 w-4" />
+                  <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] shrink-0">
+                        <FileQuestion className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-slate-900">{report.title}</span>
-                          <Badge variant="default" size="sm" className="text-[10px]">Lost Report</Badge>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm text-[var(--text-primary)]">{report.title}</span>
+                          <Badge variant="default" size="sm">Lost Report</Badge>
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
-                          <span>Category: <strong className="text-slate-700">{report.category?.name || 'General'}</strong></span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)] mt-1">
+                          <span>Category: <strong className="text-[var(--text-primary)]">{report.category?.name || 'General'}</strong></span>
                           <span>&bull;</span>
-                          <span>Location: <strong className="text-slate-700">{report.location?.name || 'Campus'}</strong></span>
+                          <span>Location: <strong className="text-[var(--text-primary)]">{report.location?.name || 'Campus'}</strong></span>
                           <span>&bull;</span>
                           <span>Lost: {formatDate(report.lostAt)}</span>
                         </div>
@@ -474,7 +521,7 @@ export const DashboardPage: React.FC = () => {
                       {renderLostStatusBadge(report.status)}
                       <Link
                         to={ROUTES.APP.LOST_REPORTS}
-                        className="text-xs font-medium text-campus-700 hover:text-campus-900"
+                        className="text-xs font-semibold text-[var(--accent-orange)] hover:underline"
                       >
                         View &rarr;
                       </Link>
@@ -487,20 +534,20 @@ export const DashboardPage: React.FC = () => {
             {(activeTab === 'all' || activeTab === 'found') &&
               recentActivity.recentFoundReports.map((item) => (
                 <Card key={item.id} hoverable>
-                  <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-campus-100 text-campus-800 shrink-0 mt-0.5">
-                        <PackageSearch className="h-4 w-4" />
+                  <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] shrink-0">
+                        <PackageSearch className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-slate-900">{item.title}</span>
-                          <Badge variant="default" size="sm" className="text-[10px]">Found Report</Badge>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm text-[var(--text-primary)]">{item.title}</span>
+                          <Badge variant="default" size="sm">Found Report</Badge>
                         </div>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
-                          <span>Category: <strong className="text-slate-700">{item.category?.name || 'General'}</strong></span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-secondary)] mt-1">
+                          <span>Category: <strong className="text-[var(--text-primary)]">{item.category?.name || 'General'}</strong></span>
                           <span>&bull;</span>
-                          <span>Location: <strong className="text-slate-700">{item.location?.name || 'Campus'}</strong></span>
+                          <span>Location: <strong className="text-[var(--text-primary)]">{item.location?.name || 'Campus'}</strong></span>
                           <span>&bull;</span>
                           <span>Reported: {formatDate(item.createdAt)}</span>
                         </div>
@@ -509,8 +556,8 @@ export const DashboardPage: React.FC = () => {
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                       {renderFoundStatusBadge(item.status)}
                       <Link
-                        to={ROUTES.APP.FOUND_ITEMS}
-                        className="text-xs font-medium text-campus-700 hover:text-campus-900"
+                        to={ROUTES.APP.MY_FOUND_REPORTS}
+                        className="text-xs font-semibold text-[var(--accent-orange)] hover:underline"
                       >
                         Details &rarr;
                       </Link>
@@ -523,19 +570,19 @@ export const DashboardPage: React.FC = () => {
             {(activeTab === 'all' || activeTab === 'claims') &&
               recentActivity.recentClaims.map((claim) => (
                 <Card key={claim.id} hoverable>
-                  <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 text-purple-700 shrink-0 mt-0.5">
-                        <ClipboardCheck className="h-4 w-4" />
+                  <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] shrink-0">
+                        <ClipboardCheck className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-slate-900">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm text-[var(--text-primary)]">
                             Claim for: {claim.foundItemTitle || 'Found Item'}
                           </span>
-                          <Badge variant="default" size="sm" className="text-[10px]">Claim</Badge>
+                          <Badge variant="default" size="sm">Claim</Badge>
                         </div>
-                        <div className="text-xs text-slate-500 mt-1">
+                        <div className="text-xs text-[var(--text-secondary)] mt-1">
                           Submitted on {formatDate(claim.submittedAt)}
                         </div>
                       </div>
@@ -544,7 +591,7 @@ export const DashboardPage: React.FC = () => {
                       {renderClaimStatusBadge(claim.status)}
                       <Link
                         to={ROUTES.APP.CLAIMS}
-                        className="text-xs font-medium text-campus-700 hover:text-campus-900"
+                        className="text-xs font-semibold text-[var(--accent-orange)] hover:underline"
                       >
                         Status &rarr;
                       </Link>
@@ -557,29 +604,29 @@ export const DashboardPage: React.FC = () => {
             {(activeTab === 'all' || activeTab === 'reputation') &&
               recentActivity.recentReputationTransactions.map((tx) => (
                 <Card key={tx.id} hoverable>
-                  <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-700 shrink-0 mt-0.5">
-                        <Award className="h-4 w-4" />
+                  <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-start gap-3.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] shrink-0">
+                        <Award className="h-5 w-5" />
                       </div>
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm text-slate-900">{tx.description}</span>
-                          <Badge variant="warning" size="sm" className="text-[10px]">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-semibold text-sm text-[var(--text-primary)]">{tx.description}</span>
+                          <Badge variant="warning" size="sm">
                             {tx.transactionType === 'FOUND_ITEM_HANDOVER'
                               ? 'Handover Reward'
                               : tx.transactionType === 'ITEM_COLLECTION'
-                              ? 'Collection Reward'
-                              : 'Adjustment'}
+                                ? 'Collection Reward'
+                                : 'Adjustment'}
                           </Badge>
                         </div>
-                        <div className="text-xs text-slate-500 mt-1">
+                        <div className="text-xs text-[var(--text-secondary)] mt-1">
                           Awarded on {formatDate(tx.createdAt)}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center justify-end">
-                      <span className="text-sm font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">
+                      <span className="text-sm font-bold text-[var(--accent-orange)] bg-[var(--bg-secondary)] px-3 py-1 rounded-full border border-[var(--border-subtle)]">
                         +{tx.points} pts
                       </span>
                     </div>
@@ -587,7 +634,7 @@ export const DashboardPage: React.FC = () => {
                 </Card>
               ))}
 
-            {/* Empty state when active tab has no records */}
+            {/* Empty State */}
             {((activeTab === 'all' &&
               recentActivity.recentLostReports.length === 0 &&
               recentActivity.recentFoundReports.length === 0 &&
@@ -599,31 +646,31 @@ export const DashboardPage: React.FC = () => {
               (activeTab === 'reputation' &&
                 recentActivity.recentReputationTransactions.length === 0)) && (
               <EmptyState
-                icon={<Clock className="h-10 w-10 text-slate-400" />}
+                icon={<Clock className="h-7 w-7" />}
                 title="No Recent Activity"
                 description={
                   activeTab === 'lost'
                     ? "You haven't filed any lost reports yet."
                     : activeTab === 'found'
-                    ? "You haven't submitted any found item reports yet."
-                    : activeTab === 'claims'
-                    ? "You haven't submitted any ownership claims yet."
-                    : activeTab === 'reputation'
-                    ? 'No reputation points have been earned yet.'
-                    : 'You have no recent lost reports, found items, or claims on CampusFind.'
+                      ? "You haven't submitted any found item reports yet."
+                      : activeTab === 'claims'
+                        ? "You haven't submitted any ownership claims yet."
+                        : activeTab === 'reputation'
+                          ? 'No reputation points have been earned yet.'
+                          : 'You have no recent lost reports, found items, or claims on CampusFind.'
                 }
               />
             )}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* 5. Reference Data Directory Section (Categories & Campus Locations) */}
-      <div className="mt-10 border-t border-slate-200 pt-8">
+      {/* 5. Campus Reference Directory */}
+      <section className="border-t border-[var(--border-subtle)] pt-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Campus Reference Directory</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-lg font-bold text-[var(--text-primary)] tracking-tight">Campus Reference Directory</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
               Explore official categories and custody locations used across lost and found reports
             </p>
           </div>
@@ -634,7 +681,6 @@ export const DashboardPage: React.FC = () => {
               onClick={() =>
                 setShowReferenceDirectory((prev) => (prev === 'categories' ? 'none' : 'categories'))
               }
-              className="flex items-center gap-1.5 text-xs"
             >
               <Tag className="h-3.5 w-3.5" />
               <span>{showReferenceDirectory === 'categories' ? 'Hide Categories' : 'Browse Categories'}</span>
@@ -645,7 +691,6 @@ export const DashboardPage: React.FC = () => {
               onClick={() =>
                 setShowReferenceDirectory((prev) => (prev === 'locations' ? 'none' : 'locations'))
               }
-              className="flex items-center gap-1.5 text-xs"
             >
               <MapPin className="h-3.5 w-3.5" />
               <span>{showReferenceDirectory === 'locations' ? 'Hide Locations' : 'Browse Locations'}</span>
@@ -664,47 +709,7 @@ export const DashboardPage: React.FC = () => {
             <LocationsList />
           </div>
         )}
-
-        {showReferenceDirectory === 'none' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Card
-              className="cursor-pointer hover:border-campus-300 hover:shadow-xs transition-all"
-              onClick={() => setShowReferenceDirectory('categories')}
-            >
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-campus-100 text-campus-800">
-                    <Tag className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900">Lost & Found Categories</h3>
-                    <p className="text-xs text-slate-500">View official taxonomies verified for university items</p>
-                  </div>
-                </div>
-                <ArrowRight className="h-4 w-4 text-slate-400" />
-              </CardContent>
-            </Card>
-
-            <Card
-              className="cursor-pointer hover:border-emerald-300 hover:shadow-xs transition-all"
-              onClick={() => setShowReferenceDirectory('locations')}
-            >
-              <CardContent className="p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
-                    <MapPin className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900">Campus Locations & Zones</h3>
-                    <p className="text-xs text-slate-500">View University of Moratuwa buildings and custody zones</p>
-                  </div>
-                </div>
-                <ArrowRight className="h-4 w-4 text-slate-400" />
-              </CardContent>
-            </Card>
-          </div>
-        )}
-      </div>
+      </section>
     </PageContainer>
   );
 };

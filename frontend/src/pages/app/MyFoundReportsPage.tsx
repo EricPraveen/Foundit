@@ -1,0 +1,225 @@
+import React, { useState, useEffect } from 'react';
+import { PlusCircle, PackageSearch, RefreshCw, Shield } from 'lucide-react';
+import { PageContainer } from '@/components/ui/PageContainer';
+import { Button } from '@/components/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Alert } from '@/components/ui/Alert';
+import { EmptyState } from '@/components/ui/EmptyState';
+import {
+  useMyFoundReports,
+  useSecurityOffice,
+  HandoverGuidanceNotice,
+  MyFoundReportCard,
+  ReportFoundItemModal,
+  EditFoundItemModal,
+  FoundItemDetailModal,
+  type FoundItemResponse,
+  type StatusTab,
+} from '@/features/found-items';
+
+export interface MyFoundReportsPageProps {
+  initialOpenCreate?: boolean;
+}
+
+export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
+  initialOpenCreate = false,
+}) => {
+  const [isReportModalOpen, setIsReportModalOpen] = useState(initialOpenCreate);
+  const [editingReport, setEditingReport] = useState<FoundItemResponse | null>(null);
+  const [selectedDetailItemId, setSelectedDetailItemId] = useState<string | null>(null);
+  const [showGuidance, setShowGuidance] = useState(false);
+
+  useEffect(() => {
+    setIsReportModalOpen(initialOpenCreate);
+  }, [initialOpenCreate]);
+
+  const {
+    filteredReports,
+    activeStatusTab,
+    setActiveStatusTab,
+    statusCounts,
+    isLoading,
+    error,
+    actionLoadingId,
+    cancelReport,
+    updateReport,
+    uploadImage,
+    deleteImage,
+    refetch,
+  } = useMyFoundReports();
+
+  const { office } = useSecurityOffice();
+
+  const tabs: { label: string; value: StatusTab; count: number }[] = [
+    { label: 'All Reports', value: 'ALL', count: statusCounts.ALL },
+    { label: 'Pending Handover', value: 'PENDING', count: statusCounts.PENDING },
+    { label: 'Confirmed in Custody', value: 'CONFIRMED', count: statusCounts.CONFIRMED },
+    { label: 'Cancelled', value: 'CANCELLED', count: statusCounts.CANCELLED },
+  ];
+
+  return (
+    <PageContainer>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
+        <div>
+          <div className="flex items-center gap-2.5 flex-wrap mb-2">
+            <Badge variant="brand" size="sm" dot>
+              Official Custody Tracking
+            </Badge>
+          </div>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            My Found Reports
+          </h1>
+          <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
+            Report items you discovered on campus and track physical handover verification with the Central Security Office.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowGuidance((v) => !v)}
+            className="text-xs"
+          >
+            <Shield className="mr-1.5 h-4 w-4 text-[var(--accent-orange)]" />
+            Handover Info
+          </Button>
+          <Button variant="outline" size="sm" onClick={refetch} disabled={isLoading}>
+            <RefreshCw className={`mr-1.5 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsReportModalOpen(true)}
+          >
+            <PlusCircle className="mr-1.5 h-4 w-4" />
+            Report Found Item
+          </Button>
+        </div>
+      </div>
+
+      {showGuidance && (
+        <div className="mb-6">
+          <HandoverGuidanceNotice office={office} />
+        </div>
+      )}
+
+      {/* Status Filter Pills */}
+      <div className="mb-8 flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
+        {tabs.map((tab) => {
+          const isActive = activeStatusTab === tab.value;
+          return (
+            <button
+              key={tab.value}
+              type="button"
+              onClick={() => setActiveStatusTab(tab.value)}
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
+                isActive
+                  ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  isActive
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[...Array(3)].map((_, i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
+            >
+              <Skeleton className="h-5 w-1/3" />
+              <Skeleton className="h-6 w-3/4" />
+              <Skeleton className="h-14 w-full" />
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <Alert variant="danger" title="Error loading found reports">
+          <div className="flex items-center justify-between gap-4">
+            <span className="text-xs">{error}</span>
+            <Button variant="outline" size="sm" onClick={refetch}>
+              Retry
+            </Button>
+          </div>
+        </Alert>
+      ) : filteredReports.length === 0 ? (
+        <EmptyState
+          icon={<PackageSearch className="h-10 w-10 text-slate-400" />}
+          title={
+            activeStatusTab === 'ALL'
+              ? 'No found item reports submitted yet'
+              : `No ${activeStatusTab.toLowerCase()} found reports`
+          }
+          description="If you find a lost item on campus, submit a report here and bring it to the Central Security Desk. Confirmed items are matched automatically against active Lost Reports."
+          action={
+            activeStatusTab === 'ALL' ? (
+              <Button variant="primary" size="sm" onClick={() => setIsReportModalOpen(true)}>
+                <PlusCircle className="mr-1.5 h-4 w-4" />
+                Report Found Item
+              </Button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredReports.map((report) => (
+            <MyFoundReportCard
+              key={report.id}
+              report={report}
+              isActionLoading={actionLoadingId === report.id}
+              onViewDetails={(id) => setSelectedDetailItemId(id)}
+              onEdit={setEditingReport}
+              onCancel={cancelReport}
+              onUploadImage={uploadImage}
+              onDeleteImage={deleteImage}
+            />
+          ))}
+        </div>
+      )}
+
+      <ReportFoundItemModal
+        isOpen={isReportModalOpen}
+        onClose={() => setIsReportModalOpen(false)}
+        onSuccess={() => {
+          setIsReportModalOpen(false);
+          refetch();
+        }}
+      />
+
+      {editingReport && (
+        <EditFoundItemModal
+          isOpen={Boolean(editingReport)}
+          onClose={() => setEditingReport(null)}
+          item={editingReport}
+          onSave={updateReport}
+        />
+      )}
+
+      {selectedDetailItemId && (
+        <FoundItemDetailModal
+          itemId={selectedDetailItemId}
+          isOpen={Boolean(selectedDetailItemId)}
+          onClose={() => setSelectedDetailItemId(null)}
+        />
+      )}
+    </PageContainer>
+  );
+};
+
+export default MyFoundReportsPage;

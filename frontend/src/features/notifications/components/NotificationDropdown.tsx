@@ -97,7 +97,7 @@ export const NotificationDropdown: React.FC = () => {
           setIsOpen((prev) => !prev);
           refreshUnreadCount();
         }}
-        className="relative rounded-md p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-600 transition-colors"
+        className="relative rounded-xl p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fern-500 transition-colors"
         aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -116,16 +116,16 @@ export const NotificationDropdown: React.FC = () => {
       {/* Popover Dropdown Panel */}
       {isOpen && (
         <div
-          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl border border-slate-200 bg-white shadow-xl z-50 flex flex-col overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100"
+          className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/10 dark:shadow-black/40 z-50 flex flex-col overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100"
           role="region"
           aria-label="Recent notifications"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 bg-slate-50/50">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 px-4 py-3 bg-slate-50/70 dark:bg-slate-800/40">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">Notifications</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
               {unreadCount > 0 && (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+                <span className="rounded-full bg-rose-100 dark:bg-rose-950/50 px-2 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-400">
                   {unreadCount} unread
                 </span>
               )}
@@ -135,7 +135,7 @@ export const NotificationDropdown: React.FC = () => {
               <button
                 type="button"
                 onClick={handleMarkAllAsRead}
-                className="inline-flex items-center gap-1 text-xs font-medium text-campus-700 hover:text-campus-900 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-fern-700 dark:text-fern-400 hover:text-fern-900 dark:hover:text-fern-300 transition-colors"
                 title="Mark all as read"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
@@ -145,17 +145,17 @@ export const NotificationDropdown: React.FC = () => {
           </div>
 
           {/* List Content */}
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100 p-2 space-y-1.5">
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 p-2 space-y-1.5 custom-scrollbar">
             {isLoadingList ? (
-              <div className="flex items-center justify-center py-8 text-slate-400">
-                <Loader2 className="h-5 w-5 animate-spin mr-2 text-campus-600" />
+              <div className="flex items-center justify-center py-8 text-slate-400 dark:text-slate-500">
+                <Loader2 className="h-5 w-5 animate-spin mr-2 text-fern-600 dark:text-fern-400" />
                 <span className="text-xs">Loading notifications...</span>
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-8 text-center">
-                <Bell className="mx-auto h-7 w-7 text-slate-300 mb-2" />
-                <p className="text-xs font-medium text-slate-700">No notifications yet</p>
-                <p className="text-[11px] text-slate-400 mt-0.5">
+                <Bell className="mx-auto h-7 w-7 text-slate-300 dark:text-slate-600 mb-2" />
+                <p className="text-xs font-medium text-slate-700 dark:text-slate-300">No notifications yet</p>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                   You'll be alerted when items, handovers, or claims change.
                 </p>
               </div>
@@ -172,11 +172,11 @@ export const NotificationDropdown: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="border-t border-slate-100 bg-slate-50/80 p-2.5 text-center">
+          <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-2.5 text-center">
             <Link
               to={ROUTES.APP.NOTIFICATIONS}
               onClick={() => setIsOpen(false)}
-              className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-campus-800 hover:text-campus-950 transition-colors w-full py-1"
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-medium text-fern-800 dark:text-fern-300 hover:text-fern-950 dark:hover:text-white transition-colors w-full py-1"
             >
               <span>View all notifications</span>
               <ExternalLink className="h-3 w-3" />

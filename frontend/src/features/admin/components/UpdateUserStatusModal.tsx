@@ -103,26 +103,8 @@ export const UpdateUserStatusModal: React.FC<UpdateUserStatusModalProps> = ({
           <div className="mt-2 flex items-center gap-2 text-xs">
             <span className="text-slate-500">Current Role:</span>
             <span className="font-semibold text-slate-800">{user.role}</span>
-            <span className="text-slate-300">|</span>
-            <span className="text-slate-500">Email Verified:</span>
-            <span
-              className={
-                user.emailVerified
-                  ? 'font-medium text-emerald-600'
-                  : 'font-medium text-amber-600'
-              }
-            >
-              {user.emailVerified ? 'Yes' : 'No'}
-            </span>
           </div>
         </div>
-
-        {!user.emailVerified && (
-          <Alert variant="warning" title="Unverified Email Restriction">
-            This user account has not yet completed university email verification. The
-            backend prohibits activating unverified accounts.
-          </Alert>
-        )}
 
         {user.role === 'SUPER_ADMIN' && (
           <Alert variant="info" title="Super Admin Safety Protection">

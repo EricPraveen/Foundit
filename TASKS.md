@@ -8,13 +8,12 @@ Check an item only when implemented and supported by evidence. Record evidence a
 - [x] Create backend application and local development configuration (.env.example, application.yml)
 - [x] Establish PostgreSQL and Flyway baseline (V1__init_foundation.sql, ddl-auto=validate)
 - [x] Add health endpoint, global error format, and OpenAPI (/actuator/health, GlobalExceptionHandler, /v3/api-docs)
-- [x] Agree initial ER model and migration conventions (Flyway migrations V1 through V9 verified)
+- [x] Agree initial ER model and migration conventions (Flyway migrations V1 through V10 verified)
 
 ## Phase 1 — Backend implementation (frontend remains deferred)
 ### Identity and access
-- [x] Student registration restricted to `@uom.lk`
-- [x] Email verification link and account activation
-- [x] Login with JWT and unverified user restriction
+- [x] Student registration restricted to `@uom.lk` (exact domain validation without email verification)
+- [x] Login with JWT and active account status check (verification gate removed)
 - [x] Roles: STUDENT, SECURITY_OFFICER, SUPER_ADMIN
 - [x] Authorization and sensitive-data access tests
 - [ ] Decide Index Number validation source/process
@@ -32,10 +31,12 @@ Check an item only when implemented and supported by evidence. Record evidence a
 - [x] Student creates found report before handover; no officer-created-for-student report in MVP
 - [x] 24-hour handover reminders without a fixed handover deadline
 - [x] Officer confirms physical receipt and verification
-- [x] Only verified received found items become student-visible
+- [x] Found items kept private to officers and backend matching (no public Found Item catalog)
+- [x] Shared anonymized Lost Items discovery (`GET /api/v1/lost-reports/public`) without reporter PII
+- [x] Rule-based Potential Matches (`item_matches`, `V10`, `/api/v1/matches`, `POTENTIAL_MATCH_FOUND` notifications)
 
 ### Claims and return
-- [x] Students browse available found items
+- [x] Only matched Lost Report owners can submit claims (`POST /api/v1/matches/{matchId}/claims`)
 - [x] Claim requires Student ID, Index Number, and ownership proof
 - [x] Multiple claims supported; officer decides rightful owner
 - [x] Rejected claim may be resubmitted with new evidence
@@ -63,7 +64,7 @@ Check an item only when implemented and supported by evidence. Record evidence a
 - [x] React application foundation, routing, centralized API client, and UI system (FRONTEND-01)
 - [x] Authentication and role-specific layouts (FRONTEND-02)
 - [x] Student dashboard, student profile, categories, and campus locations views (FRONTEND-03)
-- [x] Found item reporting and public browsing (FRONTEND-04)
+- [x] My Found Reports, anonymized Browse Lost Items, and Potential Matches workflows (updated nav & dashboards)
 - [x] Private lost reports, claims submission, and claim tracking (FRONTEND-05)
 - [x] Security Officer dashboards and review flows (FRONTEND-06)
 - [x] Super Admin management screens (FRONTEND-07)

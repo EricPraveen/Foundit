@@ -141,10 +141,10 @@ export const ProfilePage: React.FC = () => {
     <PageContainer size="default">
       {/* Page Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
           Student Profile & Reputation
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Manage your student identity details and review verified reputation point provenance.
         </p>
       </div>
@@ -176,10 +176,10 @@ export const ProfilePage: React.FC = () => {
       <div className="space-y-6">
         {/* 1. Profile Information Card */}
         <Card>
-          <CardHeader className="border-b border-slate-100 pb-4">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-campus-100 text-campus-800 font-bold text-lg shadow-xs">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-fern-500 to-fern-700 text-white font-bold text-lg shadow-fern-md">
                   {profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : <UserIcon className="h-6 w-6" />}
                 </div>
                 <div>
@@ -192,11 +192,6 @@ export const ProfilePage: React.FC = () => {
                   </CardTitle>
                   <CardDescription className="flex items-center gap-2 mt-0.5">
                     <span>{profile?.email || user?.email}</span>
-                    {profile?.emailVerified && (
-                      <Badge variant="success" size="sm" className="text-[10px]">
-                        Verified University Email
-                      </Badge>
-                    )}
                   </CardDescription>
                 </div>
               </div>
@@ -207,7 +202,7 @@ export const ProfilePage: React.FC = () => {
                   size="sm"
                   onClick={handleStartEdit}
                   disabled={isLoadingProfile}
-                  className="flex items-center gap-1.5 self-start sm:self-auto"
+                  className="flex items-center gap-1.5 self-start sm:self-auto rounded-xl border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
                 >
                   <Edit2 className="h-3.5 w-3.5" />
                   <span>Edit Profile</span>
@@ -245,17 +240,17 @@ export const ProfilePage: React.FC = () => {
 
                   {/* University Email (Read-only protected) */}
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       University Email
                     </label>
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-slate-50 text-slate-500 text-sm">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-sm">
                       <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                       <span className="truncate">{profile?.email}</span>
                       <Badge variant="default" size="sm" className="ml-auto text-[10px]">
                         Read-only
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1">
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                       Institutional email domain cannot be modified.
                     </p>
                   </div>
@@ -275,10 +270,10 @@ export const ProfilePage: React.FC = () => {
 
                   {/* System Role (Read-only protected) */}
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
                       Account Role
                     </label>
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-md border border-slate-200 bg-slate-50 text-slate-500 text-sm">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-sm">
                       <ShieldCheck className="h-4 w-4 text-slate-400 shrink-0" />
                       <span>{profile?.role || 'STUDENT'}</span>
                       <Badge variant="default" size="sm" className="ml-auto text-[10px]">
@@ -289,7 +284,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 {/* Form Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
                   <Button
                     type="button"
                     variant="outline"
@@ -317,34 +312,34 @@ export const ProfilePage: React.FC = () => {
               /* Profile Details View */
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                     Full Name
                   </span>
-                  <span className="text-sm font-semibold text-slate-900 block">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white block">
                     {profile?.fullName || 'Not provided'}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                     University Email
                   </span>
-                  <span className="text-sm font-semibold text-slate-900 block truncate">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white block truncate">
                     {profile?.email}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                     Contact Phone
                   </span>
-                  <span className="text-sm font-semibold text-slate-900 block">
-                    {profile?.phoneNumber || <em className="text-slate-400">Not provided</em>}
+                  <span className="text-sm font-semibold text-slate-900 dark:text-white block">
+                    {profile?.phoneNumber || <em className="text-slate-400 dark:text-slate-500">Not provided</em>}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                     Account Status
                   </span>
                   <div>
@@ -355,7 +350,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                     Assigned Role
                   </span>
                   <div>
@@ -366,10 +361,10 @@ export const ProfilePage: React.FC = () => {
                 </div>
 
                 <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider block mb-1">
                     Account Created
                   </span>
-                  <span className="text-sm text-slate-700 block">
+                  <span className="text-sm text-slate-700 dark:text-slate-300 block">
                     {formatDate(profile?.createdAt)}
                   </span>
                 </div>
@@ -380,10 +375,10 @@ export const ProfilePage: React.FC = () => {
 
         {/* 2. Reputation Points & Ledger Section */}
         <Card>
-          <CardHeader className="border-b border-slate-100 pb-4">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700 shadow-xs">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shadow-2xs border border-amber-200/60 dark:border-amber-800/40">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
@@ -395,20 +390,20 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               {/* Balance Summary Header */}
-              <div className="flex items-center gap-3 bg-amber-50 px-3.5 py-2 rounded-xl border border-amber-200">
+              <div className="flex items-center gap-3 bg-amber-50/80 dark:bg-amber-950/30 px-3.5 py-2 rounded-xl border border-amber-200/80 dark:border-amber-800/50">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
+                  <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 block tracking-wider">
                     Current Balance
                   </span>
-                  <span className="text-xl font-bold text-amber-900 leading-none">
+                  <span className="text-xl font-bold text-amber-900 dark:text-amber-300 leading-none">
                     {isLoadingBalance ? '—' : `${balance?.currentBalance ?? 0} pts`}
                   </span>
                 </div>
-                <div className="border-l border-amber-200 pl-3">
-                  <span className="text-[10px] uppercase font-bold text-amber-700 block tracking-wider">
+                <div className="border-l border-amber-200 dark:border-amber-800/60 pl-3">
+                  <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 block tracking-wider">
                     Lifetime Earned
                   </span>
-                  <span className="text-sm font-semibold text-amber-800 leading-none">
+                  <span className="text-sm font-semibold text-amber-800 dark:text-amber-300 leading-none">
                     {isLoadingBalance ? '—' : `${balance?.totalEarned ?? 0} pts`}
                   </span>
                 </div>
@@ -446,7 +441,7 @@ export const ProfilePage: React.FC = () => {
             {isLoadingTransactions && (
               <div className="space-y-3">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="p-3 border border-slate-100 rounded-lg space-y-2">
+                  <div key={i} className="p-3 border border-slate-100 dark:border-slate-800 rounded-xl space-y-2">
                     <Skeleton className="h-4 w-48" />
                     <Skeleton className="h-3 w-32" />
                   </div>
@@ -465,16 +460,16 @@ export const ProfilePage: React.FC = () => {
 
             {/* Transactions List */}
             {!isLoadingTransactions && !transactionsError && transactions.length > 0 && (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {transactions.map((tx) => (
                   <div key={tx.id} className="py-3.5 flex items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700 shrink-0 mt-0.5">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5 border border-amber-200/50 dark:border-amber-800/40">
                         <Award className="h-4 w-4" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-900">{tx.description}</span>
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white">{tx.description}</span>
                           <Badge variant="warning" size="sm" className="text-[10px]">
                             {tx.transactionType === 'FOUND_ITEM_HANDOVER'
                               ? 'Handover Reward'
@@ -483,7 +478,7 @@ export const ProfilePage: React.FC = () => {
                               : 'Admin Adjustment'}
                           </Badge>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-slate-500 mt-1">
+                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
                           <Clock className="h-3.5 w-3.5" />
                           <span>{formatDate(tx.createdAt)}</span>
                         </div>
@@ -491,7 +486,7 @@ export const ProfilePage: React.FC = () => {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-sm font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">
+                      <span className="text-sm font-bold text-fern-700 dark:text-fern-300 bg-fern-50 dark:bg-fern-950/50 border border-fern-200/60 dark:border-fern-800/50 px-2.5 py-1 rounded-lg">
                         +{tx.points} pts
                       </span>
                     </div>
@@ -503,12 +498,12 @@ export const ProfilePage: React.FC = () => {
         </Card>
 
         {/* 3. Strict Student Privacy Notice */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
-          <p className="font-semibold text-slate-800 flex items-center gap-1.5">
-            <ShieldCheck className="h-4 w-4 text-campus-700" />
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-5 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 shadow-2xs">
+          <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 text-fern-600 dark:text-fern-400" />
             <span>Institutional Identity & Privacy Protection</span>
           </p>
-          <p>
+          <p className="leading-relaxed">
             Your sensitive university identity documents (such as Student ID card photos and Index
             Numbers) are encrypted and isolated in compliance with university privacy policies. They
             are accessible only to authorized Security Officers during in-person claim verification

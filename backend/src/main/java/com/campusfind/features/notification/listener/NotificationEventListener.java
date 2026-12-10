@@ -6,6 +6,7 @@ import com.campusfind.common.event.ClaimSubmittedEvent;
 import com.campusfind.common.event.CollectionConfirmedEvent;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
 import com.campusfind.common.event.FoundItemReportedEvent;
+import com.campusfind.common.event.MatchIdentifiedEvent;
 import com.campusfind.domain.notification.NotificationEntityType;
 import com.campusfind.domain.notification.NotificationType;
 import com.campusfind.features.notification.NotificationService;
@@ -14,6 +15,7 @@ import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
 import com.campusfind.infrastructure.persistence.entity.LostReportEntity;
 import com.campusfind.infrastructure.persistence.entity.NotificationEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
+import com.campusfind.infrastructure.persistence.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -28,9 +30,13 @@ public class NotificationEventListener {
     private static final Logger log = LoggerFactory.getLogger(NotificationEventListener.class);
 
     private final NotificationService notificationService;
+    private final UserRepository userRepository;
 
-    public NotificationEventListener(NotificationService notificationService) {
+    public NotificationEventListener(
+            NotificationService notificationService,
+            UserRepository userRepository) {
         this.notificationService = notificationService;
+        this.userRepository = userRepository;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -227,5 +233,28 @@ public class NotificationEventListener {
                     claim.getId()
             );
         }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onMatchIdentified(MatchIdentifiedEvent event) {
+        UserEntity recipient = userRepository.findById(event.recipientUserId()).orElse(null);
+        if (recipient == null) {
+            log.warn("Skipping potential match notification: recipient user {} not found", event.recipientUserId());
+            return;
+        }
+
+        String categoryLabel = event.matchedCategoryName() != null ? event.matchedCategoryName() : "Item";
+        String relevanceLabel = event.relevance() != null ? event.relevance().toLowerCase() : "potential";
+
+        notificationService.createInAppNotification(
+                recipient,
+                NotificationType.POTENTIAL_MATCH_FOUND,
+                "Potential Match Found",
+                "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
+                        + event.lostReportTitle() + "'. Review safe match details to verify ownership.",
+                NotificationEntityType.MATCH,
+                event.matchId()
+        );
     }
 }

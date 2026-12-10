@@ -56,7 +56,7 @@ describe('RegisterPage Component', () => {
     await user.click(screen.getByRole('button', { name: /Create Account/i }));
 
     expect(
-      await screen.findByText(/Registration requires an official @uom.lk email/i)
+      await screen.findByText(/Only University of Moratuwa email addresses \(@uom\.lk\) are allowed\./i)
     ).toBeInTheDocument();
     expect(registerSpy).not.toHaveBeenCalled();
   });
@@ -67,14 +67,14 @@ describe('RegisterPage Component', () => {
     renderRegister();
 
     await user.type(screen.getByLabelText(/Full Name/i), 'Kasun Perera');
-    await user.type(screen.getByLabelText(/University Email Address/i), 'kasun@student.uom.lk');
+    await user.type(screen.getByLabelText(/University Email Address/i), 'kasun@eng.uom.lk');
     await user.type(screen.getByLabelText('Password'), 'SecurePass123');
     await user.type(screen.getByLabelText('Confirm Password'), 'SecurePass123');
 
     await user.click(screen.getByRole('button', { name: /Create Account/i }));
 
     expect(
-      await screen.findByText(/Registration requires an official @uom.lk email/i)
+      await screen.findByText(/Only University of Moratuwa email addresses \(@uom\.lk\) are allowed\./i)
     ).toBeInTheDocument();
     expect(registerSpy).not.toHaveBeenCalled();
   });
@@ -125,10 +125,10 @@ describe('RegisterPage Component', () => {
     expect(passwordInput).toHaveAttribute('type', 'password');
   });
 
-  it('submits valid form and displays success screen instructing user to check university inbox', async () => {
+  it('submits valid form and displays success screen ready for immediate login without email verification', async () => {
     const user = userEvent.setup();
     const registerSpy = vi.spyOn(authService, 'register').mockResolvedValueOnce({
-      message: 'Registration successful. Please check your @uom.lk inbox to verify your account.',
+      message: 'Registration successful. You may now log in with your @uom.lk account.',
     });
 
     renderRegister();
@@ -146,9 +146,10 @@ describe('RegisterPage Component', () => {
       password: 'StrongPass123',
     });
 
-    expect(await screen.findByText('Check Your University Inbox')).toBeInTheDocument();
+    expect(await screen.findByText('Account Created Successfully')).toBeInTheDocument();
     expect(screen.getByText('kasun.p@uom.lk')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Proceed to Log In/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Check Your University Inbox/i)).not.toBeInTheDocument();
   });
 
   it('displays error message when backend responds with 409 Conflict (duplicate email)', async () => {

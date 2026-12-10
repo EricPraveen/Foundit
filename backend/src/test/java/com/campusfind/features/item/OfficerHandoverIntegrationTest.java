@@ -213,12 +213,13 @@ class OfficerHandoverIntegrationTest {
     }
 
     @Test
-    @DisplayName("Item becomes publicly discoverable only after officer handover confirmation")
+    @DisplayName("Item becomes discoverable to officers only after handover confirmation and remains blocked to students")
     void testConfirmedItem_DiscoveredInPublicBrowse() throws Exception {
         String itemId = reportItemForOffice(officeA);
 
-        // Before confirmation: public browse is empty
-        mockMvc.perform(get("/api/v1/found-items"))
+        // Before confirmation: officer browse is empty
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + officerOfficeAToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(0));
 
@@ -229,8 +230,16 @@ class OfficerHandoverIntegrationTest {
                         .content(objectMapper.writeValueAsString(new ConfirmHandoverRequest("Received"))))
                 .andExpect(status().isOk());
 
-        // After confirmation: public browse shows the item with finder info masked
+        // After confirmation: students still cannot browse found items (403), unauthenticated returns 401
         mockMvc.perform(get("/api/v1/found-items"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isForbidden());
+
+        // Authorized officer can see the available found item
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + officerOfficeAToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].id").value(itemId))

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { LostReportsPage } from '@/pages/app/LostReportsPage';
 import { lostReportService } from '@/features/lost-reports/services/lostReportService';
 import { categoryService } from '@/features/categories/services/categoryService';
@@ -133,7 +134,11 @@ describe('My Lost Reports Management', () => {
   });
 
   it('renders student lost reports with status badges and filter tab counts', async () => {
-    render(<LostReportsPage />);
+    render(
+      <MemoryRouter>
+        <LostReportsPage />
+      </MemoryRouter>
+    );
 
     expect(await screen.findByText('Blue Hydroflask Water Bottle')).toBeInTheDocument();
     expect(screen.getByText('Graphing Calculator TI-84')).toBeInTheDocument();
@@ -147,7 +152,11 @@ describe('My Lost Reports Management', () => {
 
   it('filters reports when selecting status tabs', async () => {
     const user = userEvent.setup();
-    render(<LostReportsPage />);
+    render(
+      <MemoryRouter>
+        <LostReportsPage />
+      </MemoryRouter>
+    );
 
     await screen.findByText('Blue Hydroflask Water Bottle');
 
@@ -177,7 +186,11 @@ describe('My Lost Reports Management', () => {
     };
     vi.mocked(lostReportService.resolveLostReport).mockResolvedValue(updatedResolved);
 
-    render(<LostReportsPage />);
+    render(
+      <MemoryRouter>
+        <LostReportsPage />
+      </MemoryRouter>
+    );
 
     await screen.findByText('Blue Hydroflask Water Bottle');
 
@@ -211,7 +224,11 @@ describe('My Lost Reports Management', () => {
     };
     vi.mocked(lostReportService.cancelLostReport).mockResolvedValue(updatedCancelled);
 
-    render(<LostReportsPage />);
+    render(
+      <MemoryRouter>
+        <LostReportsPage />
+      </MemoryRouter>
+    );
 
     await screen.findByText('Blue Hydroflask Water Bottle');
 

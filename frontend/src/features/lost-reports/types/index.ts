@@ -41,8 +41,35 @@ export interface LostReportResponse {
   cancelledAt?: string | null;
   images: LostReportImageResponse[];
   studentContact?: StudentContactInfo | null;
+  matchCount?: number;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PublicLostItemResponse {
+  id: string;
+  title: string;
+  description: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  locationId: string | null;
+  locationName: string | null;
+  lostAt: string;
+  status: LostReportStatus;
+  imageUrls: string[];
+  createdAt: string;
+}
+
+export interface PublicLostItemFilters {
+  query?: string;
+  categoryId?: string;
+  locationId?: string;
+  fromDate?: string;
+  toDate?: string;
+  status?: LostReportStatus;
+  page?: number;
+  size?: number;
+  sort?: string;
 }
 
 export interface CreateLostReportRequest {

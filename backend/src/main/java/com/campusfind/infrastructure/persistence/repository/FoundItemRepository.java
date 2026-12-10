@@ -41,6 +41,9 @@ public interface FoundItemRepository extends JpaRepository<FoundItemEntity, UUID
     Page<FoundItemEntity> findByAvailabilityStatusAndHandoverStatus(
             ItemAvailabilityStatus availabilityStatus, HandoverStatus handoverStatus, Pageable pageable);
 
+    List<FoundItemEntity> findByAvailabilityStatusAndHandoverStatus(
+            ItemAvailabilityStatus availabilityStatus, HandoverStatus handoverStatus);
+
     long countByAvailabilityStatus(ItemAvailabilityStatus availabilityStatus);
 
     long countByDesignatedSecurityOfficeIdAndAvailabilityStatus(UUID officeId, ItemAvailabilityStatus availabilityStatus);

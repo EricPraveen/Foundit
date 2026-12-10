@@ -75,35 +75,34 @@ export const ClaimsPage: React.FC = () => {
 
   return (
     <PageContainer>
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              My Ownership Claims
-            </h1>
-            <span className="flex items-center gap-1 rounded-full bg-campus-50 border border-campus-200 px-2.5 py-0.5 text-xs font-medium text-campus-700">
-              <Lock className="h-3 w-3" />
+          <div className="flex items-center gap-2.5 mb-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]">
+              <Lock className="h-3 w-3 text-[var(--accent-orange)]" />
               Private Evidence
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            My Ownership Claims
+          </h1>
+          <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
             Track ownership claims, verify review decisions by Security Officers, and coordinate physical collection.
           </p>
         </div>
 
         <Button
           variant="outline"
-          onClick={() => navigate(ROUTES.APP.FOUND_ITEMS)}
-          className="shrink-0 self-start sm:self-auto"
+          onClick={() => navigate(ROUTES.APP.MATCHES)}
+          className="shrink-0 self-start md:self-auto"
         >
           <Search className="mr-1.5 h-4 w-4" />
-          Browse Found Items
+          View Potential Matches
         </Button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-1">
+      {/* Filter Pills Navigation */}
+      <div className="mb-8 flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
         {filterTabs.map((tab) => {
           const isActive = statusFilter === tab.value;
           return (
@@ -111,18 +110,18 @@ export const ClaimsPage: React.FC = () => {
               key={tab.value}
               type="button"
               onClick={() => setStatusFilter(tab.value)}
-              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-xs font-semibold transition-all border-b-2 -mb-[1px] ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
                 isActive
-                  ? 'border-campus-700 text-campus-800'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                  ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   isActive
-                    ? 'bg-campus-100 text-campus-800'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
                 }`}
               >
                 {tab.count}
@@ -148,22 +147,22 @@ export const ClaimsPage: React.FC = () => {
         </Alert>
       ) : filteredClaims.length === 0 ? (
         <EmptyState
-          icon={<ClipboardCheck className="h-8 w-8 text-slate-400" />}
-          title={statusFilter === 'ALL' ? 'No ownership claims submitted' : `No ${statusFilter.toLowerCase()} claims found`}
+          icon={<ClipboardCheck className="h-10 w-10 text-slate-400" />}
+          title={statusFilter === 'ALL' ? 'No claims submitted yet' : `No ${statusFilter.toLowerCase()} claims found`}
           description={
             statusFilter === 'ALL'
-              ? 'If you find your lost belongings in the available items directory, submit an ownership claim with your Student ID card and purchase evidence.'
-              : `You have no claims currently matching "${statusFilter}".`
+              ? 'When your Lost Report matches an item in Security Custody, you can submit ownership evidence from Potential Matches.'
+              : `You have no claims with "${statusFilter}" status.`
           }
           action={
             statusFilter === 'ALL' ? (
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => navigate(ROUTES.APP.FOUND_ITEMS)}
+                onClick={() => navigate(ROUTES.APP.MATCHES)}
               >
                 <Search className="mr-1.5 h-4 w-4" />
-                Browse Available Items
+                Check Potential Matches
               </Button>
             ) : undefined
           }
@@ -184,7 +183,7 @@ export const ClaimsPage: React.FC = () => {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-600">
+            <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-4 text-xs text-slate-600 dark:text-slate-400">
               <span>
                 Page {page + 1} of {totalPages}
               </span>
@@ -211,36 +210,35 @@ export const ClaimsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Claim Detail Modal */}
-      <ClaimDetailModal
-        claimId={selectedClaimId}
-        isOpen={isDetailOpen}
-        onClose={() => {
-          setIsDetailOpen(false);
-          setSelectedClaimId(null);
-        }}
-        onCancelClaim={(claim) => {
-          setIsDetailOpen(false);
-          handleCancel(claim);
-        }}
-        onResubmitClaim={(claim) => {
-          setIsDetailOpen(false);
-          handleResubmit(claim);
-        }}
-      />
+      {/* Modals */}
+      {selectedClaimId && (
+        <ClaimDetailModal
+          claimId={selectedClaimId}
+          isOpen={isDetailOpen}
+          onClose={() => {
+            setIsDetailOpen(false);
+            setSelectedClaimId(null);
+          }}
+          onCancelClaim={(claim) => {
+            setIsDetailOpen(false);
+            setSelectedClaimId(null);
+            handleCancel(claim);
+          }}
+        />
+      )}
 
-      {/* Cancel Confirmation Modal */}
-      <CancelClaimModal
-        claim={claimToCancel}
-        isOpen={isCancelOpen}
-        onClose={() => {
-          setIsCancelOpen(false);
-          setClaimToCancel(null);
-        }}
-        onSuccess={() => refetch()}
-      />
+      {claimToCancel && (
+        <CancelClaimModal
+          claim={claimToCancel}
+          isOpen={isCancelOpen}
+          onClose={() => {
+            setIsCancelOpen(false);
+            setClaimToCancel(null);
+          }}
+          onSuccess={() => refetch()}
+        />
+      )}
 
-      {/* Resubmit Modal */}
       {resubmitTarget && (
         <SubmitClaimModal
           itemId={resubmitTarget.itemId}

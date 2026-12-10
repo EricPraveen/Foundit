@@ -6,8 +6,6 @@ import {
   Mail,
   Shield,
   FileBadge,
-  CheckCircle2,
-  AlertCircle,
   ShieldAlert,
   UserCheck,
 } from 'lucide-react';
@@ -124,15 +122,6 @@ export const AdminUserDetailPage: React.FC = () => {
                     <span className="font-mono text-xs font-medium text-slate-900">
                       {user.email}
                     </span>
-                    {user.emailVerified ? (
-                      <span className="inline-flex items-center text-[10px] text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
-                        <CheckCircle2 className="h-3 w-3 mr-0.5" /> Verified
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center text-[10px] text-amber-600 font-semibold bg-amber-50 px-1.5 py-0.5 rounded">
-                        <AlertCircle className="h-3 w-3 mr-0.5" /> Pending
-                      </span>
-                    )}
                   </div>
                 </div>
 

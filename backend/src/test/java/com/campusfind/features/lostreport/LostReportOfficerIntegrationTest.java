@@ -316,9 +316,13 @@ class LostReportOfficerIntegrationTest {
     }
 
     @Test
-    @DisplayName("Public found items browse API must NEVER return or expose lost reports")
+    @DisplayName("Officer found items browse API must NEVER return or expose lost reports and remains forbidden for students")
     void testPublicFoundItems_NeverExposesLostReports() throws Exception {
         mockMvc.perform(get("/api/v1/found-items"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + officerOfficeAToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(0));
     }

@@ -25,12 +25,14 @@ The notification system comprises:
 - `REPUTATION_AWARDED`: Sent to users earning points for handovers or verified collections.
 - `LOST_REPORT_RECOVERED`: Sent to lost report author when an item is collected.
 - `UNCLAIMED_ESCALATION`: Sent to Security Officers and Super Admins for administrative review of items exceeding retention threshold.
+- `POTENTIAL_MATCH_FOUND`: Sent once via in-app notification to the Lost Report owner when a new rule-based potential match is identified.
 
 ### Related Entity Types
 - `FOUND_ITEM`
 - `CLAIM`
 - `LOST_REPORT`
 - `REPUTATION`
+- `MATCH`
 
 ---
 

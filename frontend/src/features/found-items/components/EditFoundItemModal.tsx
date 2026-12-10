@@ -134,14 +134,14 @@ export const EditFoundItemModal: React.FC<EditFoundItemModalProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="edit-found-category" className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="edit-found-category" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Category *
             </label>
             <select
               id="edit-found-category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="block w-full rounded-md border border-slate-300 bg-white py-2 px-3 text-sm focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600"
+              className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 py-2.5 px-3 text-sm text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               disabled={loadingCategories}
               required
             >
@@ -152,19 +152,19 @@ export const EditFoundItemModal: React.FC<EditFoundItemModalProps> = ({
               ))}
             </select>
             {errors.categoryId && (
-              <p className="mt-1 text-xs text-rose-600 font-medium">{errors.categoryId}</p>
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.categoryId}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="edit-found-location" className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="edit-found-location" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Campus Location *
             </label>
             <select
               id="edit-found-location"
               value={locationId}
               onChange={(e) => setLocationId(e.target.value)}
-              className="block w-full rounded-md border border-slate-300 bg-white py-2 px-3 text-sm focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600"
+              className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 py-2.5 px-3 text-sm text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               disabled={loadingLocations}
               required
             >
@@ -175,7 +175,7 @@ export const EditFoundItemModal: React.FC<EditFoundItemModalProps> = ({
               ))}
             </select>
             {errors.locationId && (
-              <p className="mt-1 text-xs text-rose-600 font-medium">{errors.locationId}</p>
+              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.locationId}</p>
             )}
           </div>
         </div>
@@ -192,7 +192,7 @@ export const EditFoundItemModal: React.FC<EditFoundItemModalProps> = ({
         </div>
 
         <div>
-          <label htmlFor="edit-found-description" className="block text-sm font-medium text-slate-700 mb-1.5">
+          <label htmlFor="edit-found-description" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
             Description *
           </label>
           <textarea
@@ -200,15 +200,15 @@ export const EditFoundItemModal: React.FC<EditFoundItemModalProps> = ({
             rows={4}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="block w-full rounded-md border border-slate-300 bg-white py-2 px-3 text-sm focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600"
+            className="block w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 py-2.5 px-3 text-sm text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             required
           />
           {errors.description && (
-            <p className="mt-1 text-xs text-rose-600 font-medium">{errors.description}</p>
+            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.description}</p>
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>

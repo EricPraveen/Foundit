@@ -33,7 +33,11 @@ export function getNotificationTargetUrl(
       }
       return `/officer/found-items`;
     }
-    return `/items/${relatedEntityId}`;
+    return `/found-reports`;
+  }
+
+  if (relatedEntityType === 'MATCH') {
+    return `/matches/${relatedEntityId}`;
   }
 
   if (relatedEntityType === 'CLAIM') {

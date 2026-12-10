@@ -13,6 +13,7 @@ import com.campusfind.features.item.dto.HandoverLogResponse;
 import com.campusfind.features.item.dto.UpdateFoundItemRequest;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
 import com.campusfind.common.event.FoundItemReportedEvent;
+import com.campusfind.features.matching.MatchingService;
 import com.campusfind.features.reputation.ReputationService;
 import com.campusfind.infrastructure.persistence.entity.CategoryEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
@@ -68,6 +69,7 @@ public class FoundItemService {
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final StorageService storageService;
     private final ReputationService reputationService;
+    private final MatchingService matchingService;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditService auditService;
 
@@ -85,6 +87,7 @@ public class FoundItemService {
             SecurityOfficerProfileRepository securityOfficerProfileRepository,
             StorageService storageService,
             ReputationService reputationService,
+            MatchingService matchingService,
             ApplicationEventPublisher eventPublisher,
             AuditService auditService) {
         this.foundItemRepository = foundItemRepository;
@@ -97,6 +100,7 @@ public class FoundItemService {
         this.securityOfficerProfileRepository = securityOfficerProfileRepository;
         this.storageService = storageService;
         this.reputationService = reputationService;
+        this.matchingService = matchingService;
         this.eventPublisher = eventPublisher;
         this.auditService = auditService;
     }
@@ -207,15 +211,15 @@ public class FoundItemService {
             }
         }
 
-        // If not available, only finder or security officers can view it
-        if (item.getAvailabilityStatus() != ItemAvailabilityStatus.AVAILABLE && !isFinderOrOfficer) {
+        // Found items are restricted to the finder and authorized security officers/admins
+        if (!isFinderOrOfficer) {
             if (userEmail == null) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required to access pending handover report");
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required to access found item");
             }
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: Item is not available for public view");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: Found items are not publicly browsable");
         }
 
-        return mapToResponse(item, isFinderOrOfficer);
+        return mapToResponse(item, true);
     }
 
     @Transactional(readOnly = true)
@@ -413,6 +417,9 @@ public class FoundItemService {
 
         // Award finder reputation points for confirmed physical handover
         int points = reputationService.awardHandoverPoints(saved, officer);
+
+        // Run rule-based matching against active Lost Reports
+        matchingService.matchForFoundItem(saved);
 
         // Publish handover event
         eventPublisher.publishEvent(new FoundItemHandoverConfirmedEvent(saved, officer, points));

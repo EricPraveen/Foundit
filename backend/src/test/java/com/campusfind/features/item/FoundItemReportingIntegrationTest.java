@@ -212,11 +212,13 @@ class FoundItemReportingIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated());
 
-        // Public browse should be empty because item is PENDING handover
+        // Found items endpoint is restricted: unauthenticated gets 401 and students get 403
         mockMvc.perform(get("/api/v1/found-items"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isEmpty())
-                .andExpect(jsonPath("$.totalElements").value(0));
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + otherStudentToken))
+                .andExpect(status().isForbidden());
     }
 
     @Test
