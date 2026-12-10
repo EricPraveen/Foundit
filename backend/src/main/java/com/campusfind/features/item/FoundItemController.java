@@ -20,6 +20,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,7 +35,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/found-items")
-@Tag(name = "Found Items", description = "Found item reporting, public discovery, and finder management APIs")
+@Tag(name = "Found Items", description = "Found item reporting, finder management, and officer discovery APIs")
 public class FoundItemController {
 
     private final FoundItemService foundItemService;
@@ -54,7 +55,9 @@ public class FoundItemController {
     }
 
     @GetMapping
-    @Operation(summary = "Browse available found items", description = "Public student browse endpoint. Only returns items that have been physically verified and confirmed by officers (AVAILABLE).")
+    @PreAuthorize("hasAnyRole('SECURITY_OFFICER', 'SUPER_ADMIN')")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Browse available found items (Officer/Admin only)", description = "Restricted to Security Officers and Super Admins. Returns physically verified AVAILABLE found items.")
     public ResponseEntity<Page<FoundItemSummaryResponse>> getAvailableFoundItems(
             @RequestParam(required = false) String query,
             @RequestParam(required = false) UUID categoryId,

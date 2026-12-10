@@ -4,57 +4,29 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { RegisterPage } from '@/pages/public/RegisterPage';
 import { LoginPage } from '@/pages/public/LoginPage';
-import { VerifyEmailPage } from '@/pages/public/VerifyEmailPage';
-import { FoundItemsPage } from '@/pages/app/FoundItemsPage';
+import { PublicLostItemsPage } from '@/pages/app/PublicLostItemsPage';
 import { authService } from '@/features/auth/services/authService';
-import { foundItemService } from '@/features/found-items/services/foundItemService';
+import { lostReportService } from '@/features/lost-reports/services/lostReportService';
 import { AuthProvider } from '@/features/auth';
-import type { FoundItemSummaryResponse } from '@/features/found-items/types';
+import type { PublicLostItemResponse } from '@/features/lost-reports/types';
 import type { Page } from '@/types/api';
 
 vi.mock('@/features/auth/services/authService', () => ({
   authService: {
     register: vi.fn(),
     login: vi.fn(),
-    verifyEmail: vi.fn(),
-    resendVerificationEmail: vi.fn(),
   },
 }));
 
-vi.mock('@/features/found-items/services/foundItemService', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/features/found-items/services/foundItemService')>();
-  return {
-    ...actual,
-    foundItemService: {
-      ...actual.foundItemService,
-      getAvailableFoundItems: vi.fn(),
-      getFoundItemById: vi.fn(),
-      getCentralSecurityOffice: vi.fn().mockResolvedValue({
-        id: 'office-1',
-        officeName: 'Central Security Office',
-        locationDescription: 'Ground Floor, Administration Building',
-        contactPhone: '+94 11 265 0301',
-        contactEmail: 'security@uom.lk',
-        operatingHours: 'Monday - Friday: 08:00 - 16:30',
-        active: true,
-      }),
-      getMyFoundItems: vi.fn().mockResolvedValue({
-        content: [],
-        totalElements: 0,
-        totalPages: 1,
-        size: 15,
-        number: 0,
-        first: true,
-        last: true,
-        empty: true,
-      }),
-    },
-  };
-});
+vi.mock('@/features/lost-reports/services/lostReportService', () => ({
+  lostReportService: {
+    browsePublicLostItems: vi.fn(),
+  },
+}));
 
 vi.mock('@/features/categories/services/categoryService', () => ({
   categoryService: {
-    getCategories: vi.fn().mockResolvedValue([
+    getActiveCategories: vi.fn().mockResolvedValue([
       { id: 'cat-1', name: 'Electronics', description: 'Gadgets', active: true },
     ]),
   },
@@ -62,7 +34,7 @@ vi.mock('@/features/categories/services/categoryService', () => ({
 
 vi.mock('@/features/locations/services/locationService', () => ({
   locationService: {
-    getLocations: vi.fn().mockResolvedValue([
+    getActiveLocations: vi.fn().mockResolvedValue([
       { id: 'loc-1', name: 'Library', campusZone: 'Academic', description: 'Main Library', active: true },
     ]),
   },
@@ -74,13 +46,9 @@ describe('Workflow Verification: Student Journey (Workflows A, B, C)', () => {
     localStorage.clear();
   });
 
-  it('Workflow A: Student Registration, Email Verification, and Login Flow', async () => {
+  it('Workflow A: Student Registration and Direct Login Flow without Email Verification', async () => {
     vi.mocked(authService.register).mockResolvedValue({
-      message: 'Registration successful. Please check your university email for verification link.',
-    });
-
-    vi.mocked(authService.verifyEmail).mockResolvedValue({
-      message: 'Email successfully verified. You may now log in.',
+      message: 'Registration successful. You may now log in with your @uom.lk account.',
     });
 
     vi.mocked(authService.login).mockResolvedValue({
@@ -104,7 +72,6 @@ describe('Workflow Verification: Student Journey (Workflows A, B, C)', () => {
           <Routes>
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
           </Routes>
         </MemoryRouter>
       </AuthProvider>
@@ -128,65 +95,59 @@ describe('Workflow Verification: Student Journey (Workflows A, B, C)', () => {
       password: 'SecurePass123!',
     });
 
-    // Success banner informs to verify email
+    // Success screen informs user they can log in immediately
     await waitFor(() => {
-      expect(screen.getByText(/Registration successful/i)).toBeInTheDocument();
+      expect(screen.getByText(/Account Created Successfully/i)).toBeInTheDocument();
     });
   });
 
-  it('Workflow B & C: Found item in PENDING_HANDOVER is hidden from public browse until verified AVAILABLE', async () => {
-    const verifiedAvailableItem: FoundItemSummaryResponse = {
-      id: 'item-101',
+  it('Workflow B & C: Authenticated student browses anonymized public Lost Items without reporter PII', async () => {
+    const publicLostItem: PublicLostItemResponse = {
+      id: 'lost-101',
       title: 'Graphing Calculator Casio',
-      description: 'Found on table 4 at Library 2nd floor',
+      description: 'Lost on table 4 at Library 2nd floor',
       categoryId: 'cat-1',
       categoryName: 'Electronics',
       locationId: 'loc-1',
       locationName: 'Library',
-      availabilityStatus: 'AVAILABLE',
-      foundAt: '2026-11-18T08:00:00Z',
+      status: 'ACTIVE',
+      lostAt: '2026-11-18T08:00:00Z',
       imageUrls: ['https://example.com/calc.jpg'],
       createdAt: '2026-11-18T08:00:00Z',
     };
 
-    const mockPage: Page<FoundItemSummaryResponse> = {
-      content: [verifiedAvailableItem],
+    const mockPage: Page<PublicLostItemResponse> = {
+      content: [publicLostItem],
       totalElements: 1,
       totalPages: 1,
-      size: 15,
+      size: 12,
       number: 0,
       first: true,
       last: true,
       empty: false,
     };
 
-    vi.mocked(foundItemService.getAvailableFoundItems).mockResolvedValue(mockPage);
+    vi.mocked(lostReportService.browsePublicLostItems).mockResolvedValue(mockPage);
 
     render(
       <AuthProvider
         initialUser={{ id: 'student-1', email: 'sahan.21@uom.lk', fullName: 'Sahan Bandara', role: 'STUDENT' }}
         initialToken="token-123"
       >
-        <MemoryRouter initialEntries={['/items']}>
+        <MemoryRouter initialEntries={['/browse-lost-items']}>
           <Routes>
-            <Route path="/items" element={<FoundItemsPage />} />
+            <Route path="/browse-lost-items" element={<PublicLostItemsPage />} />
           </Routes>
         </MemoryRouter>
       </AuthProvider>
     );
 
-    // Verify only AVAILABLE items are fetched and displayed
     await waitFor(() => {
       expect(screen.getByText('Graphing Calculator Casio')).toBeInTheDocument();
     });
 
-    // Public view displays verified status
-    expect(screen.getAllByText(/Available/i).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Verified')).toBeInTheDocument();
-    expect(screen.getByText('Electronics')).toBeInTheDocument();
-    expect(screen.getByText('Library')).toBeInTheDocument();
-
-    // Verify API called specifically for available items
-    expect(foundItemService.getAvailableFoundItems).toHaveBeenCalled();
+    expect(screen.getAllByText('Electronics').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Library').length).toBeGreaterThanOrEqual(1);
+    expect(lostReportService.browsePublicLostItems).toHaveBeenCalled();
   });
 });

@@ -43,7 +43,7 @@ describe('UI Design System Primitives', () => {
       expect(screen.getByRole('button')).toHaveClass('bg-rose-600');
 
       rerender(<Button variant="outline">Outline</Button>);
-      expect(screen.getByRole('button')).toHaveClass('border-slate-300');
+      expect(screen.getByRole('button')).toHaveClass('border-[var(--border-subtle)]');
     });
   });
 

@@ -50,7 +50,7 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
         );
       case 'CANCELLED':
         return (
-          <Badge variant="outline" className="flex items-center gap-1 text-slate-500">
+          <Badge variant="outline" className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
             <span>Cancelled</span>
           </Badge>
         );
@@ -83,12 +83,12 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
   const isApproved = claim.status === 'APPROVED';
 
   return (
-    <div className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-campus-300 hover:shadow-md">
+    <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-bento hover:shadow-bento-hover transition-all">
       <div>
         {/* Status Badge & Submission Date */}
         <div className="flex items-center justify-between gap-2 mb-3">
           {renderStatusBadge(claim.status)}
-          <span className="text-xs text-slate-400 font-mono">
+          <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
             {formattedSubmitted}
           </span>
         </div>
@@ -97,74 +97,79 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
         <div className="mt-1">
           <h3
             onClick={() => onView(claim)}
-            className="cursor-pointer text-base font-semibold text-slate-900 transition-colors group-hover:text-campus-700 line-clamp-1"
+            className="cursor-pointer text-base font-semibold text-slate-900 dark:text-slate-100 transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400 line-clamp-1"
           >
             {claim.foundItemTitle}
           </h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Claim Ref: <code className="font-mono text-slate-700">{claim.id.slice(0, 8)}</code>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Claim Ref: <code className="font-mono text-slate-700 dark:text-slate-300 font-semibold">{claim.id.slice(0, 8)}</code>
           </p>
         </div>
 
-        {/* Status Callout */}
+        {/* Notice for Approved Claims: Pickup Callout */}
         {isApproved && (
-          <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-xs text-emerald-900">
-            <p className="font-semibold flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-              Claim Approved
-            </p>
-            <p className="mt-0.5 text-[11px] text-emerald-800">
-              Please present your university student ID card at the designated security office to collect your item.
-            </p>
+          <div className="mt-4 rounded-xl border border-emerald-200/80 dark:border-emerald-800/40 bg-emerald-50/70 dark:bg-emerald-950/20 p-3 text-xs text-emerald-900 dark:text-emerald-200">
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-emerald-950 dark:text-emerald-100">Ready for Physical Collection</p>
+                <p className="mt-0.5 text-emerald-800 dark:text-emerald-300 text-[11px] leading-relaxed">
+                  Your claim has been verified! Visit the Central Security Office with your physical Student ID to collect the item.
+                </p>
+              </div>
+            </div>
           </div>
         )}
 
+        {/* Notice for Rejected Claims */}
         {isRejected && (
-          <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50/70 p-2.5 text-xs text-rose-900">
-            <p className="font-semibold flex items-center gap-1">
-              <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
-              Evidence Insufficient
-            </p>
-            <p className="mt-0.5 text-[11px] text-rose-800">
-              The reviewing officer could not verify ownership. You may submit a new claim with additional proof.
-            </p>
+          <div className="mt-4 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/20 p-3 text-xs text-rose-900 dark:text-rose-200">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-semibold text-rose-950 dark:text-rose-100">Ownership Not Verified</p>
+                <p className="mt-0.5 text-rose-800 dark:text-rose-300 text-[11px] leading-relaxed">
+                  Review officer feedback in details. You may resubmit with additional documentation.
+                </p>
+              </div>
+            </div>
           </div>
         )}
       </div>
 
       {/* Action Footer */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
         <Button
           variant="ghost"
           size="sm"
           onClick={() => onView(claim)}
-          className="text-xs text-campus-700 hover:text-campus-800 p-0 h-auto"
+          className="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 p-0 h-auto"
         >
           <Eye className="mr-1 h-3.5 w-3.5" />
           View Details
         </Button>
 
-        <div className="flex items-center gap-2">
-          {isPending && onCancel && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => onCancel(claim)}
-              className="h-7 text-xs px-2.5 text-rose-700 border-rose-200 hover:bg-rose-50"
-            >
-              Cancel Claim
-            </Button>
-          )}
-
+        <div className="flex items-center gap-1.5">
           {isRejected && onResubmit && (
             <Button
               variant="outline"
               size="sm"
               onClick={() => onResubmit(claim)}
-              className="h-7 text-xs px-2.5 text-campus-700 border-campus-200 hover:bg-campus-50"
+              className="h-7 text-xs px-2.5 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
             >
-              <RotateCcw className="mr-1 h-3 w-3" />
+              <RotateCcw className="h-3 w-3 mr-1" />
               Resubmit
+            </Button>
+          )}
+
+          {isPending && onCancel && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onCancel(claim)}
+              className="h-7 text-xs px-2 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+            >
+              Cancel Claim
             </Button>
           )}
         </div>

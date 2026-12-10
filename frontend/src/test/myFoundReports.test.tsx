@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { FoundItemsPage } from '@/pages/app/FoundItemsPage';
+import { MyFoundReportsPage } from '@/pages/app/MyFoundReportsPage';
 import { foundItemService } from '@/features/found-items/services/foundItemService';
 import { categoryService } from '@/features/categories/services/categoryService';
 import { locationService } from '@/features/locations/services/locationService';
@@ -57,7 +57,7 @@ vi.mock('@/features/auth', () => ({
   }),
 }));
 
-describe('My Found Reports (FoundItemsPage tab)', () => {
+describe('My Found Reports (MyFoundReportsPage)', () => {
   const mockPendingItem: FoundItemResponse = {
     id: 'report-pending-1',
     title: 'Sony Bluetooth Headphones',
@@ -158,22 +158,19 @@ describe('My Found Reports (FoundItemsPage tab)', () => {
     vi.mocked(foundItemService.getMyFoundReports).mockResolvedValue(mockReportsPage);
   });
 
-  it('renders student reports with correct status badges and handover notices', async () => {
-    const user = userEvent.setup();
+  it('renders student reports with correct status badges and handover notices without calling public catalog', async () => {
     render(
       <MemoryRouter>
-        <FoundItemsPage />
+        <MyFoundReportsPage />
       </MemoryRouter>
     );
-
-    // Switch to "My Found Reports" tab
-    const myReportsTab = screen.getByRole('button', { name: /My Found Reports/i });
-    await user.click(myReportsTab);
 
     await waitFor(() => {
       expect(screen.getByText('Sony Bluetooth Headphones')).toBeInTheDocument();
       expect(screen.getByText('Student ID Card - Bandara M.')).toBeInTheDocument();
     });
+
+    expect(foundItemService.getAvailableFoundItems).not.toHaveBeenCalled();
 
     expect(screen.getAllByText('Pending Handover').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('Handed Over & Verified').length).toBeGreaterThanOrEqual(1);
@@ -197,12 +194,9 @@ describe('My Found Reports (FoundItemsPage tab)', () => {
 
     render(
       <MemoryRouter>
-        <FoundItemsPage />
+        <MyFoundReportsPage />
       </MemoryRouter>
     );
-
-    const myReportsTab = screen.getByRole('button', { name: /My Found Reports/i });
-    await user.click(myReportsTab);
 
     await waitFor(() => {
       expect(screen.getByText('Sony Bluetooth Headphones')).toBeInTheDocument();
@@ -247,12 +241,9 @@ describe('My Found Reports (FoundItemsPage tab)', () => {
 
     render(
       <MemoryRouter>
-        <FoundItemsPage />
+        <MyFoundReportsPage />
       </MemoryRouter>
     );
-
-    const myReportsTab = screen.getByRole('button', { name: /My Found Reports/i });
-    await user.click(myReportsTab);
 
     await waitFor(() => {
       expect(screen.getByText('Sony Bluetooth Headphones')).toBeInTheDocument();
@@ -281,12 +272,9 @@ describe('My Found Reports (FoundItemsPage tab)', () => {
 
     render(
       <MemoryRouter>
-        <FoundItemsPage />
+        <MyFoundReportsPage />
       </MemoryRouter>
     );
-
-    const myReportsTab = screen.getByRole('button', { name: /My Found Reports/i });
-    await user.click(myReportsTab);
 
     await waitFor(() => {
       expect(screen.getByAltText('headphones.jpg')).toBeInTheDocument();

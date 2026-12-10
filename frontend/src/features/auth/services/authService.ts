@@ -4,14 +4,13 @@ import type {
   LoginRequest,
   MessageResponse,
   RegisterRequest,
-  ResendVerificationRequest,
   User,
 } from '@/types/auth';
 import { normalizeEmail } from '../utils/validation';
 
 export const authService = {
   /**
-   * Registers a new student account using official @uom.lk email.
+   * Registers a new student account using an official @uom.lk email.
    * Endpoint: POST /api/v1/auth/register
    */
   async register(data: RegisterRequest): Promise<MessageResponse> {
@@ -33,25 +32,6 @@ export const authService = {
       password: data.password,
     };
     return apiClient.post<AuthResponse>('/auth/login', payload);
-  },
-
-  /**
-   * Validates single-use expiring email verification token.
-   * Endpoint: GET /api/v1/auth/verify-email?token={token}
-   */
-  async verifyEmail(token: string): Promise<MessageResponse> {
-    return apiClient.get<MessageResponse>(`/auth/verify-email?token=${encodeURIComponent(token.trim())}`);
-  },
-
-  /**
-   * Requests a fresh verification link sent to an unverified @uom.lk email.
-   * Endpoint: POST /api/v1/auth/resend-verification
-   */
-  async resendVerification(email: string): Promise<MessageResponse> {
-    const payload: ResendVerificationRequest = {
-      email: normalizeEmail(email),
-    };
-    return apiClient.post<MessageResponse>('/auth/resend-verification', payload);
   },
 
   /**

@@ -145,7 +145,7 @@ class BackendVerificationGateIntegrationTest {
     }
 
     @Test
-    @DisplayName("Journey A — Student Registration, Verification Gate, Login, and Profile")
+    @DisplayName("Journey A — Student Registration (@uom.lk only), Immediate Login without Email Verification, and Profile")
     void testJourneyA_StudentRegistrationAndAuth() throws Exception {
         // 1. Invalid domain rejected
         RegisterRequest invalidRequest = new RegisterRequest("hacker@gmail.com", "Password123!", "Fake Student");
@@ -162,22 +162,11 @@ class BackendVerificationGateIntegrationTest {
                         .content(objectMapper.writeValueAsString(validRequest)))
                 .andExpect(status().isCreated());
 
-        // 3. Unverified login rejected (403 Forbidden)
-        LoginRequest loginBeforeVerify = new LoginRequest(studentEmail, "Password123!");
-        mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginBeforeVerify)))
-                .andExpect(status().isForbidden());
-
-        // 4. Verify email directly on the registered user
-        UserEntity registeredUser = userRepository.findByEmail(studentEmail).orElseThrow();
-        registeredUser.setEmailVerified(true);
-        userRepository.save(registeredUser);
-
-        // 5. Verified login succeeds and issues JWT
+        // 3. Registered student can log in immediately without email verification and receives JWT
+        LoginRequest loginRequest = new LoginRequest(studentEmail, "Password123!");
         MvcResult loginResult = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginBeforeVerify)))
+                        .content(objectMapper.writeValueAsString(loginRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").exists())
                 .andExpect(jsonPath("$.user.email", equalTo(studentEmail)))
@@ -186,7 +175,7 @@ class BackendVerificationGateIntegrationTest {
         JsonNode loginJson = objectMapper.readTree(loginResult.getResponse().getContentAsString());
         String studentJwt = loginJson.get("accessToken").asText();
 
-        // 6. Access own profile
+        // 4. Access own profile
         mockMvc.perform(get("/api/v1/users/me")
                         .header("Authorization", "Bearer " + studentJwt))
                 .andExpect(status().isOk())
@@ -231,12 +220,31 @@ class BackendVerificationGateIntegrationTest {
 
         UUID itemId = UUID.fromString(objectMapper.readTree(reportResult.getResponse().getContentAsString()).get("id").asText());
 
-        // 2. Item is not yet visible in public student browse
+        // 2. Found items are not exposed in public browse (401 unauthenticated, 403 for students)
         mockMvc.perform(get("/api/v1/found-items"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[?(@.id == '" + itemId + "')]").doesNotExist());
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + claimantToken))
+                .andExpect(status().isForbidden());
 
-        // 3. Officer confirms physical handover -> item becomes AVAILABLE and awards finder points
+        // 2b. Claimant reports their lost Lenovo ThinkPad
+        CreateLostReportRequest lostRequest = new CreateLostReportRequest(
+                "Lost Lenovo ThinkPad",
+                "Black Lenovo laptop lost near study area",
+                "Ubuntu sticker on lid",
+                electronicsCategory.getId(),
+                libraryLocation.getId(),
+                "Table 14",
+                Instant.now().minus(4, ChronoUnit.HOURS),
+                centralOffice.getId()
+        );
+        mockMvc.perform(post("/api/v1/lost-reports")
+                        .header("Authorization", "Bearer " + claimantToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(lostRequest)))
+                .andExpect(status().isCreated());
+
+        // 3. Officer confirms physical handover -> item becomes AVAILABLE, awards points, and matches claimant's lost report
         ConfirmHandoverRequest handoverRequest = new ConfirmHandoverRequest("Handover verified with student ID check");
         mockMvc.perform(post("/api/v1/officer/found-items/" + itemId + "/confirm-handover")
                         .header("Authorization", "Bearer " + officerToken)
@@ -246,16 +254,26 @@ class BackendVerificationGateIntegrationTest {
                 .andExpect(jsonPath("$.handoverStatus", equalTo("CONFIRMED")))
                 .andExpect(jsonPath("$.availabilityStatus", equalTo("AVAILABLE")));
 
-        // 4. Item is now visible in student browse
-        mockMvc.perform(get("/api/v1/found-items"))
+        // 4. Authorized officer can see item in found items list, and claimant discovers safe match
+        mockMvc.perform(get("/api/v1/found-items")
+                        .header("Authorization", "Bearer " + officerToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[?(@.id == '" + itemId + "')]").exists());
 
-        // 5. Claimant submits private claim with Student ID card and proof
+        MvcResult matchesResult = mockMvc.perform(get("/api/v1/matches")
+                        .header("Authorization", "Bearer " + claimantToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()", greaterThanOrEqualTo(1)))
+                .andReturn();
+        UUID matchId = UUID.fromString(
+                objectMapper.readTree(matchesResult.getResponse().getContentAsString())
+                        .get("content").get(0).get("id").asText());
+
+        // 5. Claimant submits private claim against their potential match
         MockMultipartFile idCard = new MockMultipartFile("studentIdCard", "id.png", "image/png", "fake-id-card".getBytes());
         MockMultipartFile proof = new MockMultipartFile("ownershipProof", "proof.png", "image/png", "fake-proof".getBytes());
 
-        MvcResult claimResult = mockMvc.perform(multipart("/api/v1/found-items/" + itemId + "/claims")
+        MvcResult claimResult = mockMvc.perform(multipart("/api/v1/matches/" + matchId + "/claims")
                         .file(idCard)
                         .file(proof)
                         .param("indexNumber", "204099B")

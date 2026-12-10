@@ -31,10 +31,6 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface ResendVerificationRequest {
-  email: string;
-}
-
 export interface MessageResponse {
   message: string;
 }

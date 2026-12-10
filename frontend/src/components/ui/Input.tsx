@@ -21,14 +21,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-sm font-medium text-slate-700 mb-1.5"
+            className="block text-sm font-medium text-[var(--text-primary)] mb-1.5"
           >
             {label}
           </label>
         )}
-        <div className="relative rounded-md shadow-sm">
+        <div className="relative rounded-xl">
           {leftIcon && (
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--text-secondary)]">
               {leftIcon}
             </div>
           )}
@@ -38,31 +38,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              'block w-full rounded-md border text-sm transition-colors',
-              'placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-offset-1',
+              'block w-full rounded-xl border text-sm transition-all duration-150',
+              'placeholder:text-[var(--text-secondary)]/75 focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-[#141D24]',
               leftIcon ? 'pl-10' : 'pl-3.5',
               rightIcon ? 'pr-10' : 'pr-3.5',
-              'py-2',
+              'py-2.5',
               error
-                ? 'border-rose-300 text-rose-900 focus:border-rose-500 focus:ring-rose-500 bg-rose-50/20'
-                : 'border-slate-300 text-slate-900 focus:border-campus-600 focus:ring-campus-600 bg-white',
-              'disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500',
+                ? 'border-rose-400 text-rose-900 focus:border-rose-500 focus:ring-rose-500 bg-rose-50/40 dark:bg-rose-950/20 dark:border-rose-800 dark:text-rose-200'
+                : 'border-[var(--border-subtle)] text-[var(--text-primary)] focus:border-[var(--accent-orange)] focus:ring-[var(--accent-orange)]/40 bg-[var(--bg-elevated)]',
+              'disabled:cursor-not-allowed disabled:bg-[var(--bg-secondary)] disabled:text-[var(--text-secondary)]',
               className
             )}
             {...props}
           />
           {rightIcon && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-[var(--text-secondary)]">
               {rightIcon}
             </div>
           )}
         </div>
         {error ? (
-          <p id={errorId} className="mt-1.5 text-xs text-rose-600 font-medium">
+          <p id={errorId} className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="mt-1.5 text-xs text-slate-500">
+          <p id={helperId} className="mt-1.5 text-xs text-[var(--text-secondary)]">
             {helperText}
           </p>
         ) : null}

@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+  variant?: 'primary' | 'dark' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'brand';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   leftIcon?: React.ReactNode;
@@ -26,25 +26,29 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none rounded-md';
+      'inline-flex items-center justify-center font-medium tracking-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none rounded-full active:scale-[0.98]';
 
     const variants = {
       primary:
-        'bg-campus-900 text-white hover:bg-campus-800 active:bg-campus-950 focus-visible:ring-campus-700 shadow-sm',
+        'bg-[var(--accent-orange)] text-white hover:bg-[var(--accent-orange-hover)] focus-visible:ring-[var(--accent-orange)] shadow-subtle',
+      brand:
+        'bg-[var(--bg-dark)] text-[#FFFCF7] hover:bg-[var(--bg-dark-surface)] focus-visible:ring-[var(--bg-dark)] shadow-subtle dark:bg-[var(--accent-orange)] dark:hover:bg-[var(--accent-orange-hover)]',
+      dark:
+        'bg-[var(--bg-dark)] text-[#FFFCF7] hover:bg-[var(--bg-dark-surface)] focus-visible:ring-[var(--bg-dark)] shadow-subtle',
       secondary:
-        'bg-slate-100 text-slate-800 hover:bg-slate-200 active:bg-slate-300 focus-visible:ring-slate-400',
+        'bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:opacity-90 border border-[var(--border-subtle)] focus-visible:ring-[var(--text-secondary)]',
       outline:
-        'border border-slate-300 bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-slate-400',
+        'border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/70 focus-visible:ring-[var(--text-secondary)]',
       ghost:
-        'bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200 focus-visible:ring-slate-400',
+        'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/60 focus-visible:ring-[var(--text-secondary)]',
       danger:
-        'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus-visible:ring-rose-500 shadow-sm',
+        'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus-visible:ring-rose-500 shadow-subtle',
     };
 
     const sizes = {
-      sm: 'h-8 px-3 text-xs gap-1.5',
-      md: 'h-10 px-4 text-sm gap-2',
-      lg: 'h-12 px-6 text-base gap-2.5',
+      sm: 'h-8 px-3.5 text-xs gap-1.5',
+      md: 'h-10 px-5 text-sm gap-2',
+      lg: 'h-12 px-7 text-sm font-semibold gap-2.5',
     };
 
     return (

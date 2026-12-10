@@ -265,11 +265,11 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
     >
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         {/* Privacy Invariant Banner */}
-        <div className="flex items-start gap-2.5 rounded-lg border border-campus-200 bg-campus-50/70 p-3.5 text-xs text-campus-900">
-          <Lock className="h-4 w-4 text-campus-700 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-4 text-xs text-emerald-950 dark:text-emerald-200">
+          <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold">Private & Confidential</p>
-            <p className="mt-0.5 text-slate-600 leading-relaxed">
+            <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private & Confidential</p>
+            <p className="mt-0.5 text-slate-600 dark:text-slate-300 leading-relaxed">
               Your lost report is visible <strong>only to you and verified Security Officers</strong>.
               It is never shown in public listings or search results.
             </p>
@@ -298,7 +298,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
         {/* Category & Location */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="lost-report-category" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="lost-report-category" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Category *
             </label>
             <select
@@ -307,10 +307,10 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               value={formData.categoryId}
               onChange={(e) => handleInputChange('categoryId', e.target.value)}
               disabled={loadingCategories}
-              className={`w-full rounded-lg border px-3 py-2 text-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-campus-500 ${
+              className={`w-full rounded-xl border px-3 py-2.5 text-xs transition-colors bg-white dark:bg-slate-800 ${
                 errors.categoryId
-                  ? 'border-rose-400 bg-rose-50/20 text-rose-900'
-                  : 'border-slate-300 bg-white text-slate-900'
+                  ? 'border-rose-400 bg-rose-50/20 text-rose-900 focus:ring-rose-500'
+                  : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
               }`}
             >
               <option value="">
@@ -323,12 +323,12 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               ))}
             </select>
             {errors.categoryId && (
-              <p className="mt-1 text-[11px] text-rose-600">{errors.categoryId}</p>
+              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.categoryId}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="lost-report-location" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="lost-report-location" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Campus Location (where lost) *
             </label>
             <select
@@ -337,10 +337,10 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               value={formData.locationId}
               onChange={(e) => handleInputChange('locationId', e.target.value)}
               disabled={loadingLocations}
-              className={`w-full rounded-lg border px-3 py-2 text-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-campus-500 ${
+              className={`w-full rounded-xl border px-3 py-2.5 text-xs transition-colors bg-white dark:bg-slate-800 ${
                 errors.locationId
-                  ? 'border-rose-400 bg-rose-50/20 text-rose-900'
-                  : 'border-slate-300 bg-white text-slate-900'
+                  ? 'border-rose-400 bg-rose-50/20 text-rose-900 focus:ring-rose-500'
+                  : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
               }`}
             >
               <option value="">
@@ -353,7 +353,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               ))}
             </select>
             {errors.locationId && (
-              <p className="mt-1 text-[11px] text-rose-600">{errors.locationId}</p>
+              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.locationId}</p>
             )}
           </div>
         </div>
@@ -372,7 +372,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
           />
 
           <div>
-            <label htmlFor="lost-report-lost-at" className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="lost-report-lost-at" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Estimated Time Lost *
             </label>
             <input
@@ -381,23 +381,23 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               type="datetime-local"
               value={formData.lostAt}
               onChange={(e) => handleInputChange('lostAt', e.target.value)}
-              className={`w-full rounded-lg border px-3 py-2 text-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-campus-500 ${
+              className={`w-full rounded-xl border px-3 py-2.5 text-xs transition-colors bg-white dark:bg-slate-800 ${
                 errors.lostAt
-                  ? 'border-rose-400 bg-rose-50/20 text-rose-900'
-                  : 'border-slate-300 bg-white text-slate-900'
+                  ? 'border-rose-400 bg-rose-50/20 text-rose-900 focus:ring-rose-500'
+                  : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
               }`}
             />
             {errors.lostAt ? (
-              <p className="mt-1 text-[11px] text-rose-600">{errors.lostAt}</p>
+              <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.lostAt}</p>
             ) : (
-              <p className="mt-1 text-[11px] text-slate-500">Must be past or present</p>
+              <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Must be past or present</p>
             )}
           </div>
         </div>
 
         {/* Description */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             General Description *
           </label>
           <textarea
@@ -406,17 +406,17 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
             onChange={(e) => handleInputChange('description', e.target.value)}
             placeholder="Describe what the item looks like, brand, color, case, or condition..."
             maxLength={2000}
-            className={`w-full rounded-lg border p-3 text-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-campus-500 ${
+            className={`w-full rounded-xl border p-3 text-xs transition-colors bg-white dark:bg-slate-800 ${
               errors.description
-                ? 'border-rose-400 bg-rose-50/20 text-rose-900'
-                : 'border-slate-300 bg-white text-slate-900'
+                ? 'border-rose-400 bg-rose-50/20 text-rose-900 focus:ring-rose-500'
+                : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
             }`}
           />
           <div className="flex justify-between items-center mt-1 text-[11px]">
             {errors.description ? (
-              <span className="text-rose-600">{errors.description}</span>
+              <span className="text-rose-600 dark:text-rose-400 font-medium">{errors.description}</span>
             ) : (
-              <span className="text-slate-500">5 to 2000 characters</span>
+              <span className="text-slate-500 dark:text-slate-400">5 to 2000 characters</span>
             )}
             <span className="text-slate-400 font-mono">{formData.description.length}/2000</span>
           </div>
@@ -424,7 +424,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
 
         {/* Distinctive Features */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             Distinctive Features / Confidential Proof (Optional)
           </label>
@@ -434,33 +434,33 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
             onChange={(e) => handleInputChange('distinctiveFeatures', e.target.value)}
             placeholder="e.g. Scratch near apple logo, sticker of GitHub on bottom, unique keychain with initials..."
             maxLength={1000}
-            className={`w-full rounded-lg border p-3 text-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-campus-500 ${
+            className={`w-full rounded-xl border p-3 text-xs transition-colors bg-white dark:bg-slate-800 ${
               errors.distinctiveFeatures
-                ? 'border-rose-400 bg-rose-50/20 text-rose-900'
-                : 'border-slate-300 bg-white text-slate-900'
+                ? 'border-rose-400 bg-rose-50/20 text-rose-900 focus:ring-rose-500'
+                : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
             }`}
           />
           <div className="flex justify-between items-center mt-1 text-[11px]">
             {errors.distinctiveFeatures ? (
-              <span className="text-rose-600">{errors.distinctiveFeatures}</span>
+              <span className="text-rose-600 dark:text-rose-400 font-medium">{errors.distinctiveFeatures}</span>
             ) : (
-              <span className="text-slate-500">Details only the owner would know (max 1000 characters)</span>
+              <span className="text-slate-500 dark:text-slate-400">Details only the owner would know (max 1000 characters)</span>
             )}
             <span className="text-slate-400 font-mono">{formData.distinctiveFeatures.length}/1000</span>
           </div>
         </div>
 
         {/* Security Office Binding */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-          <div className="flex items-center gap-2 text-slate-700 font-medium">
-            <Building2 className="h-4 w-4 text-campus-700" />
+        <div className="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 text-xs">
+          <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium">
+            <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             <span>Assigned Security Office</span>
           </div>
-          <p className="mt-1 text-slate-900 font-semibold pl-6">
+          <p className="mt-1 text-slate-900 dark:text-slate-100 font-semibold pl-6">
             {office ? office.name : loadingOffice ? 'Locating central security desk...' : 'Security Office'}
           </p>
           {office?.contactPhone && (
-            <p className="text-[11px] text-slate-500 pl-6 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 pl-6 mt-0.5">
               Contact: {office.contactPhone}
             </p>
           )}
@@ -469,8 +469,8 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
         {/* Photo Upload Section */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-              <ImageIcon className="h-3.5 w-3.5 text-slate-500" />
+            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+              <ImageIcon className="h-3.5 w-3.5 text-slate-400" />
               Attach Photos (Optional)
             </label>
             <span className="text-[11px] text-slate-400 font-mono">
@@ -484,13 +484,13 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               {previewUrls.map((url, index) => (
                 <div
                   key={url}
-                  className="relative group aspect-square rounded-lg border border-slate-200 overflow-hidden bg-slate-100"
+                  className="relative group aspect-square rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-slate-100 dark:bg-slate-800"
                 >
                   <img src={url} alt={`Preview ${index + 1}`} className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeSelectedFile(index)}
-                    className="absolute top-1 right-1 rounded-full bg-black/70 p-1 text-white hover:bg-black transition-colors"
+                    className="absolute top-1.5 right-1.5 rounded-full bg-black/70 p-1 text-white hover:bg-black transition-colors"
                     title="Remove photo"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -513,13 +513,13 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
               />
               <label
                 htmlFor="lost-report-photos"
-                className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50/50 p-4 text-center transition-colors hover:border-campus-400 hover:bg-slate-50"
+                className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/30 p-5 text-center transition-colors hover:border-emerald-600 dark:hover:border-emerald-400"
               >
-                <Upload className="h-6 w-6 text-slate-400 mb-1" />
-                <span className="text-xs font-medium text-slate-700">
+                <Upload className="h-6 w-6 text-slate-400 dark:text-slate-500 mb-1" />
+                <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
                   Click to select photos
                 </span>
-                <span className="mt-0.5 text-[11px] text-slate-400">
+                <span className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
                   JPEG, PNG, or WebP up to 5 MB each (max {MAX_IMAGES_PER_LOST_REPORT})
                 </span>
               </label>
@@ -527,12 +527,12 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
           )}
 
           {errors.images && (
-            <p className="mt-1 text-[11px] text-rose-600">{errors.images}</p>
+            <p className="mt-1.5 text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.images}</p>
           )}
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
           <Button
             type="button"
             variant="outline"

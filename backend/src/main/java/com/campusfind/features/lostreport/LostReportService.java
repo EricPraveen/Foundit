@@ -10,9 +10,11 @@ import com.campusfind.features.lostreport.dto.CreateLostReportRequest;
 import com.campusfind.features.lostreport.dto.LostReportAuditLogResponse;
 import com.campusfind.features.lostreport.dto.LostReportImageResponse;
 import com.campusfind.features.lostreport.dto.LostReportResponse;
+import com.campusfind.features.lostreport.dto.PublicLostItemResponse;
 import com.campusfind.features.lostreport.dto.ResolveLostReportRequest;
 import com.campusfind.features.lostreport.dto.StudentContactInfo;
 import com.campusfind.features.lostreport.dto.UpdateLostReportRequest;
+import com.campusfind.features.matching.MatchingService;
 import com.campusfind.features.office.dto.SecurityOfficeResponse;
 import com.campusfind.infrastructure.persistence.entity.CategoryEntity;
 import com.campusfind.infrastructure.persistence.entity.LocationEntity;
@@ -23,6 +25,7 @@ import com.campusfind.infrastructure.persistence.entity.SecurityOfficeEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficerProfileEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
 import com.campusfind.infrastructure.persistence.repository.CategoryRepository;
+import com.campusfind.infrastructure.persistence.repository.ItemMatchRepository;
 import com.campusfind.infrastructure.persistence.repository.LocationRepository;
 import com.campusfind.infrastructure.persistence.repository.LostReportAuditLogRepository;
 import com.campusfind.infrastructure.persistence.repository.LostReportImageRepository;
@@ -36,7 +39,9 @@ import jakarta.persistence.criteria.Predicate;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -66,6 +71,8 @@ public class LostReportService {
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final StorageService storageService;
     private final AuditService auditService;
+    private final MatchingService matchingService;
+    private final ItemMatchRepository itemMatchRepository;
     private final String storageBucket;
 
     public LostReportService(
@@ -79,6 +86,8 @@ public class LostReportService {
             SecurityOfficerProfileRepository securityOfficerProfileRepository,
             StorageService storageService,
             AuditService auditService,
+            MatchingService matchingService,
+            ItemMatchRepository itemMatchRepository,
             @Value("${app.storage.bucket:campusfind-storage}") String storageBucket) {
         this.lostReportRepository = lostReportRepository;
         this.lostReportImageRepository = lostReportImageRepository;
@@ -90,6 +99,8 @@ public class LostReportService {
         this.securityOfficerProfileRepository = securityOfficerProfileRepository;
         this.storageService = storageService;
         this.auditService = auditService;
+        this.matchingService = matchingService;
+        this.itemMatchRepository = itemMatchRepository;
         this.storageBucket = storageBucket;
     }
 
@@ -132,14 +143,80 @@ public class LostReportService {
         recordAuditLog(saved, student.getId(), student.getRole().name(), "REPORT_CREATED",
                 null, LostReportStatus.ACTIVE.name(), "Lost report created by student");
 
+        matchingService.matchForLostReport(saved);
+
         return mapToResponse(saved, true);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PublicLostItemResponse> getPublicLostItems(
+            String query,
+            UUID categoryId,
+            UUID locationId,
+            Instant fromDate,
+            Instant toDate,
+            LostReportStatus status,
+            Pageable pageable) {
+
+        Specification<LostReportEntity> spec = (root, cq, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            if (status != null) {
+                if (status == LostReportStatus.CANCELLED) {
+                    return cb.disjunction();
+                }
+                predicates.add(cb.equal(root.get("status"), status));
+            } else {
+                predicates.add(cb.notEqual(root.get("status"), LostReportStatus.CANCELLED));
+            }
+
+            if (query != null && !query.trim().isEmpty()) {
+                String pattern = "%" + query.trim().toLowerCase() + "%";
+                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
+                Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
+                predicates.add(cb.or(titleLike, descLike));
+            }
+
+            if (categoryId != null) {
+                predicates.add(cb.equal(root.get("category").get("id"), categoryId));
+            }
+
+            if (locationId != null) {
+                predicates.add(cb.equal(root.get("location").get("id"), locationId));
+            }
+
+            if (fromDate != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("lostAt"), fromDate));
+            }
+
+            if (toDate != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("lostAt"), toDate));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return lostReportRepository.findAll(spec, pageable).map(this::mapToPublicResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public PublicLostItemResponse getPublicLostReportById(UUID id) {
+        LostReportEntity report = lostReportRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Lost item not found: " + id));
+
+        if (report.getStatus() == LostReportStatus.CANCELLED) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Lost item not found: " + id);
+        }
+
+        return mapToPublicResponse(report);
     }
 
     @Transactional(readOnly = true)
     public Page<LostReportResponse> getMyLostReports(String studentEmail, Pageable pageable) {
         UserEntity student = getUserByEmail(studentEmail);
         Page<LostReportEntity> reports = lostReportRepository.findByStudentIdOrderByCreatedAtDesc(student.getId(), pageable);
-        return reports.map(report -> mapToResponse(report, true));
+        Map<UUID, Long> counts = getMatchCountsMap(reports.getContent());
+        return reports.map(report -> mapToResponse(report, true, counts.getOrDefault(report.getId(), 0L)));
     }
 
     @Transactional(readOnly = true)
@@ -208,6 +285,8 @@ public class LostReportService {
 
         recordAuditLog(updated, student.getId(), student.getRole().name(), "REPORT_UPDATED",
                 report.getStatus().name(), report.getStatus().name(), "Lost report updated by owner");
+
+        matchingService.matchForLostReport(updated);
 
         return mapToResponse(updated, true);
     }
@@ -433,7 +512,8 @@ public class LostReportService {
         };
 
         Page<LostReportEntity> results = lostReportRepository.findAll(spec, pageable);
-        return results.map(report -> mapToResponse(report, true));
+        Map<UUID, Long> counts = getMatchCountsMap(results.getContent());
+        return results.map(report -> mapToResponse(report, true, counts.getOrDefault(report.getId(), 0L)));
     }
 
     @Transactional(readOnly = true)
@@ -613,7 +693,46 @@ public class LostReportService {
         return profile.getSecurityOffice().getId();
     }
 
+    private PublicLostItemResponse mapToPublicResponse(LostReportEntity entity) {
+        List<String> imageUrls = entity.getImages().stream()
+                .map(LostReportImageEntity::getPublicUrl)
+                .toList();
+
+        return new PublicLostItemResponse(
+                entity.getId(),
+                entity.getTitle(),
+                entity.getDescription(),
+                entity.getCategory() != null ? entity.getCategory().getId() : null,
+                entity.getCategory() != null ? entity.getCategory().getName() : null,
+                entity.getLocation() != null ? entity.getLocation().getId() : null,
+                entity.getLocation() != null ? entity.getLocation().getName() : null,
+                entity.getLostAt(),
+                entity.getStatus(),
+                imageUrls,
+                entity.getCreatedAt()
+        );
+    }
+
+    private Map<UUID, Long> getMatchCountsMap(List<LostReportEntity> reports) {
+        Map<UUID, Long> counts = new HashMap<>();
+        if (reports == null || reports.isEmpty()) {
+            return counts;
+        }
+        List<UUID> ids = reports.stream().map(LostReportEntity::getId).toList();
+        for (Object[] row : itemMatchRepository.countMatchesByLostReportIds(ids)) {
+            if (row != null && row.length >= 2 && row[0] instanceof UUID id && row[1] instanceof Number cnt) {
+                counts.put(id, cnt.longValue());
+            }
+        }
+        return counts;
+    }
+
     private LostReportResponse mapToResponse(LostReportEntity entity, boolean includeStudentContact) {
+        long count = itemMatchRepository.countByLostReportId(entity.getId());
+        return mapToResponse(entity, includeStudentContact, count);
+    }
+
+    private LostReportResponse mapToResponse(LostReportEntity entity, boolean includeStudentContact, long matchCount) {
         List<LostReportImageResponse> imageResponses = entity.getImages().stream()
                 .map(this::mapToImageResponse)
                 .toList();
@@ -646,6 +765,7 @@ public class LostReportService {
                 entity.getCancelledAt(),
                 imageResponses,
                 contactInfo,
+                matchCount,
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );

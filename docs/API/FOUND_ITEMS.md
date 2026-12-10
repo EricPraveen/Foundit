@@ -1,6 +1,6 @@
 # Found Items & Officer Handover API Documentation
 
-This document describes the REST APIs for Found Item reporting, image management, public discovery, and Security Officer physical handover verification.
+This document describes the REST APIs for Found Item reporting, image management, Security Officer custody discovery, and physical handover verification.
 
 ---
 
@@ -13,7 +13,7 @@ Student Finds Item
 POST /api/v1/found-items
 (Report created with PENDING_HANDOVER & UNAVAILABLE status)
         │
-        ├─► EXCLUDED from public search and browse APIs
+        ├─► EXCLUDED from all student browsing
         ├─► Only discoverable by finder via GET /api/v1/found-items/me
         │
         ▼
@@ -24,11 +24,13 @@ POST /api/v1/officer/found-items/{id}/confirm-handover
 (Authorized Security Officer verifies physical item)
         │
         ├─► Status transitions to CONFIRMED & AVAILABLE
+        ├─► Triggers rule-based matching against ACTIVE Lost Reports
         ├─► Records receiving officer ID & timestamp
         ├─► Appends immutable entry to found_item_handover_logs
         ▼
-Public Discovery: GET /api/v1/found-items
-(Students browse verified available items with sensitive finder details masked)
+Officer Discovery & Internal Matching Input:
+- GET /api/v1/found-items (SECURITY_OFFICER / SUPER_ADMIN only)
+- Matched owners view safe summary via GET /api/v1/matches
 ```
 
 ---
@@ -80,9 +82,9 @@ Public Discovery: GET /api/v1/found-items
   }
   ```
 
-#### 2. Public Browse Available Found Items
+#### 2. Browse Available Found Items (Officer / Admin Only)
 - **Endpoint:** `GET /api/v1/found-items`
-- **Authorization:** Public (`permitAll`)
+- **Authorization:** `SECURITY_OFFICER`, `SUPER_ADMIN` only (`401 Unauthorized` if unauthenticated, `403 Forbidden` for `STUDENT`)
 - **Query Parameters:**
   - `query` (optional string): Keyword match against title or description.
   - `categoryId` (optional UUID): Filter by category.
@@ -90,7 +92,7 @@ Public Discovery: GET /api/v1/found-items
   - `fromDate`, `toDate` (optional ISO 8601): Filter by date range found.
   - `page`, `size`, `sort` (pagination parameters, default `foundAt,desc`).
 - **Response (200 OK):**
-  Returns paginated `FoundItemSummaryResponse` list. **Only items with `availabilityStatus: AVAILABLE` and `handoverStatus: CONFIRMED` are returned.** Finder personal identifiers are excluded.
+  Returns paginated `FoundItemSummaryResponse` list for `AVAILABLE` items in Security Custody. Individual item inspection (`GET /api/v1/found-items/{id}`) is likewise restricted to the reporting finder and authorized Security Officers/Super Admins.
 
 #### 3. View Own Submitted Reports
 - **Endpoint:** `GET /api/v1/found-items/me`

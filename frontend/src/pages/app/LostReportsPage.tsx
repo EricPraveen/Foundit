@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { Plus, Lock, FileQuestion } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Plus, Lock, FileQuestion, Sparkles } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { Alert } from '@/components/ui/Alert';
+import { ROUTES } from '@/routes/paths';
 import {
   useMyLostReports,
   LostReportCard,
@@ -17,7 +19,13 @@ import {
   type LostReportStatusFilter,
 } from '@/features/lost-reports';
 
-export const LostReportsPage: React.FC = () => {
+export interface LostReportsPageProps {
+  initialOpenCreate?: boolean;
+}
+
+export const LostReportsPage: React.FC<LostReportsPageProps> = ({
+  initialOpenCreate = false,
+}) => {
   const {
     filteredReports,
     statusFilter,
@@ -32,7 +40,11 @@ export const LostReportsPage: React.FC = () => {
   } = useMyLostReports();
 
   // Modal states
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(initialOpenCreate);
+
+  useEffect(() => {
+    setIsCreateOpen(initialOpenCreate);
+  }, [initialOpenCreate]);
   const [selectedReport, setSelectedReport] = useState<LostReportResponse | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
@@ -69,35 +81,42 @@ export const LostReportsPage: React.FC = () => {
 
   return (
     <PageContainer>
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      {/* Editorial Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              My Lost Reports
-            </h1>
-            <span className="flex items-center gap-1 rounded-full bg-campus-50 border border-campus-200 px-2.5 py-0.5 text-xs font-medium text-campus-700">
-              <Lock className="h-3 w-3" />
+          <div className="flex items-center gap-2.5 flex-wrap mb-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]">
+              <Lock className="h-3 w-3 text-[var(--accent-orange)]" />
               Private Records
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            My Lost Items
+          </h1>
+          <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
             Track and manage your private lost item reports. Visible only to you and authorized Security Officers.
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          onClick={() => setIsCreateOpen(true)}
-          className="shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Report Lost Item
-        </Button>
+        <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
+          <Link to={ROUTES.APP.MATCHES}>
+            <Button variant="outline" size="sm">
+              <Sparkles className="mr-1.5 h-4 w-4 text-[var(--accent-orange)]" />
+              Potential Matches
+            </Button>
+          </Link>
+          <Button
+            variant="primary"
+            onClick={() => setIsCreateOpen(true)}
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Report Lost Item
+          </Button>
+        </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-slate-200 pb-1">
+      {/* Filter Pills Navigation */}
+      <div className="mb-8 flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
         {filterTabs.map((tab) => {
           const isActive = statusFilter === tab.value;
           return (
@@ -105,18 +124,18 @@ export const LostReportsPage: React.FC = () => {
               key={tab.value}
               type="button"
               onClick={() => setStatusFilter(tab.value)}
-              className={`flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-xs font-semibold transition-all border-b-2 -mb-[1px] ${
+              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
                 isActive
-                  ? 'border-campus-700 text-campus-800'
-                  : 'border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300'
+                  ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
               }`}
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   isActive
-                    ? 'bg-campus-100 text-campus-800'
-                    : 'bg-slate-100 text-slate-600'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
                 }`}
               >
                 {tab.count}
@@ -142,7 +161,7 @@ export const LostReportsPage: React.FC = () => {
         </Alert>
       ) : filteredReports.length === 0 ? (
         <EmptyState
-          icon={<FileQuestion className="h-8 w-8 text-slate-400" />}
+          icon={<FileQuestion className="h-10 w-10 text-slate-400" />}
           title={statusFilter === 'ALL' ? 'No lost reports submitted yet' : `No ${statusFilter.toLowerCase()} reports found`}
           description={
             statusFilter === 'ALL'
@@ -175,7 +194,7 @@ export const LostReportsPage: React.FC = () => {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-200 pt-4 text-xs text-slate-600">
+            <div className="flex items-center justify-between border-t border-slate-200 dark:border-slate-800 pt-4 text-xs text-slate-600 dark:text-slate-400">
               <span>
                 Page {page + 1} of {totalPages}
               </span>
@@ -209,53 +228,60 @@ export const LostReportsPage: React.FC = () => {
         onSuccess={() => refetch()}
       />
 
-      <EditLostReportModal
-        report={selectedReport}
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        onSuccess={() => {
-          setIsEditOpen(false);
-          refetch();
-        }}
-      />
+      {selectedReport && (
+        <>
+          <LostReportDetailModal
+            report={selectedReport}
+            isOpen={isDetailOpen}
+            onClose={() => {
+              setIsDetailOpen(false);
+              setSelectedReport(null);
+            }}
+            onEdit={() => {
+              setIsDetailOpen(false);
+              setIsEditOpen(true);
+            }}
+            onResolve={() => {
+              setIsDetailOpen(false);
+              setIsResolveOpen(true);
+            }}
+            onCancel={() => {
+              setIsDetailOpen(false);
+              setIsCancelOpen(true);
+            }}
+          />
 
-      <ResolveLostReportModal
-        report={selectedReport}
-        isOpen={isResolveOpen}
-        onClose={() => setIsResolveOpen(false)}
-        onSuccess={() => {
-          setIsResolveOpen(false);
-          refetch();
-        }}
-      />
+          <EditLostReportModal
+            report={selectedReport}
+            isOpen={isEditOpen}
+            onClose={() => {
+              setIsEditOpen(false);
+              setSelectedReport(null);
+            }}
+            onSuccess={() => refetch()}
+          />
 
-      <CancelLostReportModal
-        report={selectedReport}
-        isOpen={isCancelOpen}
-        onClose={() => setIsCancelOpen(false)}
-        onSuccess={() => {
-          setIsCancelOpen(false);
-          refetch();
-        }}
-      />
+          <ResolveLostReportModal
+            report={selectedReport}
+            isOpen={isResolveOpen}
+            onClose={() => {
+              setIsResolveOpen(false);
+              setSelectedReport(null);
+            }}
+            onSuccess={() => refetch()}
+          />
 
-      <LostReportDetailModal
-        report={selectedReport}
-        isOpen={isDetailOpen}
-        onClose={() => setIsDetailOpen(false)}
-        onEdit={(rep) => {
-          setSelectedReport(rep);
-          setIsEditOpen(true);
-        }}
-        onResolve={(rep) => {
-          setSelectedReport(rep);
-          setIsResolveOpen(true);
-        }}
-        onCancel={(rep) => {
-          setSelectedReport(rep);
-          setIsCancelOpen(true);
-        }}
-      />
+          <CancelLostReportModal
+            report={selectedReport}
+            isOpen={isCancelOpen}
+            onClose={() => {
+              setIsCancelOpen(false);
+              setSelectedReport(null);
+            }}
+            onSuccess={() => refetch()}
+          />
+        </>
+      )}
     </PageContainer>
   );
 };

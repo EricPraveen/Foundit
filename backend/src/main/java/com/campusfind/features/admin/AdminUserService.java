@@ -97,13 +97,6 @@ public class AdminUserService {
             }
         }
 
-        // Prevent activating unverified accounts
-        if (request.status() == UserStatus.ACTIVE && !target.isEmailVerified()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Cannot activate an unverified account. The user must verify their university email address first.");
-        }
-
         UserStatus oldStatus = target.getStatus();
         target.setStatus(request.status());
         UserEntity updated = userRepository.save(target);

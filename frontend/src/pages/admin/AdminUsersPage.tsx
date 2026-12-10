@@ -6,9 +6,7 @@ import {
   Filter,
   Eye,
   Shield,
-  CheckCircle2,
   XCircle,
-  AlertCircle,
   ChevronLeft,
   ChevronRight,
   ShieldAlert,
@@ -100,16 +98,19 @@ export const AdminUsersPage: React.FC = () => {
 
   return (
     <PageContainer>
-      {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Editorial Header */}
+      <div className="pb-6 mb-6 border-b border-[var(--border-subtle)] flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <Users className="h-6 w-6 text-campus-700" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              User Governance
-            </h1>
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <Users className="h-5 w-5 text-[var(--accent-orange)]" />
+            <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-semibold">
+              Administration
+            </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+            User Governance
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             Inspect platform accounts, enforce university security policies, manage account status, and govern roles.
           </p>
         </div>
@@ -123,7 +124,7 @@ export const AdminUsersPage: React.FC = () => {
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="mb-6 rounded-lg bg-white p-4 border border-slate-200 shadow-sm space-y-4">
+      <div className="mb-6 rounded-[20px] bg-[var(--bg-elevated)] p-5 border border-[var(--border-subtle)] space-y-4">
         <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -199,7 +200,6 @@ export const AdminUsersPage: React.FC = () => {
                 <th scope="col" className="px-4 py-3 text-left">User</th>
                 <th scope="col" className="px-4 py-3 text-left">Role</th>
                 <th scope="col" className="px-4 py-3 text-left">Status</th>
-                <th scope="col" className="px-4 py-3 text-left">Email Verified</th>
                 <th scope="col" className="px-4 py-3 text-left">Registered</th>
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
@@ -208,7 +208,7 @@ export const AdminUsersPage: React.FC = () => {
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
-                    <td colSpan={6} className="px-4 py-3">
+                    <td colSpan={5} className="px-4 py-3">
                       <div className="h-5 bg-slate-100 rounded w-full" />
                     </td>
                   </tr>
@@ -236,20 +236,6 @@ export const AdminUsersPage: React.FC = () => {
                       <Badge variant={getStatusBadgeVariant(u.status)}>
                         {u.status}
                       </Badge>
-                    </td>
-
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      {u.emailVerified ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-emerald-600 font-medium">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Verified
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs text-amber-600 font-medium">
-                          <AlertCircle className="h-3.5 w-3.5" />
-                          Pending
-                        </span>
-                      )}
                     </td>
 
                     <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-500">
@@ -285,7 +271,7 @@ export const AdminUsersPage: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
                     <XCircle className="mx-auto h-8 w-8 text-slate-300 mb-2" />
                     No users found matching query and filter criteria.
                   </td>

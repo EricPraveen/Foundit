@@ -10,6 +10,7 @@ export interface DashboardSectionErrors {
   foundReports?: string;
   lostReports?: string;
   claims?: string;
+  matches?: string;
   reputation?: string;
 }
 
@@ -20,7 +21,7 @@ export interface UseStudentDashboardResult {
   errors: DashboardSectionErrors;
   hasErrors: boolean;
   refetchAll: () => Promise<void>;
-  refetchSection: (section: 'foundReports' | 'lostReports' | 'claims' | 'reputation') => Promise<void>;
+  refetchSection: (section: 'foundReports' | 'lostReports' | 'claims' | 'matches' | 'reputation') => Promise<void>;
 }
 
 export function useStudentDashboard(): UseStudentDashboardResult {
@@ -28,6 +29,7 @@ export function useStudentDashboard(): UseStudentDashboardResult {
     foundReportsCount: null,
     lostReportsCount: null,
     claimsCount: null,
+    matchesCount: null,
     reputationBalance: null,
     reputationTotalEarned: null,
   });
@@ -36,6 +38,7 @@ export function useStudentDashboard(): UseStudentDashboardResult {
     recentFoundReports: [],
     recentLostReports: [],
     recentClaims: [],
+    recentMatches: [],
     recentReputationTransactions: [],
   });
 
@@ -43,7 +46,7 @@ export function useStudentDashboard(): UseStudentDashboardResult {
   const [errors, setErrors] = useState<DashboardSectionErrors>({});
 
   const refetchSection = useCallback(
-    async (section: 'foundReports' | 'lostReports' | 'claims' | 'reputation') => {
+    async (section: 'foundReports' | 'lostReports' | 'claims' | 'matches' | 'reputation') => {
       setErrors((prev) => ({ ...prev, [section]: undefined }));
       try {
         switch (section) {
@@ -63,6 +66,12 @@ export function useStudentDashboard(): UseStudentDashboardResult {
             const page = await dashboardService.getMyClaims(0, 5);
             setStats((prev) => ({ ...prev, claimsCount: page.totalElements }));
             setRecentActivity((prev) => ({ ...prev, recentClaims: page.content || [] }));
+            break;
+          }
+          case 'matches': {
+            const page = await dashboardService.getMyMatches(0, 5);
+            setStats((prev) => ({ ...prev, matchesCount: page.totalElements }));
+            setRecentActivity((prev) => ({ ...prev, recentMatches: page.content || [] }));
             break;
           }
           case 'reputation': {
@@ -96,10 +105,11 @@ export function useStudentDashboard(): UseStudentDashboardResult {
     setIsLoading(true);
     setErrors({});
 
-    const [foundRes, lostRes, claimsRes, repRes, transRes] = await Promise.allSettled([
+    const [foundRes, lostRes, claimsRes, matchesRes, repRes, transRes] = await Promise.allSettled([
       dashboardService.getMyFoundReports(0, 5),
       dashboardService.getMyLostReports(0, 5),
       dashboardService.getMyClaims(0, 5),
+      dashboardService.getMyMatches(0, 5),
       dashboardService.getReputationBalance(),
       dashboardService.getRecentReputationTransactions(0, 5),
     ]);
@@ -136,6 +146,17 @@ export function useStudentDashboard(): UseStudentDashboardResult {
       newErrors.claims = getErrorMessage(
         claimsRes.reason,
         'Failed to load ownership claims.'
+      );
+    }
+
+    // 3b. Potential matches
+    if (matchesRes.status === 'fulfilled') {
+      setStats((prev) => ({ ...prev, matchesCount: matchesRes.value.totalElements }));
+      setRecentActivity((prev) => ({ ...prev, recentMatches: matchesRes.value.content || [] }));
+    } else {
+      newErrors.matches = getErrorMessage(
+        matchesRes.reason,
+        'Failed to load potential matches.'
       );
     }
 

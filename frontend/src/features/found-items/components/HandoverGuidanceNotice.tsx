@@ -17,17 +17,17 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
 }) => {
   if (compact) {
     return (
-      <Card className={`border-amber-200 bg-amber-50/50 ${className}`}>
-        <CardContent className="p-4">
-          <div className="flex items-start gap-3">
-            <div className="rounded-full bg-amber-100 p-2 text-amber-700 shrink-0">
+      <Card className={`rounded-2xl border-amber-200/80 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 shadow-xs ${className}`}>
+        <CardContent className="p-4 sm:p-5">
+          <div className="flex items-start gap-3.5">
+            <div className="rounded-2xl bg-amber-100 dark:bg-amber-950/80 p-2.5 text-amber-700 dark:text-amber-300 ring-4 ring-amber-100/50 dark:ring-amber-950/30 shrink-0">
               <Shield className="h-5 w-5" />
             </div>
-            <div className="flex-1 text-sm text-amber-900">
-              <p className="font-semibold text-amber-950">
+            <div className="flex-1 text-sm text-amber-900 dark:text-amber-200">
+              <p className="font-bold text-amber-950 dark:text-amber-100 tracking-tight">
                 Physical Handover Required for Catalog Listing
               </p>
-              <p className="mt-1 text-xs text-amber-800 leading-relaxed">
+              <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed">
                 Found reports start in <Badge variant="warning" size="sm">PENDING</Badge> status and are{' '}
                 <strong>hidden from public search</strong>. Please hand over the item to an authorized officer
                 at the {office?.name || 'Central Security Office'}{' '}
@@ -41,32 +41,32 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
   }
 
   return (
-    <Card className={`border-campus-200 bg-gradient-to-br from-campus-50/60 to-white shadow-sm ${className}`}>
+    <Card className={`rounded-2xl border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-emerald-50/40 via-white to-campus-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900/90 shadow-bento ${className}`}>
       <CardContent className="p-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-campus-100 pb-4">
-          <div className="flex items-center gap-2.5">
-            <div className="rounded-lg bg-campus-800 p-2 text-white">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl bg-campus-900 dark:bg-emerald-600 p-2.5 text-white shadow-xs">
               <Shield className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-campus-950">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
                 Official Handover & Custody Policy
               </h3>
-              <p className="text-xs text-campus-800">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 University of Moratuwa Lost & Found Security Protocol
               </p>
             </div>
           </div>
-          <Badge variant="default" size="sm">
+          <Badge variant="brand" size="sm" className="font-semibold">
             Strict Physical Verification
           </Badge>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Step 1 */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-xs">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-800">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 text-xs font-bold text-amber-900">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+            <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/80 text-xs font-bold text-amber-900 dark:text-amber-200">
                 1
               </span>
               <span>Pending Handover</span>

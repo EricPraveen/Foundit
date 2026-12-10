@@ -4,6 +4,7 @@ import com.campusfind.domain.auth.UserRole;
 import com.campusfind.domain.claim.ClaimStatus;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
+import com.campusfind.domain.matching.MatchRelevance;
 import com.campusfind.domain.notification.NotificationType;
 import com.campusfind.domain.reputation.ReputationTransactionType;
 import com.campusfind.features.claim.ClaimService;
@@ -17,6 +18,7 @@ import com.campusfind.infrastructure.persistence.entity.CategoryEntity;
 import com.campusfind.infrastructure.persistence.entity.CategoryReputationRuleEntity;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
+import com.campusfind.infrastructure.persistence.entity.ItemMatchEntity;
 import com.campusfind.infrastructure.persistence.entity.LocationEntity;
 import com.campusfind.infrastructure.persistence.entity.LostReportEntity;
 import com.campusfind.infrastructure.persistence.entity.NotificationEntity;
@@ -31,6 +33,7 @@ import com.campusfind.infrastructure.persistence.repository.FoundItemHandoverLog
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
 import com.campusfind.infrastructure.persistence.repository.HandoverReminderLogRepository;
 import com.campusfind.infrastructure.persistence.repository.ItemCollectionLogRepository;
+import com.campusfind.infrastructure.persistence.repository.ItemMatchRepository;
 import com.campusfind.infrastructure.persistence.repository.LocationRepository;
 import com.campusfind.infrastructure.persistence.repository.LostReportAuditLogRepository;
 import com.campusfind.infrastructure.persistence.repository.LostReportRepository;
@@ -112,6 +115,9 @@ class NotificationEventWorkflowIntegrationTest {
     private LostReportRepository lostReportRepository;
 
     @Autowired
+    private ItemMatchRepository itemMatchRepository;
+
+    @Autowired
     private LostReportAuditLogRepository lostReportAuditLogRepository;
 
     @Autowired
@@ -183,6 +189,7 @@ class NotificationEventWorkflowIntegrationTest {
         categoryReputationRuleRepository.deleteAll();
         claimEvidenceRepository.deleteAll();
         claimRepository.deleteAll();
+        itemMatchRepository.deleteAll();
         handoverLogRepository.deleteAll();
         foundItemRepository.deleteAll();
         lostReportAuditLogRepository.deleteAll();
@@ -248,6 +255,14 @@ class NotificationEventWorkflowIntegrationTest {
         item.setHandoverStatus(HandoverStatus.CONFIRMED);
         item.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
         foundItemRepository.save(item);
+
+        LostReportEntity claimantReport = new LostReportEntity(
+                "Silver Laptop", "Lost silver laptop in lab", "Ubuntu sticker",
+                testCategory, testLocation, "Desk 3",
+                Instant.now().minus(4, ChronoUnit.HOURS), studentClaimant, testOffice);
+        lostReportRepository.save(claimantReport);
+        itemMatchRepository.save(new ItemMatchEntity(
+                claimantReport, item, 90, MatchRelevance.HIGH, "Same category"));
 
         // 1. Submit Claim
         MockMultipartFile idCard = new MockMultipartFile("studentIdCard", "id.jpg", "image/jpeg", new byte[]{1, 2, 3});

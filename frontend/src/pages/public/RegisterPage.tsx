@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, UserPlus, MailCheck, AlertCircle, ArrowLeft } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, UserPlus, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { ROUTES } from '@/routes/paths';
 import { authService, isValidUomEmail, normalizeEmail } from '@/features/auth';
 import { Button } from '@/components/ui/Button';
@@ -38,7 +38,7 @@ export const RegisterPage: React.FC = () => {
     if (!normalizedEmail) {
       errors.email = 'University email is required';
     } else if (!isValidUomEmail(normalizedEmail)) {
-      errors.email = 'Registration requires an official @uom.lk email. Subdomains (e.g. @student.uom.lk) are rejected.';
+      errors.email = 'Only University of Moratuwa email addresses (@uom.lk) are allowed.';
     }
 
     if (!password) {
@@ -111,38 +111,32 @@ export const RegisterPage: React.FC = () => {
   if (isSuccess) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
-        <Card className="w-full max-w-lg shadow-lg border-emerald-200">
+        <Card className="w-full max-w-lg shadow-bento rounded-2xl border-fern-200 dark:border-fern-800/80">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 mb-3">
-              <MailCheck className="h-8 w-8" />
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-fern-50 dark:bg-fern-950/60 text-fern-700 dark:text-fern-400 border border-fern-200/60 dark:border-fern-800/60 mb-3 shadow-2xs">
+              <CheckCircle2 className="h-8 w-8" />
             </div>
-            <CardTitle className="text-2xl text-slate-900">Check Your University Inbox</CardTitle>
-            <CardDescription className="text-sm text-slate-600">
-              Registration successful! A single-use verification link has been sent to:
+            <CardTitle className="text-2xl text-slate-900 dark:text-white">Account Created Successfully</CardTitle>
+            <CardDescription className="text-sm text-slate-600 dark:text-slate-400">
+              Registration successful! Your CampusFind account is ready to use:
             </CardDescription>
             <div className="pt-2">
-              <span className="font-mono text-sm font-semibold text-campus-900 bg-campus-50 px-3 py-1 rounded-md border border-campus-200">
+              <span className="font-mono text-sm font-semibold text-fern-900 dark:text-fern-200 bg-fern-50 dark:bg-fern-950/50 px-3.5 py-1.5 rounded-xl border border-fern-200/80 dark:border-fern-800/60 inline-block">
                 {successEmail}
               </span>
             </div>
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
-            <Alert variant="info" title="Verification Policy">
-              Please click the verification link in your university email within 24 hours to activate your account.
-              Email verification alone does not prove student identity; physical handover and ownership verification are conducted in person by Security Officers.
+            <Alert variant="info" title="Next Steps">
+              You can now log in immediately using your `@uom.lk` email address and password.
+              Physical handover and item ownership verification are conducted in person at the Central Security Office.
             </Alert>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
             <Link to={ROUTES.PUBLIC.LOGIN} className="w-full">
-              <Button variant="primary" size="md" className="w-full">
+              <Button variant="primary" size="md" className="w-full shadow-fern-md">
                 Proceed to Log In
               </Button>
-            </Link>
-            <Link
-              to={`${ROUTES.PUBLIC.VERIFY_EMAIL}?email=${encodeURIComponent(successEmail)}`}
-              className="w-full text-center text-xs text-slate-600 hover:text-campus-900 underline"
-            >
-              Need to enter token manually or resend link?
             </Link>
           </CardFooter>
         </Card>
@@ -152,22 +146,22 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
-      <Card className="w-full max-w-lg shadow-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-campus-100 text-campus-900 mb-2">
-            <UserPlus className="h-6 w-6" />
+      <Card className="w-full max-w-lg rounded-[26px]">
+        <CardHeader className="text-center pb-2">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] border border-[var(--border-subtle)] mb-3">
+            <UserPlus className="h-5 w-5" />
           </div>
-          <CardTitle className="text-2xl text-slate-900">Student Registration</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Student Registration</CardTitle>
           <CardDescription>
             Create your account using your official University of Moratuwa email.
           </CardDescription>
           <div className="pt-2 flex justify-center">
-            <Badge variant="default">Accepts exact @uom.lk domains only</Badge>
+            <Badge variant="brand">Accepts exact @uom.lk domains only</Badge>
           </div>
         </CardHeader>
 
         <form onSubmit={handleSubmit} noValidate>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 pt-2">
             {serverError && (
               <Alert variant="danger" title="Registration Error" onClose={() => setServerError(null)}>
                 {serverError}
@@ -207,7 +201,7 @@ export const RegisterPage: React.FC = () => {
                 }
               }}
               error={fieldErrors.email}
-              helperText="Must end exactly with @uom.lk (subdomains such as @student.uom.lk are rejected)"
+              helperText="Must end exactly with @uom.lk (subdomains such as @eng.uom.lk are rejected)"
               leftIcon={<Mail className="h-4 w-4" />}
               autoComplete="email"
               required
@@ -233,7 +227,7 @@ export const RegisterPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="pointer-events-auto text-slate-400 hover:text-slate-600 focus:outline-none"
+                    className="pointer-events-auto text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none"
                     aria-label={showPassword ? 'Hide password visibility' : 'Show password visibility'}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -264,7 +258,7 @@ export const RegisterPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="pointer-events-auto text-slate-400 hover:text-slate-600 focus:outline-none"
+                    className="pointer-events-auto text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none"
                     aria-label={showConfirmPassword ? 'Hide confirm password visibility' : 'Show confirm password visibility'}
                   >
                     {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -275,7 +269,7 @@ export const RegisterPage: React.FC = () => {
               />
             </div>
 
-            <div className="rounded-md bg-slate-50 border border-slate-200 p-3 text-xs text-slate-500 flex items-start gap-2">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-3 text-xs text-slate-500 dark:text-slate-400 flex items-start gap-2.5">
               <AlertCircle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
               <span>
                 By registering, you confirm that you will abide by university campus property regulations. Handing in or claiming items requires in-person Security Office verification.
@@ -283,29 +277,29 @@ export const RegisterPage: React.FC = () => {
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-3">
+          <CardFooter className="flex flex-col gap-3 pt-2">
             <Button
               type="submit"
               variant="primary"
               size="md"
-              className="w-full"
+              className="w-full shadow-fern-md"
               isLoading={isSubmitting}
             >
               Create Account
             </Button>
 
-            <div className="text-center text-xs text-slate-500">
+            <div className="text-center text-xs text-slate-500 dark:text-slate-400">
               Already have an account?{' '}
               <Link
                 to={ROUTES.PUBLIC.LOGIN}
-                className="font-medium text-campus-700 hover:text-campus-900 underline"
+                className="font-medium text-fern-700 dark:text-fern-400 hover:text-fern-900 dark:hover:text-fern-300 underline"
               >
                 Log in
               </Link>
             </div>
 
             <Link to={ROUTES.PUBLIC.HOME} className="w-full">
-              <Button variant="ghost" size="sm" className="w-full text-slate-500" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+              <Button variant="ghost" size="sm" className="w-full text-slate-500 dark:text-slate-400" leftIcon={<ArrowLeft className="h-4 w-4" />}>
                 Back to Home
               </Button>
             </Link>

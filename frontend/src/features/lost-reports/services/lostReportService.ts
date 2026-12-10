@@ -6,6 +6,8 @@ import type {
   ResolveLostReportRequest,
   LostReportImageResponse,
   LostReportResponse,
+  PublicLostItemFilters,
+  PublicLostItemResponse,
   UpdateLostReportRequest,
 } from '../types';
 
@@ -94,5 +96,50 @@ export const lostReportService = {
    */
   async deleteImage(id: string, imageId: string): Promise<void> {
     return apiClient.delete<void>(`/lost-reports/${id}/images/${imageId}`);
+  },
+
+  /**
+   * Browses anonymized public Lost Item reports for authenticated students.
+   */
+  async browsePublicLostItems(
+    filters: PublicLostItemFilters = {}
+  ): Promise<Page<PublicLostItemResponse>> {
+    const params: Record<string, string | number> = {
+      page: filters.page ?? 0,
+      size: filters.size ?? 12,
+      sort: filters.sort ?? 'lostAt,desc',
+    };
+
+    if (filters.query && filters.query.trim()) {
+      params.query = filters.query.trim();
+    }
+    if (filters.categoryId) {
+      params.categoryId = filters.categoryId;
+    }
+    if (filters.locationId) {
+      params.locationId = filters.locationId;
+    }
+    if (filters.fromDate) {
+      params.fromDate = new Date(filters.fromDate).toISOString();
+    }
+    if (filters.toDate) {
+      const end = new Date(filters.toDate);
+      end.setHours(23, 59, 59, 999);
+      params.toDate = end.toISOString();
+    }
+    if (filters.status) {
+      params.status = filters.status;
+    }
+
+    return apiClient.get<Page<PublicLostItemResponse>>('/lost-reports/public', {
+      params,
+    });
+  },
+
+  /**
+   * Fetches safe anonymized public details for a Lost Report.
+   */
+  async getPublicLostReportById(id: string): Promise<PublicLostItemResponse> {
+    return apiClient.get<PublicLostItemResponse>(`/lost-reports/public/${id}`);
   },
 };

@@ -63,10 +63,10 @@ Student submits claim on AVAILABLE item
 
 ## 3. Student REST APIs (`/api/v1`)
 
-### 1. Submit a Claim
-- **Endpoint:** `POST /api/v1/found-items/{itemId}/claims`
+### 1. Submit a Claim (via Potential Match or Found Item)
+- **Preferred Endpoint:** `POST /api/v1/matches/{matchId}/claims` (also supported via `POST /api/v1/found-items/{itemId}/claims` when the authenticated student owns an `ItemMatch` for `itemId`; otherwise returns `403 Forbidden`)
 - **Content-Type:** `multipart/form-data`
-- **Authorization:** Authenticated Student
+- **Authorization:** Authenticated Student (must own a Potential Match for a non-cancelled Lost Report against the eligible `AVAILABLE` item)
 - **Parameters & Parts:**
   - `indexNumber` (string, required): e.g. `"210001A"`
   - `ownershipDescription` (string, required, min 10 chars): Detailed description establishing ownership.

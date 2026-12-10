@@ -20,15 +20,15 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 p-8 text-center bg-white/50',
+        'flex flex-col items-center justify-center rounded-[24px] border border-dashed border-[var(--border-subtle)] p-10 sm:p-14 text-center bg-[var(--bg-elevated)] transition-all',
         className
       )}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 mb-4">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] border border-[var(--border-subtle)] mb-5">
         {icon || <PackageSearch className="h-6 w-6" />}
       </div>
-      <h3 className="text-base font-semibold text-slate-900 mb-1">{title}</h3>
-      <p className="text-sm text-slate-500 max-w-sm mb-6">{description}</p>
+      <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5 tracking-tight">{title}</h3>
+      <p className="text-sm text-[var(--text-secondary)] max-w-md mb-6 leading-relaxed">{description}</p>
       {action && <div>{action}</div>}
     </div>
   );

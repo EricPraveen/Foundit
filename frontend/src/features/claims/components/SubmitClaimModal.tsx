@@ -19,7 +19,8 @@ import type { ClaimResponse, SubmitClaimPayload } from '../types';
 import { getErrorMessage } from '@/lib/api/apiError';
 
 export interface SubmitClaimModalProps {
-  itemId: string;
+  itemId?: string;
+  matchId?: string;
   itemTitle: string;
   securityOfficeName?: string;
   isOpen: boolean;
@@ -29,6 +30,7 @@ export interface SubmitClaimModalProps {
 
 export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
   itemId,
+  matchId,
   itemTitle,
   securityOfficeName,
   isOpen,
@@ -140,7 +142,13 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
         additionalProof: additionalProofFile || undefined,
       };
 
-      const claim = await claimService.submitClaim(itemId, payload);
+      const claim = matchId
+        ? await claimService.submitClaimForMatch(matchId, payload)
+        : itemId
+          ? await claimService.submitClaim(itemId, payload)
+          : (() => {
+              throw new Error('Missing item or match reference for claim submission.');
+            })();
       onSuccess?.(claim);
       handleClose();
     } catch (err: unknown) {
@@ -172,11 +180,11 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
     >
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
         {/* Security & Privacy Invariant Notice */}
-        <div className="flex items-start gap-2.5 rounded-lg border border-campus-200 bg-campus-50/70 p-3.5 text-xs text-campus-900">
-          <Lock className="h-4 w-4 text-campus-700 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-4 text-xs text-emerald-950 dark:text-emerald-200">
+          <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold">Private Evidence Protection</p>
-            <p className="mt-0.5 text-slate-600 leading-relaxed">
+            <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private Evidence Protection</p>
+            <p className="mt-0.5 text-slate-600 dark:text-slate-300 leading-relaxed">
               Your Student ID card, Index Number, and evidence documents are strictly confidential and encrypted in private storage.
               They are only accessible to authorized Security Officers reviewing this claim and are <strong>never exposed publicly</strong>.
             </p>
@@ -184,10 +192,10 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
         </div>
 
         {securityOfficeName && (
-          <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
-            <Building2 className="h-4 w-4 text-campus-700 shrink-0" />
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-700 dark:text-slate-300">
+            <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              Reviewing Office: <strong>{securityOfficeName}</strong>
+              Reviewing Office: <strong className="text-slate-900 dark:text-slate-100">{securityOfficeName}</strong>
             </span>
           </div>
         )}
@@ -221,7 +229,7 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
 
         {/* Ownership Description */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
             Ownership Description & Distinctive Details *
           </label>
           <textarea
@@ -239,17 +247,17 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
             }}
             placeholder="Explain why this item belongs to you. Mention specific marks, serial numbers, wallpaper, stickers, scratches, or unique contents that only the owner would know..."
             maxLength={2000}
-            className={`w-full rounded-lg border p-3 text-xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-campus-500 ${
+            className={`w-full rounded-xl border p-3 text-xs transition-colors bg-white dark:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500/20 ${
               errors.ownershipDescription
-                ? 'border-rose-400 bg-rose-50/20 text-rose-900'
-                : 'border-slate-300 bg-white text-slate-900'
+                ? 'border-rose-400 bg-rose-50/20 text-rose-900 dark:text-rose-200 focus:ring-rose-500'
+                : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600'
             }`}
           />
           <div className="flex justify-between items-center mt-1 text-[11px]">
             {errors.ownershipDescription ? (
-              <span className="text-rose-600">{errors.ownershipDescription}</span>
+              <span className="text-rose-600 dark:text-rose-400 font-medium">{errors.ownershipDescription}</span>
             ) : (
-              <span className="text-slate-500">Minimum 10 characters</span>
+              <span className="text-slate-500 dark:text-slate-400">Minimum 10 characters</span>
             )}
             <span className="text-slate-400 font-mono">{ownershipDescription.length}/2000</span>
           </div>
@@ -257,7 +265,7 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
 
         {/* Evidence File 1: Student ID Card */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
             University Student ID Card * (Photo or PDF)
           </label>
           <div className="flex items-center gap-3">
@@ -271,14 +279,14 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
             />
             <label
               htmlFor="student-id-card-upload"
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-campus-400 transition-colors"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-emerald-500 transition-colors"
             >
-              <Upload className="h-4 w-4 text-slate-500" />
+              <Upload className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>{studentIdCardFile ? 'Replace ID Card' : 'Choose Student ID Card'}</span>
             </label>
             {studentIdCardFile && (
-              <div className="flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700 border border-slate-200">
-                <FileText className="h-3.5 w-3.5 text-campus-700 shrink-0" />
+              <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <FileText className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span className="truncate max-w-[180px]">{studentIdCardFile.name}</span>
                 <span className="text-[10px] text-slate-400 font-mono">
                   ({formatFileSize(studentIdCardFile.size)})
@@ -286,24 +294,24 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setStudentIdCardFile(null)}
-                  className="ml-1 text-slate-400 hover:text-slate-600"
+                  className="ml-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
           </div>
           {errors.studentIdCard && (
-            <p className="text-[11px] text-rose-600">{errors.studentIdCard}</p>
+            <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.studentIdCard}</p>
           )}
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Official university ID showing your photo, name, and index number (max 5 MB).
           </p>
         </div>
 
         {/* Evidence File 2: Ownership Proof */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
             Proof of Ownership * (Receipt, Invoice, Box Photo, Serial Number)
           </label>
           <div className="flex items-center gap-3">
@@ -317,14 +325,14 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
             />
             <label
               htmlFor="ownership-proof-upload"
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-campus-400 transition-colors"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-emerald-500 transition-colors"
             >
-              <Upload className="h-4 w-4 text-slate-500" />
+              <Upload className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>{ownershipProofFile ? 'Replace Proof' : 'Choose Ownership Proof'}</span>
             </label>
             {ownershipProofFile && (
-              <div className="flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700 border border-slate-200">
-                <FileText className="h-3.5 w-3.5 text-campus-700 shrink-0" />
+              <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <FileText className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span className="truncate max-w-[180px]">{ownershipProofFile.name}</span>
                 <span className="text-[10px] text-slate-400 font-mono">
                   ({formatFileSize(ownershipProofFile.size)})
@@ -332,24 +340,24 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setOwnershipProofFile(null)}
-                  className="ml-1 text-slate-400 hover:text-slate-600"
+                  className="ml-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
           </div>
           {errors.ownershipProof && (
-            <p className="text-[11px] text-rose-600">{errors.ownershipProof}</p>
+            <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.ownershipProof}</p>
           )}
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Purchase invoice, receipt, previous photo of item, or warranty document (max 5 MB).
           </p>
         </div>
 
         {/* Evidence File 3: Additional Supporting Proof (Optional) */}
         <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-slate-700">
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
             Additional Supporting Document (Optional)
           </label>
           <div className="flex items-center gap-3">
@@ -363,14 +371,14 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
             />
             <label
               htmlFor="additional-proof-upload"
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-campus-400 transition-colors"
+              className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/60 hover:border-emerald-500 transition-colors"
             >
-              <Upload className="h-4 w-4 text-slate-500" />
+              <Upload className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>{additionalProofFile ? 'Replace File' : 'Choose Additional File'}</span>
             </label>
             {additionalProofFile && (
-              <div className="flex items-center gap-1.5 rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700 border border-slate-200">
-                <FileText className="h-3.5 w-3.5 text-campus-700 shrink-0" />
+              <div className="flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <FileText className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span className="truncate max-w-[180px]">{additionalProofFile.name}</span>
                 <span className="text-[10px] text-slate-400 font-mono">
                   ({formatFileSize(additionalProofFile.size)})
@@ -378,20 +386,20 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setAdditionalProofFile(null)}
-                  className="ml-1 text-slate-400 hover:text-slate-600"
+                  className="ml-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                 >
-                  <X className="h-3 w-3" />
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             )}
           </div>
           {errors.additionalProof && (
-            <p className="text-[11px] text-rose-600">{errors.additionalProof}</p>
+            <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.additionalProof}</p>
           )}
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
           <Button
             type="button"
             variant="outline"

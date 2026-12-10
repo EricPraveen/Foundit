@@ -177,7 +177,6 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
       if (isNaN(foundDate.getTime())) {
         newErrors.foundAt = 'Please enter a valid date and time';
       } else if (foundDate.getTime() > Date.now() + 60000) {
-        // Allow up to 1 minute clock drift
         newErrors.foundAt = 'Found date and time cannot be in the future';
       }
     }
@@ -192,7 +191,12 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting || !validate() || !office) return;
+    if (isSubmitting || !validate()) return;
+
+    if (!office) {
+      setErrors({ general: 'Central Security Office is currently unavailable. Please try again shortly.' });
+      return;
+    }
 
     setIsSubmitting(true);
     setErrors({});
@@ -260,14 +264,14 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
       {submissionSuccessItem ? (
         <div className="space-y-5 py-2">
           {/* Success Banner */}
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-6 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+          <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-6 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h3 className="mt-3 text-lg font-bold text-emerald-950">
+            <h3 className="mt-3 text-lg font-bold text-emerald-950 dark:text-emerald-100">
               Found Report Created: {submissionSuccessItem.title}
             </h3>
-            <p className="mt-1 text-xs text-emerald-800">
+            <p className="mt-1 text-xs text-emerald-800 dark:text-emerald-300">
               Current Status:{' '}
               <Badge variant="warning" size="sm" className="ml-1 font-semibold">
                 PENDING HANDOVER
@@ -276,45 +280,45 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
           </div>
 
           {/* Important Handover Next Steps */}
-          <div className="rounded-xl border border-campus-200 bg-gradient-to-br from-campus-50/70 to-white p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-campus-950 mb-3">
-              <Shield className="h-4 w-4 text-campus-800" />
+          <div className="rounded-2xl border border-campus-200 dark:border-slate-800 bg-gradient-to-br from-campus-50/70 to-white dark:from-slate-800/60 dark:to-slate-900 p-5">
+            <div className="flex items-center gap-2 text-sm font-bold text-campus-950 dark:text-campus-200 mb-3">
+              <Shield className="h-4 w-4 text-campus-800 dark:text-campus-400" />
               <span>Next Mandatory Step: Physical Handover</span>
             </div>
 
-            <ol className="list-decimal list-inside space-y-2 text-xs text-slate-700 leading-relaxed">
+            <ol className="list-decimal list-inside space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               <li>
                 Visit the{' '}
-                <strong className="text-slate-900">
+                <strong className="text-slate-900 dark:text-slate-100">
                   {office?.name || submissionSuccessItem.designatedSecurityOfficeName}
                 </strong>{' '}
                 at{' '}
-                <span className="font-semibold text-campus-900">
+                <span className="font-semibold text-campus-900 dark:text-campus-300">
                   {office?.campusLocation || 'Administration Building'}
                 </span>
                 .
               </li>
               <li>
                 Present the physical item to the duty Security Officer and quote report title{' '}
-                <span className="font-semibold text-slate-900">"{submissionSuccessItem.title}"</span>.
+                <span className="font-semibold text-slate-900 dark:text-slate-100">"{submissionSuccessItem.title}"</span>.
               </li>
               <li>
                 The officer will inspect the item and verify receipt in the system.
               </li>
               <li>
                 Once verified, the item will immediately be published to the catalog as{' '}
-                <strong className="text-emerald-700">AVAILABLE</strong>, and your reputation points will be awarded!
+                <strong className="text-emerald-700 dark:text-emerald-400">AVAILABLE</strong>, and your reputation points will be awarded!
               </li>
             </ol>
 
             {office && (
-              <div className="mt-4 pt-3 border-t border-campus-100 flex flex-wrap gap-4 text-xs text-slate-600">
+              <div className="mt-4 pt-3 border-t border-campus-100 dark:border-slate-700/60 flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400">
                 <div className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-campus-700" />
+                  <Clock className="h-3.5 w-3.5 text-campus-700 dark:text-campus-400" />
                   <span>Hours: {office.operatingHours || 'Mon-Fri 08:00 - 18:00'}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-campus-700" />
+                  <MapPin className="h-3.5 w-3.5 text-campus-700 dark:text-campus-400" />
                   <span>Location: {office.campusLocation}</span>
                 </div>
               </div>
@@ -339,17 +343,17 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
           )}
 
           {/* Central Security Office Custody Preview */}
-          <div className="rounded-lg border border-campus-200 bg-campus-50/50 p-3.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-campus-900">
-              <Building2 className="h-4 w-4 text-campus-700 shrink-0" />
+          <div className="rounded-xl border border-campus-200 dark:border-slate-800 bg-campus-50/50 dark:bg-slate-800/40 p-3.5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-campus-900 dark:text-campus-300">
+              <Building2 className="h-4 w-4 text-campus-700 dark:text-campus-400 shrink-0" />
               <span>Designated Custody Office:</span>
-              <span className="font-bold text-campus-950">
+              <span className="font-bold text-campus-950 dark:text-campus-100">
                 {loadingOffice ? 'Loading office...' : office?.name || 'Central Security Office'}
               </span>
             </div>
             {office && (
-              <p className="mt-1 text-xs text-slate-600 pl-6">
-                Desk location: <span className="font-medium text-slate-800">{office.campusLocation}</span>{' '}
+              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 pl-6">
+                Desk location: <span className="font-medium text-slate-800 dark:text-slate-200">{office.campusLocation}</span>{' '}
                 ({office.operatingHours || '08:00 - 18:00'})
               </p>
             )}
@@ -373,17 +377,17 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Category */}
             <div>
-              <label htmlFor="found-item-category" className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label htmlFor="found-item-category" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Category *
               </label>
               <select
                 id="found-item-category"
                 value={formData.categoryId}
                 onChange={(e) => handleInputChange('categoryId', e.target.value)}
-                className={`block w-full rounded-md border py-2 px-3 text-sm transition-colors bg-white ${
+                className={`block w-full rounded-xl border py-2.5 px-3 text-sm transition-colors bg-white dark:bg-slate-800 ${
                   errors.categoryId
                     ? 'border-rose-300 text-rose-900 focus:border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 text-slate-900 focus:border-campus-600 focus:ring-campus-600'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
                 }`}
                 disabled={loadingCategories}
                 required
@@ -396,23 +400,23 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                 ))}
               </select>
               {errors.categoryId && (
-                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.categoryId}</p>
+                <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.categoryId}</p>
               )}
             </div>
 
             {/* Location */}
             <div>
-              <label htmlFor="found-item-location" className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label htmlFor="found-item-location" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Campus Location Where Found *
               </label>
               <select
                 id="found-item-location"
                 value={formData.locationId}
                 onChange={(e) => handleInputChange('locationId', e.target.value)}
-                className={`block w-full rounded-md border py-2 px-3 text-sm transition-colors bg-white ${
+                className={`block w-full rounded-xl border py-2.5 px-3 text-sm transition-colors bg-white dark:bg-slate-800 ${
                   errors.locationId
                     ? 'border-rose-300 text-rose-900 focus:border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 text-slate-900 focus:border-campus-600 focus:ring-campus-600'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
                 }`}
                 disabled={loadingLocations}
                 required
@@ -425,7 +429,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                 ))}
               </select>
               {errors.locationId && (
-                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.locationId}</p>
+                <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.locationId}</p>
               )}
             </div>
           </div>
@@ -445,7 +449,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             </div>
 
             <div>
-              <label htmlFor="found-item-date" className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label htmlFor="found-item-date" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Date & Time Found *
               </label>
               <input
@@ -453,24 +457,24 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                 id="found-item-date"
                 value={formData.foundAt}
                 onChange={(e) => handleInputChange('foundAt', e.target.value)}
-                className={`block w-full rounded-md border py-2 px-3 text-sm transition-colors bg-white ${
+                className={`block w-full rounded-xl border py-2.5 px-3 text-sm transition-colors bg-white dark:bg-slate-800 ${
                   errors.foundAt
                     ? 'border-rose-300 text-rose-900 focus:border-rose-500 focus:ring-rose-500'
-                    : 'border-slate-300 text-slate-900 focus:border-campus-600 focus:ring-campus-600'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
                 }`}
                 required
               />
               {errors.foundAt ? (
-                <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.foundAt}</p>
+                <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.foundAt}</p>
               ) : (
-                <p className="mt-1.5 text-xs text-slate-500">Cannot be in the future</p>
+                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Cannot be in the future</p>
               )}
             </div>
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="found-item-description" className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label htmlFor="found-item-description" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Description *
             </label>
             <textarea
@@ -479,27 +483,27 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
               placeholder="Describe color, brand, condition, unique identifiers, accessories, or stickers..."
               value={formData.description}
               onChange={(e) => handleInputChange('description', e.target.value)}
-              className={`block w-full rounded-md border py-2 px-3 text-sm transition-colors bg-white ${
+              className={`block w-full rounded-xl border py-2.5 px-3 text-sm transition-colors bg-white dark:bg-slate-800 ${
                 errors.description
                   ? 'border-rose-300 text-rose-900 focus:border-rose-500 focus:ring-rose-500'
-                  : 'border-slate-300 text-slate-900 focus:border-campus-600 focus:ring-campus-600'
+                  : 'border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20'
               }`}
               required
             />
             {errors.description ? (
-              <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.description}</p>
+              <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.description}</p>
             ) : (
-              <p className="mt-1.5 text-xs text-slate-500">Between 5 and 2000 characters</p>
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">Between 5 and 2000 characters</p>
             )}
           </div>
 
           {/* Image Upload Dropzone */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Item Photos (Optional, up to {MAX_IMAGES_PER_ITEM})
             </label>
 
-            <div className="rounded-lg border-2 border-dashed border-slate-300 p-4 text-center hover:border-campus-600 transition-colors bg-slate-50/50">
+            <div className="rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-5 text-center hover:border-emerald-600 dark:hover:border-emerald-400 transition-colors bg-slate-50/50 dark:bg-slate-800/30">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -511,11 +515,11 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                 disabled={selectedFiles.length >= MAX_IMAGES_PER_ITEM || isSubmitting}
               />
               <div className="flex flex-col items-center justify-center">
-                <ImageIcon className="h-8 w-8 text-slate-400" />
-                <p className="mt-2 text-xs font-medium text-slate-700">
+                <ImageIcon className="h-8 w-8 text-slate-400 dark:text-slate-500" />
+                <p className="mt-2 text-xs font-medium text-slate-700 dark:text-slate-300">
                   Click to select photos or drag & drop
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500">
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                   JPEG, PNG, or WebP up to 5 MB each. Max {MAX_IMAGES_PER_ITEM} photos.
                 </p>
                 <Button
@@ -533,14 +537,14 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             </div>
 
             {errors.images && (
-              <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.images}</p>
+              <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.images}</p>
             )}
 
             {/* Thumbnail Previews of Selected Files */}
             {selectedFiles.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {selectedFiles.map((file, idx) => (
-                  <div key={idx} className="relative group rounded-md overflow-hidden border border-slate-300">
+                  <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700">
                     <img
                       src={previewUrls[idx]}
                       alt={file.name}
@@ -565,8 +569,8 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
           </div>
 
           {/* Handover Policy Acknowledgement */}
-          <div className="rounded-md bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 flex items-start gap-2">
-            <Clock className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+          <div className="rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+            <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <p>
               Submitting this report places it in <Badge variant="warning" size="sm">PENDING</Badge> status.
               To make it visible in the public catalog and receive reputation points, you must physically deliver
@@ -575,7 +579,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
           </div>
 
           {/* Form Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
             <Button type="button" variant="ghost" onClick={handleModalClose} disabled={isSubmitting}>
               Cancel
             </Button>

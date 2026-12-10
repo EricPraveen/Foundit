@@ -62,16 +62,16 @@ export const OfficerClaimsPage: React.FC = () => {
 
   return (
     <PageContainer>
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      {/* Editorial Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Ownership Claims Review Desk
-            </h1>
+          <div className="flex items-center gap-2 mb-2">
             <Badge variant="warning">Sensitive Evidence</Badge>
           </div>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            Ownership Claims Review Desk
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
             Examine Student IDs and ownership proof submitted by claimants; make binding ownership decisions.
           </p>
         </div>

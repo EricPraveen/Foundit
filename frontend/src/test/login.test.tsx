@@ -95,11 +95,11 @@ describe('LoginPage Component', () => {
     ).toBeInTheDocument();
   });
 
-  it('displays activation guidance on 403 Forbidden (unverified account)', async () => {
+  it('displays suspended account error on 403 Forbidden without redirecting to email verification', async () => {
     const user = userEvent.setup();
     vi.spyOn(authService, 'login').mockRejectedValueOnce(
       new ApiError({
-        message: 'Account email is not verified. Please verify your @uom.lk email before logging in.',
+        message: 'Account is currently suspended or deactivated. Please contact the administrator.',
         status: 403,
         error: 'Forbidden',
       })
@@ -107,17 +107,17 @@ describe('LoginPage Component', () => {
 
     renderLogin();
 
-    await user.type(screen.getByLabelText(/University Email/i), 'unverified@uom.lk');
+    await user.type(screen.getByLabelText(/University Email/i), 'suspended@uom.lk');
     await user.type(screen.getByLabelText(/^Password/i), 'Password123');
 
     await user.click(screen.getByRole('button', { name: /^Log In$/i }));
 
     expect(
-      await screen.findByText(/Account email is not verified\. Please verify your @uom.lk email before logging in\./i)
+      await screen.findByText(/Account is currently suspended or deactivated\. Please contact the administrator\./i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Click here to activate your account or resend your verification link/i)
-    ).toBeInTheDocument();
+      screen.queryByText(/resend your verification link/i)
+    ).not.toBeInTheDocument();
   });
 
   it('successfully logs in Student and navigates to Student Dashboard', async () => {

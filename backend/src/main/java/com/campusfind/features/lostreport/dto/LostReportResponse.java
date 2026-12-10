@@ -26,6 +26,7 @@ public record LostReportResponse(
         Instant cancelledAt,
         List<LostReportImageResponse> images,
         StudentContactInfo studentContact,
+        long matchCount,
         Instant createdAt,
         Instant updatedAt
 ) {}

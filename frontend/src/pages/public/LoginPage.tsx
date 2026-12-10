@@ -23,7 +23,6 @@ export const LoginPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string | null>(null);
-  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
 
   const validateForm = (): boolean => {
     const errors: Record<string, string> = {};
@@ -46,7 +45,6 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError(null);
-    setUnverifiedEmail(null);
 
     if (!validateForm()) {
       return;
@@ -84,12 +82,7 @@ export const LoginPage: React.FC = () => {
         if (err.status === 401) {
           setServerError('Invalid email or password. Please verify your credentials and try again.');
         } else if (err.status === 403) {
-          if (err.message && err.message.toLowerCase().includes('not verified')) {
-            setUnverifiedEmail(normalizeEmail(email));
-            setServerError(err.message);
-          } else {
-            setServerError(err.message || 'Your account is suspended or deactivated. Please contact the administrator.');
-          }
+          setServerError(err.message || 'Your account is suspended or deactivated. Please contact the administrator.');
         } else {
           setServerError(getErrorMessage(err, 'Authentication failed. Please try again.'));
         }
@@ -103,19 +96,19 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-md">
-        <CardHeader className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-campus-100 text-campus-900 mb-2">
-            <LogIn className="h-6 w-6" />
+      <Card className="w-full max-w-md rounded-[26px]">
+        <CardHeader className="text-center pb-2">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] border border-[var(--border-subtle)] mb-3">
+            <LogIn className="h-5 w-5" />
           </div>
-          <CardTitle className="text-2xl text-slate-900">Log In to CampusFind</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Log In to CampusFind</CardTitle>
           <CardDescription>
-            Enter your verified @uom.lk university credentials.
+            Enter your @uom.lk university email and password.
           </CardDescription>
         </CardHeader>
 
         <form onSubmit={handleSubmit} noValidate>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 pt-2">
             {from && (
               <Alert variant="info" title="Authentication Required">
                 You must log in to access <span className="font-mono text-xs">{from}</span>.
@@ -125,16 +118,6 @@ export const LoginPage: React.FC = () => {
             {serverError && (
               <Alert variant="danger" title="Login Error" onClose={() => setServerError(null)}>
                 <div>{serverError}</div>
-                {unverifiedEmail && (
-                  <div className="mt-2 pt-2 border-t border-rose-200">
-                    <Link
-                      to={`${ROUTES.PUBLIC.VERIFY_EMAIL}?email=${encodeURIComponent(unverifiedEmail)}`}
-                      className="font-medium underline hover:text-rose-950 text-xs"
-                    >
-                      Click here to activate your account or resend your verification link &rarr;
-                    </Link>
-                  </div>
-                )}
               </Alert>
             )}
 
@@ -160,12 +143,12 @@ export const LoginPage: React.FC = () => {
             {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="loginPassword" className="block text-sm font-medium text-slate-700">
+                <label htmlFor="loginPassword" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
                   Password
                 </label>
                 <Link
                   to={ROUTES.PUBLIC.FORGOT_PASSWORD}
-                  className="text-xs text-campus-700 hover:text-campus-900 hover:underline"
+                  className="text-xs text-fern-700 dark:text-fern-400 hover:text-fern-900 dark:hover:text-fern-300 hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -188,7 +171,7 @@ export const LoginPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="pointer-events-auto text-slate-400 hover:text-slate-600 focus:outline-none"
+                      className="pointer-events-auto text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -200,15 +183,15 @@ export const LoginPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="rounded-md bg-slate-50 border border-slate-200 p-3 text-xs text-slate-500 flex items-start gap-2">
-              <AlertCircle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+            <div className="rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
+              <AlertCircle className="h-4 w-4 text-[var(--accent-orange)] shrink-0 mt-0.5" />
               <span>
                 CampusFind uses secure stateless JWT authentication. Sessions expire after 24 hours.
               </span>
             </div>
           </CardContent>
 
-          <CardFooter className="flex flex-col gap-3">
+          <CardFooter className="flex flex-col gap-3 pt-2">
             <Button
               type="submit"
               variant="primary"
@@ -219,18 +202,18 @@ export const LoginPage: React.FC = () => {
               Log In
             </Button>
 
-            <div className="text-center text-xs text-slate-500">
+            <div className="text-center text-xs text-[var(--text-secondary)]">
               Don&apos;t have an account yet?{' '}
               <Link
                 to={ROUTES.PUBLIC.REGISTER}
-                className="font-medium text-campus-700 hover:text-campus-900 underline"
+                className="font-semibold text-[var(--accent-orange)] hover:underline"
               >
                 Register with @uom.lk
               </Link>
             </div>
 
             <Link to={ROUTES.PUBLIC.HOME} className="w-full">
-              <Button variant="ghost" size="sm" className="w-full text-slate-500" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+              <Button variant="ghost" size="sm" className="w-full text-slate-500 dark:text-slate-400" leftIcon={<ArrowLeft className="h-4 w-4" />}>
                 Back to Home
               </Button>
             </Link>

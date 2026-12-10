@@ -1,6 +1,7 @@
 import { CategoryResponse } from '@/features/categories/types';
 import { LocationResponse } from '@/features/locations/types';
 import { ReputationTransactionResponse } from '@/features/reputation/types';
+import { MatchResponse } from '@/features/matches/types';
 
 export type FoundItemStatus =
   | 'PENDING_HANDOVER'
@@ -68,6 +69,7 @@ export interface StudentDashboardStats {
   foundReportsCount: number | null;
   lostReportsCount: number | null;
   claimsCount: number | null;
+  matchesCount: number | null;
   reputationBalance: number | null;
   reputationTotalEarned: number | null;
 }
@@ -79,5 +81,6 @@ export interface StudentRecentActivity {
   recentFoundReports: MyFoundReportItem[];
   recentLostReports: MyLostReportItem[];
   recentClaims: MyClaimItem[];
+  recentMatches: MatchResponse[];
   recentReputationTransactions: ReputationTransactionResponse[];
 }

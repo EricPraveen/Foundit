@@ -1,0 +1,154 @@
+package com.campusfind.infrastructure.persistence.entity;
+
+import com.campusfind.domain.matching.MatchRelevance;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(
+        name = "item_matches",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_item_matches_lost_found",
+                columnNames = {"lost_report_id", "found_item_id"}
+        )
+)
+public class ItemMatchEntity {
+
+    @Id
+    @Column(name = "id", nullable = false)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "lost_report_id", nullable = false)
+    private LostReportEntity lostReport;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "found_item_id", nullable = false)
+    private FoundItemEntity foundItem;
+
+    @Column(name = "match_score", nullable = false)
+    private int matchScore;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "relevance_level", length = 20, nullable = false)
+    private MatchRelevance relevanceLevel;
+
+    @Column(name = "match_reasons", columnDefinition = "TEXT", nullable = false)
+    private String matchReasons;
+
+    @Column(name = "notified_at")
+    private Instant notifiedAt;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    public ItemMatchEntity() {}
+
+    public ItemMatchEntity(
+            LostReportEntity lostReport,
+            FoundItemEntity foundItem,
+            int matchScore,
+            MatchRelevance relevanceLevel,
+            String matchReasons) {
+        this.id = UUID.randomUUID();
+        this.lostReport = lostReport;
+        this.foundItem = foundItem;
+        this.matchScore = matchScore;
+        this.relevanceLevel = relevanceLevel;
+        this.matchReasons = matchReasons;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        if (this.id == null) {
+            this.id = UUID.randomUUID();
+        }
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public LostReportEntity getLostReport() {
+        return lostReport;
+    }
+
+    public void setLostReport(LostReportEntity lostReport) {
+        this.lostReport = lostReport;
+    }
+
+    public FoundItemEntity getFoundItem() {
+        return foundItem;
+    }
+
+    public void setFoundItem(FoundItemEntity foundItem) {
+        this.foundItem = foundItem;
+    }
+
+    public int getMatchScore() {
+        return matchScore;
+    }
+
+    public void setMatchScore(int matchScore) {
+        this.matchScore = matchScore;
+    }
+
+    public MatchRelevance getRelevanceLevel() {
+        return relevanceLevel;
+    }
+
+    public void setRelevanceLevel(MatchRelevance relevanceLevel) {
+        this.relevanceLevel = relevanceLevel;
+    }
+
+    public String getMatchReasons() {
+        return matchReasons;
+    }
+
+    public void setMatchReasons(String matchReasons) {
+        this.matchReasons = matchReasons;
+    }
+
+    public Instant getNotifiedAt() {
+        return notifiedAt;
+    }
+
+    public void setNotifiedAt(Instant notifiedAt) {
+        this.notifiedAt = notifiedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+}

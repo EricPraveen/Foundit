@@ -12,17 +12,18 @@ import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 const HomePage = lazy(() => import('@/pages/public/HomePage'));
 const LoginPage = lazy(() => import('@/pages/public/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/public/RegisterPage'));
-const VerifyEmailPage = lazy(() => import('@/pages/public/VerifyEmailPage'));
 const ForgotPasswordPage = lazy(() => import('@/pages/public/ForgotPasswordPage'));
 const UnauthorizedPage = lazy(() => import('@/pages/public/UnauthorizedPage'));
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'));
 
 // Student App Pages
 const DashboardPage = lazy(() => import('@/pages/app/DashboardPage'));
-const FoundItemsPage = lazy(() => import('@/pages/app/FoundItemsPage'));
+const MyFoundReportsPage = lazy(() => import('@/pages/app/MyFoundReportsPage'));
 const FoundItemDetailPage = lazy(() => import('@/pages/app/FoundItemDetailPage'));
 const LostReportsPage = lazy(() => import('@/pages/app/LostReportsPage'));
 const LostReportDetailPage = lazy(() => import('@/pages/app/LostReportDetailPage'));
+const PublicLostItemsPage = lazy(() => import('@/pages/app/PublicLostItemsPage'));
+const PotentialMatchesPage = lazy(() => import('@/pages/app/PotentialMatchesPage'));
 const ClaimsPage = lazy(() => import('@/pages/app/ClaimsPage'));
 const ClaimDetailPage = lazy(() => import('@/pages/app/ClaimDetailPage'));
 const NotificationsPage = lazy(() => import('@/pages/app/NotificationsPage'));
@@ -88,10 +89,6 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: ROUTES.PUBLIC.VERIFY_EMAIL,
-        element: withSuspense(VerifyEmailPage),
-      },
-      {
         path: ROUTES.PUBLIC.FORGOT_PASSWORD,
         element: withSuspense(ForgotPasswordPage),
       },
@@ -119,8 +116,16 @@ export const router = createBrowserRouter([
         element: withSuspense(DashboardPage),
       },
       {
-        path: ROUTES.APP.FOUND_ITEMS,
-        element: withSuspense(FoundItemsPage),
+        path: ROUTES.APP.MY_FOUND_REPORTS,
+        element: withSuspense(MyFoundReportsPage),
+      },
+      {
+        path: ROUTES.APP.REPORT_FOUND,
+        element: (
+          <Suspense fallback={pageFallback}>
+            <MyFoundReportsPage initialOpenCreate />
+          </Suspense>
+        ),
       },
       {
         path: ROUTES.APP.FOUND_ITEM_DETAIL,
@@ -131,8 +136,28 @@ export const router = createBrowserRouter([
         element: withSuspense(LostReportsPage),
       },
       {
+        path: ROUTES.APP.REPORT_LOST,
+        element: (
+          <Suspense fallback={pageFallback}>
+            <LostReportsPage initialOpenCreate />
+          </Suspense>
+        ),
+      },
+      {
         path: ROUTES.APP.LOST_REPORT_DETAIL,
         element: withSuspense(LostReportDetailPage),
+      },
+      {
+        path: ROUTES.APP.BROWSE_LOST_ITEMS,
+        element: withSuspense(PublicLostItemsPage),
+      },
+      {
+        path: ROUTES.APP.MATCHES,
+        element: withSuspense(PotentialMatchesPage),
+      },
+      {
+        path: ROUTES.APP.MATCH_DETAIL,
+        element: withSuspense(PotentialMatchesPage),
       },
       {
         path: ROUTES.APP.CLAIMS,

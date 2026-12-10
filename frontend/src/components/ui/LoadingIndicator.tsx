@@ -23,9 +23,9 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className={cn('flex flex-col items-center justify-center gap-2 text-slate-500', className)}
+      className={cn('flex flex-col items-center justify-center gap-2.5 text-slate-500 dark:text-slate-400', className)}
     >
-      <Loader2 className={cn('animate-spin text-campus-600', sizeClasses[size])} />
+      <Loader2 className={cn('animate-spin text-emerald-600 dark:text-emerald-400', sizeClasses[size])} />
       {message ? (
         <span className="text-sm font-medium">{message}</span>
       ) : (

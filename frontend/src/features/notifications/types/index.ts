@@ -8,13 +8,15 @@ export type NotificationType =
   | 'COLLECTION_CONFIRMED'
   | 'REPUTATION_AWARDED'
   | 'LOST_REPORT_RECOVERED'
-  | 'UNCLAIMED_ESCALATION';
+  | 'UNCLAIMED_ESCALATION'
+  | 'POTENTIAL_MATCH_FOUND';
 
 export type NotificationEntityType =
   | 'FOUND_ITEM'
   | 'CLAIM'
   | 'LOST_REPORT'
-  | 'REPUTATION';
+  | 'REPUTATION'
+  | 'MATCH';
 
 export interface NotificationResponse {
   id: string;

@@ -13,18 +13,23 @@ import com.campusfind.domain.claim.ClaimStatus;
 import com.campusfind.domain.claim.EvidenceType;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
+import com.campusfind.domain.matching.MatchRelevance;
 import com.campusfind.infrastructure.persistence.entity.CategoryEntity;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.ClaimEvidenceEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
+import com.campusfind.infrastructure.persistence.entity.ItemMatchEntity;
 import com.campusfind.infrastructure.persistence.entity.LocationEntity;
+import com.campusfind.infrastructure.persistence.entity.LostReportEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficeEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
 import com.campusfind.infrastructure.persistence.repository.CategoryRepository;
 import com.campusfind.infrastructure.persistence.repository.ClaimEvidenceRepository;
 import com.campusfind.infrastructure.persistence.repository.ClaimRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
+import com.campusfind.infrastructure.persistence.repository.ItemMatchRepository;
 import com.campusfind.infrastructure.persistence.repository.LocationRepository;
+import com.campusfind.infrastructure.persistence.repository.LostReportRepository;
 import com.campusfind.infrastructure.persistence.repository.SecurityOfficeRepository;
 import com.campusfind.infrastructure.persistence.repository.UserRepository;
 import com.campusfind.infrastructure.security.JwtTokenService;
@@ -68,6 +73,12 @@ class ClaimStudentIntegrationTest {
 
     @Autowired
     private FoundItemRepository foundItemRepository;
+
+    @Autowired
+    private LostReportRepository lostReportRepository;
+
+    @Autowired
+    private ItemMatchRepository itemMatchRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -147,12 +158,34 @@ class ClaimStudentIntegrationTest {
         availableItem.setHandoverStatus(HandoverStatus.CONFIRMED);
         availableItem.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
         foundItemRepository.save(availableItem);
+
+        LostReportEntity aliceLostReport = new LostReportEntity(
+                "iPhone 13 Midnight Black",
+                "Lost my black iPhone 13 near reading table",
+                "Dog lockscreen",
+                testCategory,
+                testLocation,
+                "Reading Table 5",
+                Instant.now().minus(4, ChronoUnit.HOURS),
+                studentAlice,
+                testOffice
+        );
+        lostReportRepository.save(aliceLostReport);
+        itemMatchRepository.save(new ItemMatchEntity(
+                aliceLostReport,
+                availableItem,
+                95,
+                MatchRelevance.HIGH,
+                "Same category\nSimilar item name/keywords"
+        ));
     }
 
     @AfterEach
     void tearDown() {
         claimEvidenceRepository.deleteAll();
         claimRepository.deleteAll();
+        itemMatchRepository.deleteAll();
+        lostReportRepository.deleteAll();
         foundItemRepository.deleteAll();
         userRepository.deleteAll();
         categoryRepository.deleteAll();
@@ -216,6 +249,21 @@ class ClaimStudentIntegrationTest {
                         .header("Authorization", "Bearer " + aliceToken))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Item is not currently available for claims"));
+    }
+
+    @Test
+    @DisplayName("Student without a matching lost report is forbidden from submitting a claim")
+    void testSubmitClaim_WithoutMatch_Forbidden() throws Exception {
+        MockMultipartFile studentIdCard = new MockMultipartFile("studentIdCard", "id.png", "image/png", "bytes".getBytes());
+        MockMultipartFile ownershipProof = new MockMultipartFile("ownershipProof", "proof.png", "image/png", "bytes".getBytes());
+
+        mockMvc.perform(multipart("/api/v1/found-items/" + availableItem.getId() + "/claims")
+                        .file(studentIdCard)
+                        .file(ownershipProof)
+                        .param("indexNumber", "210002B")
+                        .param("ownershipDescription", "Trying to claim without matching lost report")
+                        .header("Authorization", "Bearer " + bobToken))
+                .andExpect(status().isForbidden());
     }
 
     @Test
