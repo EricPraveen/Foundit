@@ -144,7 +144,7 @@ export const EvidenceViewerModal: React.FC<EvidenceViewerModalProps> = ({
         )}
 
         {/* Evidence List */}
-        <div className="divide-y divide-slate-200 rounded-lg border border-slate-200">
+        <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
           {evidenceList.map((item) => {
             const typeInfo = getEvidenceTypeLabel(item.evidenceType);
             const isImage = item.contentType.startsWith('image/');
@@ -152,19 +152,19 @@ export const EvidenceViewerModal: React.FC<EvidenceViewerModalProps> = ({
             const isDownloading = downloadingId === item.id;
 
             return (
-              <div key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors">
+              <div key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[var(--bg-elevated)] hover:bg-[var(--bg-secondary)] transition-colors">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <Badge variant={typeInfo.variant}>{typeInfo.label}</Badge>
-                    <span className="text-xs text-slate-500 font-mono">
+                    <span className="text-xs text-[var(--text-secondary)] font-mono">
                       {formatFileSize(item.fileSize)}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-slate-900 flex items-center gap-1.5">
-                    <FileText className="h-4 w-4 text-slate-400" />
+                  <p className="text-sm font-medium text-[var(--text-primary)] flex items-center gap-1.5">
+                    <FileText className="h-4 w-4 text-[var(--text-secondary)]" />
                     {item.originalFilename}
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[var(--text-secondary)]">
                     Type: {item.contentType} &bull; Uploaded {new Date(item.createdAt).toLocaleString()}
                   </p>
                 </div>
@@ -200,7 +200,7 @@ export const EvidenceViewerModal: React.FC<EvidenceViewerModalProps> = ({
 
         {/* In-Modal Preview Panel */}
         {activePreviewUrl && (
-          <div className="mt-4 rounded-lg border border-slate-300 p-4 bg-slate-900 text-white space-y-3">
+          <div className="mt-4 rounded-lg border border-[var(--border-subtle)] p-4 bg-slate-900 text-white space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-300">
                 Preview: {activeFilename}
@@ -211,7 +211,7 @@ export const EvidenceViewerModal: React.FC<EvidenceViewerModalProps> = ({
                   URL.revokeObjectURL(activePreviewUrl);
                   setActivePreviewUrl(null);
                 }}
-                className="text-xs text-slate-400 hover:text-white"
+                className="text-xs text-[var(--text-secondary)] hover:text-white"
               >
                 Close Preview
               </button>
@@ -227,14 +227,14 @@ export const EvidenceViewerModal: React.FC<EvidenceViewerModalProps> = ({
                 <iframe
                   src={activePreviewUrl}
                   title="PDF Preview"
-                  className="w-full h-80 rounded bg-white"
+                  className="w-full h-80 rounded bg-[var(--bg-elevated)]"
                 />
               )}
             </div>
           </div>
         )}
 
-        <div className="flex justify-end pt-3 border-t border-slate-200">
+        <div className="flex justify-end pt-3 border-t border-[var(--border-subtle)]">
           <Button type="button" variant="outline" onClick={handleClose}>
             Done
           </Button>

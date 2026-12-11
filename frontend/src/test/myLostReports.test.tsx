@@ -251,4 +251,22 @@ describe('My Lost Reports Management', () => {
       );
     });
   });
+
+  it('switches cleanly between My Lost Items and inline Report Lost Item tabs on the same page', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <LostReportsPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Blue Hydroflask Water Bottle');
+
+    await user.click(screen.getByRole('button', { name: /Report Lost Item/i }));
+    expect(screen.getByText('Report a Lost Item')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Submit Private Report/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /My Lost Items/i }));
+    expect(screen.getByText('Blue Hydroflask Water Bottle')).toBeInTheDocument();
+  });
 });

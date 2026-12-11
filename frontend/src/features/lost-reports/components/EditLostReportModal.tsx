@@ -19,6 +19,7 @@ import {
 } from '../services/lostReportService';
 import type { LostReportResponse, UpdateLostReportRequest } from '../types';
 import { getErrorMessage } from '@/lib/api/apiError';
+import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 
 export interface EditLostReportModalProps {
   report: LostReportResponse | null;
@@ -391,7 +392,7 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
                   key={img.id}
                   className="relative group aspect-square rounded-lg border border-slate-200 overflow-hidden bg-slate-100"
                 >
-                  <img src={img.publicUrl} alt={img.originalFilename} className="h-full w-full object-cover" />
+                  <img src={resolveImageUrl(img.publicUrl)} alt={img.originalFilename} className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => handleDeleteExistingImage(img.id)}

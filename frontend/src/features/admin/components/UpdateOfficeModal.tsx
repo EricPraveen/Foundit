@@ -106,7 +106,7 @@ export const UpdateOfficeModal: React.FC<UpdateOfficeModalProps> = ({
         )}
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Office Name <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -119,7 +119,7 @@ export const UpdateOfficeModal: React.FC<UpdateOfficeModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Campus Physical Location <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -132,7 +132,7 @@ export const UpdateOfficeModal: React.FC<UpdateOfficeModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Public Contact Email
           </label>
           <Input
@@ -144,7 +144,7 @@ export const UpdateOfficeModal: React.FC<UpdateOfficeModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Contact Phone Number
           </label>
           <Input
@@ -156,7 +156,7 @@ export const UpdateOfficeModal: React.FC<UpdateOfficeModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Operating Hours
           </label>
           <Input
@@ -168,7 +168,7 @@ export const UpdateOfficeModal: React.FC<UpdateOfficeModalProps> = ({
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"

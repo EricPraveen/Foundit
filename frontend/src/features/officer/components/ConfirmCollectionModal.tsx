@@ -88,29 +88,29 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
         )}
 
         {/* Verification Summary Card */}
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-2 text-sm">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 p-4 space-y-2 text-sm">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <span className="font-semibold text-slate-700">Claimant: </span>
-              <span className="text-slate-900 font-medium">{claim.claimant.fullName}</span>
+              <span className="font-semibold text-[var(--text-primary)]">Claimant: </span>
+              <span className="text-[var(--text-primary)] font-medium">{claim.claimant.fullName}</span>
             </div>
             <div>
-              <span className="font-semibold text-slate-700">Index Number: </span>
-              <span className="text-slate-900 font-mono font-medium">{claim.claimant.indexNumber}</span>
+              <span className="font-semibold text-[var(--text-primary)]">Index Number: </span>
+              <span className="text-[var(--text-primary)] font-mono font-medium">{claim.claimant.indexNumber}</span>
             </div>
             <div>
-              <span className="font-semibold text-slate-700">Student Email: </span>
-              <span className="text-slate-800">{claim.claimant.email}</span>
+              <span className="font-semibold text-[var(--text-primary)]">Student Email: </span>
+              <span className="text-[var(--text-primary)]">{claim.claimant.email}</span>
             </div>
             {claim.claimant.phoneNumber && (
               <div>
-                <span className="font-semibold text-slate-700">Phone: </span>
-                <span className="text-slate-800">{claim.claimant.phoneNumber}</span>
+                <span className="font-semibold text-[var(--text-primary)]">Phone: </span>
+                <span className="text-[var(--text-primary)]">{claim.claimant.phoneNumber}</span>
               </div>
             )}
             <div className="sm:col-span-2">
-              <span className="font-semibold text-slate-700">Item: </span>
-              <span className="text-slate-900 font-medium">{claim.foundItemTitle}</span>
+              <span className="font-semibold text-[var(--text-primary)]">Item: </span>
+              <span className="text-[var(--text-primary)] font-medium">{claim.foundItemTitle}</span>
             </div>
           </div>
         </div>
@@ -131,9 +131,9 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
             {idVerified ? (
               <CheckSquare className="h-5 w-5 text-campus-900 shrink-0 mt-0.5" />
             ) : (
-              <Square className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
+              <Square className="h-5 w-5 text-[var(--text-secondary)] shrink-0 mt-0.5" />
             )}
-            <span className="text-sm text-slate-800">
+            <span className="text-sm text-[var(--text-primary)]">
               I have physically inspected the student's <strong>University Student ID Card</strong> and verified that the Index Number matches <strong>{claim.claimant.indexNumber}</strong>.
             </span>
           </label>
@@ -148,9 +148,9 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
             {itemHandedOver ? (
               <CheckSquare className="h-5 w-5 text-campus-900 shrink-0 mt-0.5" />
             ) : (
-              <Square className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
+              <Square className="h-5 w-5 text-[var(--text-secondary)] shrink-0 mt-0.5" />
             )}
-            <span className="text-sm text-slate-800">
+            <span className="text-sm text-[var(--text-primary)]">
               The physical item has been retrieved from the Security Office custody safe and handed over to the claimant in person.
             </span>
           </label>
@@ -161,7 +161,7 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
         </Alert>
 
         <div>
-          <label htmlFor="officerCollectionNotes" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="officerCollectionNotes" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Officer Collection Notes (Optional)
           </label>
           <textarea
@@ -171,12 +171,12 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
             value={officerNotes}
             onChange={(e) => setOfficerNotes(e.target.value)}
             placeholder="e.g. Claimant confirmed item functionality and signed custody log #204."
-            className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+            className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
           />
         </div>
 
         <div>
-          <label htmlFor="linkedLostReportId" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="linkedLostReportId" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Linked Lost Report ID (Optional)
           </label>
           <input
@@ -185,14 +185,14 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
             value={linkedLostReportId}
             onChange={(e) => setLinkedLostReportId(e.target.value)}
             placeholder="UUID of claimant's matching private lost report (if known)"
-            className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700 font-mono text-xs"
+            className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700 font-mono text-xs"
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             If provided, this lost report will automatically transition to RECOVERED.
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>

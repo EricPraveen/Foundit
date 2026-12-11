@@ -73,7 +73,7 @@ export const AdminDashboardPage: React.FC = () => {
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
-              className="h-28 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse border border-slate-200/80 dark:border-slate-800"
+              className="h-28 rounded-2xl bg-[var(--bg-secondary)] animate-pulse border border-[var(--border-subtle)]"
             />
           ))}
         </div>
@@ -81,75 +81,75 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="space-y-8 mb-10">
           {/* Identity & Reference Metrics - Fernly Bento Grid */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3.5 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3.5 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-emerald-50/70 dark:bg-emerald-950/300" />
               Identity & Platform Reference
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento hover:shadow-bento-hover transition-all">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento hover:shadow-bento-hover transition-all">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Users</span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">Total Users</span>
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-campus-50 dark:bg-campus-950/60 text-campus-700 dark:text-campus-300">
                       <Users className="h-4 w-4" />
                     </div>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">{metrics.totalUsers}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="mt-2 text-2xl font-extrabold text-[var(--text-primary)]">{metrics.totalUsers}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                     {metrics.activeUsers} active accounts
                   </p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento hover:shadow-bento-hover transition-all">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento hover:shadow-bento-hover transition-all">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Security Officers</span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">Security Officers</span>
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
                       <Shield className="h-4 w-4" />
                     </div>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">{metrics.totalOfficers}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Central Security Office</p>
+                  <p className="mt-2 text-2xl font-extrabold text-[var(--text-primary)]">{metrics.totalOfficers}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Central Security Office</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento hover:shadow-bento-hover transition-all">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento hover:shadow-bento-hover transition-all">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Categories</span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">Categories</span>
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">
                       <Layers className="h-4 w-4" />
                     </div>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">{metrics.totalCategories}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Item taxonomies</p>
+                  <p className="mt-2 text-2xl font-extrabold text-[var(--text-primary)]">{metrics.totalCategories}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Item taxonomies</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento hover:shadow-bento-hover transition-all">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento hover:shadow-bento-hover transition-all">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Campus Locations</span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">Campus Locations</span>
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">
                       <MapPin className="h-4 w-4" />
                     </div>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">{metrics.totalLocations}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Custody reference</p>
+                  <p className="mt-2 text-2xl font-extrabold text-[var(--text-primary)]">{metrics.totalLocations}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Custody reference</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento hover:shadow-bento-hover transition-all">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento hover:shadow-bento-hover transition-all">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Active Lost Reports</span>
+                    <span className="text-xs font-semibold text-[var(--text-secondary)]">Active Lost Reports</span>
                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">
                       <ClipboardCheck className="h-4 w-4" />
                     </div>
                   </div>
-                  <p className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">{metrics.activeLostReports}</p>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Private student logs</p>
+                  <p className="mt-2 text-2xl font-extrabold text-[var(--text-primary)]">{metrics.activeLostReports}</p>
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Private student logs</p>
                 </CardContent>
               </Card>
             </div>
@@ -157,74 +157,74 @@ export const AdminDashboardPage: React.FC = () => {
 
           {/* Operational Custody Metrics - Bento Row */}
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3.5 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-blue-500" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3.5 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-blue-50/70 dark:bg-blue-950/300" />
               Operational Custody & Inventory
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Available</span>
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Available</span>
                     <PackageSearch className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{metrics.availableItems}</p>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{metrics.availableItems}</p>
                   <p className="text-[10px] text-[var(--text-secondary)]">Held in custody</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Handovers</span>
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Handovers</span>
                     <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{metrics.pendingHandovers}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500">Awaiting officer</p>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{metrics.pendingHandovers}</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Awaiting officer</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Claims Review</span>
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Claims Review</span>
                     <ClipboardCheck className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{metrics.pendingClaims}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500">Pending review</p>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{metrics.pendingClaims}</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Pending review</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Collections</span>
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Collections</span>
                     <PackageCheck className="h-4 w-4 text-cyan-600 dark:text-cyan-400" />
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{metrics.pendingCollection}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500">Approved for pickup</p>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{metrics.pendingCollection}</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Approved for pickup</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Returned</span>
-                    <Archive className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Returned</span>
+                    <Archive className="h-4 w-4 text-[var(--text-secondary)]" />
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{metrics.returnedItems}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500">Handed back to owner</p>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{metrics.returnedItems}</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Handed back to owner</p>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-2xl border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-bento">
+              <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-bento">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Unclaimed</span>
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Unclaimed</span>
                     <AlertTriangle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">{metrics.unclaimedItems}</p>
-                  <p className="text-[10px] text-slate-400 dark:text-slate-500">Escalated items</p>
+                  <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{metrics.unclaimedItems}</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Escalated items</p>
                 </CardContent>
               </Card>
             </div>
@@ -234,7 +234,7 @@ export const AdminDashboardPage: React.FC = () => {
 
       {/* Administration Modules Grid - Fernly Bento Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        <Card hoverable className="rounded-2xl flex flex-col justify-between border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 group">
+        <Card hoverable className="rounded-2xl flex flex-col justify-between border-[var(--border-subtle)] bg-[var(--bg-elevated)] group">
           <CardHeader>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-campus-50 dark:bg-campus-950/60 text-campus-800 dark:text-campus-300 mb-3 group-hover:scale-105 transition-transform">
               <Users className="h-5 w-5" />
@@ -254,7 +254,7 @@ export const AdminDashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card hoverable className="rounded-2xl flex flex-col justify-between border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 group">
+        <Card hoverable className="rounded-2xl flex flex-col justify-between border-[var(--border-subtle)] bg-[var(--bg-elevated)] group">
           <CardHeader>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 mb-3 group-hover:scale-105 transition-transform">
               <Shield className="h-5 w-5" />
@@ -274,7 +274,7 @@ export const AdminDashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card hoverable className="rounded-2xl flex flex-col justify-between border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 group">
+        <Card hoverable className="rounded-2xl flex flex-col justify-between border-[var(--border-subtle)] bg-[var(--bg-elevated)] group">
           <CardHeader>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300 mb-3 group-hover:scale-105 transition-transform">
               <Layers className="h-5 w-5" />
@@ -294,7 +294,7 @@ export const AdminDashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card hoverable className="rounded-2xl flex flex-col justify-between border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 group">
+        <Card hoverable className="rounded-2xl flex flex-col justify-between border-[var(--border-subtle)] bg-[var(--bg-elevated)] group">
           <CardHeader>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 mb-3 group-hover:scale-105 transition-transform">
               <MapPin className="h-5 w-5" />
@@ -314,7 +314,7 @@ export const AdminDashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card hoverable className="rounded-2xl flex flex-col justify-between border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 group">
+        <Card hoverable className="rounded-2xl flex flex-col justify-between border-[var(--border-subtle)] bg-[var(--bg-elevated)] group">
           <CardHeader>
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 mb-3 group-hover:scale-105 transition-transform">
               <Award className="h-5 w-5" />
@@ -334,9 +334,9 @@ export const AdminDashboardPage: React.FC = () => {
           </CardContent>
         </Card>
 
-        <Card hoverable className="rounded-2xl flex flex-col justify-between border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 group">
+        <Card hoverable className="rounded-2xl flex flex-col justify-between border-[var(--border-subtle)] bg-[var(--bg-elevated)] group">
           <CardHeader>
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 mb-3 group-hover:scale-105 transition-transform">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] mb-3 group-hover:scale-105 transition-transform">
               <Settings className="h-5 w-5" />
             </div>
             <CardTitle className="text-base font-bold">Unclaimed Policy & Config</CardTitle>
@@ -347,7 +347,7 @@ export const AdminDashboardPage: React.FC = () => {
           <CardContent className="pt-0">
             <Link
               to={ROUTES.ADMIN.SYSTEM_CONFIG}
-              className="inline-flex items-center text-sm font-semibold text-slate-700 dark:text-slate-300 hover:underline"
+              className="inline-flex items-center text-sm font-semibold text-[var(--text-primary)] hover:underline"
             >
               View System Policies <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
             </Link>

@@ -28,6 +28,7 @@ import {
   type LostReportResponse,
 } from '@/features/officer';
 import { ROUTES } from '@/routes/paths';
+import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 
 export const OfficerLostReportDetailPage: React.FC = () => {
   const { reportId } = useParams<{ reportId: string }>();
@@ -97,7 +98,7 @@ export const OfficerLostReportDetailPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to={ROUTES.OFFICER.LOST_REPORTS}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Private Lost Reports</span>
@@ -115,11 +116,11 @@ export const OfficerLostReportDetailPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{report.title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">{report.title}</h1>
             <Badge variant={isActive ? 'warning' : 'default'}>{report.status}</Badge>
             <Badge variant="outline">{report.category.name}</Badge>
           </div>
-          <p className="text-xs text-slate-400 font-mono">Report ID: {report.id}</p>
+          <p className="text-xs text-[var(--text-secondary)] font-mono">Report ID: {report.id}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -167,18 +168,18 @@ export const OfficerLostReportDetailPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <div>
-                <span className="font-semibold text-slate-700 block mb-1">General Description:</span>
-                <p className="text-slate-800 whitespace-pre-wrap leading-relaxed">
+                <span className="font-semibold text-[var(--text-primary)] block mb-1">General Description:</span>
+                <p className="text-[var(--text-primary)] whitespace-pre-wrap leading-relaxed">
                   {report.description}
                 </p>
               </div>
 
               {report.distinctiveFeatures && (
-                <div className="pt-3 border-t border-slate-100">
-                  <span className="font-semibold text-slate-700 block mb-1">
+                <div className="pt-3 border-t border-[var(--border-subtle)]">
+                  <span className="font-semibold text-[var(--text-primary)] block mb-1">
                     Distinctive Identifiers / Secret Marks:
                   </span>
-                  <p className="text-slate-800 bg-amber-50/60 p-3 rounded-lg border border-amber-200 text-xs">
+                  <p className="text-[var(--text-primary)] bg-amber-50/70 dark:bg-amber-950/30 p-3 rounded-lg border border-amber-200 dark:border-amber-800/60 text-xs">
                     {report.distinctiveFeatures}
                   </p>
                 </div>
@@ -186,15 +187,15 @@ export const OfficerLostReportDetailPage: React.FC = () => {
 
               {/* Photos Gallery */}
               {report.images && report.images.length > 0 && (
-                <div className="pt-4 border-t border-slate-100">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                <div className="pt-4 border-t border-[var(--border-subtle)]">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
                     Attached Reference Photos ({report.images.length})
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {report.images.map((img) => (
-                      <div key={img.id} className="relative rounded-lg border border-slate-200 overflow-hidden bg-slate-100 h-40">
+                      <div key={img.id} className="relative rounded-lg border border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-secondary)] h-40">
                         <img
-                          src={img.publicUrl}
+                          src={resolveImageUrl(img.publicUrl)}
                           alt={img.originalFilename}
                           className="h-full w-full object-cover"
                         />
@@ -208,14 +209,14 @@ export const OfficerLostReportDetailPage: React.FC = () => {
 
           {/* Officer Resolution Notes Card (if resolved) */}
           {report.resolutionNotes && (
-            <Card className="border-emerald-200 bg-emerald-50/40">
+            <Card className="border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold text-emerald-950 flex items-center gap-1.5">
+                <CardTitle className="text-sm font-semibold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   Resolution Details
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-emerald-900 space-y-1">
+              <CardContent className="text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
                 <p>"{report.resolutionNotes}"</p>
                 {report.resolvedAt && (
                   <p className="text-[11px] text-emerald-700">
@@ -228,14 +229,14 @@ export const OfficerLostReportDetailPage: React.FC = () => {
 
           {/* Officer Cancellation Reason Card (if cancelled) */}
           {report.cancellationReason && (
-            <Card className="border-rose-200 bg-rose-50/40">
+            <Card className="border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold text-rose-950 flex items-center gap-1.5">
                   <XCircle className="h-4 w-4 text-rose-600" />
                   Cancellation Reason
                 </CardTitle>
               </CardHeader>
-              <CardContent className="text-xs text-rose-900 space-y-1">
+              <CardContent className="text-xs text-rose-900 dark:text-rose-200 space-y-1">
                 <p>"{report.cancellationReason}"</p>
                 {report.cancelledAt && (
                   <p className="text-[11px] text-rose-700">
@@ -250,7 +251,7 @@ export const OfficerLostReportDetailPage: React.FC = () => {
         {/* Right Column: Reporting Student Contact & Loss Context */}
         <div className="space-y-6">
           {/* Student Contact Info */}
-          <Card className="border-amber-200">
+          <Card className="border-amber-200 dark:border-amber-800/60">
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-amber-600" />
@@ -261,35 +262,35 @@ export const OfficerLostReportDetailPage: React.FC = () => {
               {report.studentContact ? (
                 <>
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-slate-400" />
+                    <User className="h-4 w-4 text-[var(--text-secondary)]" />
                     <div>
-                      <span className="text-xs text-slate-500 block">Full Name</span>
-                      <span className="font-semibold text-slate-900">
+                      <span className="text-xs text-[var(--text-secondary)] block">Full Name</span>
+                      <span className="font-semibold text-[var(--text-primary)]">
                         {report.studentContact.fullName}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Mail className="h-4 w-4 text-slate-400" />
+                    <Mail className="h-4 w-4 text-[var(--text-secondary)]" />
                     <div>
-                      <span className="text-xs text-slate-500 block">University Email</span>
-                      <span className="text-slate-800">{report.studentContact.email}</span>
+                      <span className="text-xs text-[var(--text-secondary)] block">University Email</span>
+                      <span className="text-[var(--text-primary)]">{report.studentContact.email}</span>
                     </div>
                   </div>
 
                   {report.studentContact.phoneNumber && (
                     <div className="flex items-center gap-2">
-                      <Phone className="h-4 w-4 text-slate-400" />
+                      <Phone className="h-4 w-4 text-[var(--text-secondary)]" />
                       <div>
-                        <span className="text-xs text-slate-500 block">Contact Phone</span>
-                        <span className="text-slate-800">{report.studentContact.phoneNumber}</span>
+                        <span className="text-xs text-[var(--text-secondary)] block">Contact Phone</span>
+                        <span className="text-[var(--text-primary)]">{report.studentContact.phoneNumber}</span>
                       </div>
                     </div>
                   )}
                 </>
               ) : (
-                <p className="text-xs text-slate-500">No contact info attached.</p>
+                <p className="text-xs text-[var(--text-secondary)]">No contact info attached.</p>
               )}
             </CardContent>
           </Card>
@@ -301,39 +302,39 @@ export const OfficerLostReportDetailPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-start gap-2.5">
-                <Tag className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <Tag className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Category</span>
-                  <span className="font-medium text-slate-900">{report.category.name}</span>
+                  <span className="text-[var(--text-secondary)] text-xs block">Category</span>
+                  <span className="font-medium text-[var(--text-primary)]">{report.category.name}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Presumed Location</span>
-                  <span className="font-medium text-slate-900">{report.location.name}</span>
+                  <span className="text-[var(--text-secondary)] text-xs block">Presumed Location</span>
+                  <span className="font-medium text-[var(--text-primary)]">{report.location.name}</span>
                   {report.specificLocation && (
-                    <span className="text-slate-600 text-xs block">{report.specificLocation}</span>
+                    <span className="text-[var(--text-secondary)] text-xs block">{report.specificLocation}</span>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Calendar className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <Calendar className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Date & Time Lost</span>
-                  <span className="font-medium text-slate-900">
+                  <span className="text-[var(--text-secondary)] text-xs block">Date & Time Lost</span>
+                  <span className="font-medium text-[var(--text-primary)]">
                     {new Date(report.lostAt).toLocaleString()}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Building2 className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <Building2 className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Security Office Jurisdiction</span>
-                  <span className="font-medium text-slate-900">
+                  <span className="text-[var(--text-secondary)] text-xs block">Security Office Jurisdiction</span>
+                  <span className="font-medium text-[var(--text-primary)]">
                     {report.designatedSecurityOffice.name}
                   </span>
                 </div>

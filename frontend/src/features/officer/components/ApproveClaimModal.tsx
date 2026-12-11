@@ -64,18 +64,18 @@ export const ApproveClaimModal: React.FC<ApproveClaimModalProps> = ({
           </Alert>
         )}
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-sm">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 p-3 space-y-2 text-sm">
           <div>
-            <span className="font-semibold text-slate-700">Claimant: </span>
-            <span className="text-slate-900 font-medium">{claim.claimant.fullName}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Claimant: </span>
+            <span className="text-[var(--text-primary)] font-medium">{claim.claimant.fullName}</span>
           </div>
           <div>
-            <span className="font-semibold text-slate-700">Index Number: </span>
-            <span className="text-slate-900 font-mono font-medium">{claim.claimant.indexNumber}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Index Number: </span>
+            <span className="text-[var(--text-primary)] font-mono font-medium">{claim.claimant.indexNumber}</span>
           </div>
           <div>
-            <span className="font-semibold text-slate-700">Item: </span>
-            <span className="text-slate-800">{claim.foundItemTitle}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Item: </span>
+            <span className="text-[var(--text-primary)]">{claim.foundItemTitle}</span>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ export const ApproveClaimModal: React.FC<ApproveClaimModalProps> = ({
         </Alert>
 
         <div>
-          <label htmlFor="reviewNotes" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="reviewNotes" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Review Officer Notes (Optional)
           </label>
           <textarea
@@ -99,12 +99,12 @@ export const ApproveClaimModal: React.FC<ApproveClaimModalProps> = ({
             value={reviewNotes}
             onChange={(e) => setReviewNotes(e.target.value)}
             placeholder="e.g. Student ID verified against Dean's list. Distinctive scratch confirmed."
-            className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+            className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
           />
-          <p className="mt-1 text-xs text-slate-500">Maximum 1,000 characters.</p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">Maximum 1,000 characters.</p>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>

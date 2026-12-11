@@ -73,14 +73,14 @@ export const RejectClaimModal: React.FC<RejectClaimModalProps> = ({
           </Alert>
         )}
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-2 text-sm">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 p-3 space-y-2 text-sm">
           <div>
-            <span className="font-semibold text-slate-700">Claimant: </span>
-            <span className="text-slate-900 font-medium">{claim.claimant.fullName}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Claimant: </span>
+            <span className="text-[var(--text-primary)] font-medium">{claim.claimant.fullName}</span>
           </div>
           <div>
-            <span className="font-semibold text-slate-700">Item: </span>
-            <span className="text-slate-800">{claim.foundItemTitle}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Item: </span>
+            <span className="text-[var(--text-primary)]">{claim.foundItemTitle}</span>
           </div>
         </div>
 
@@ -89,7 +89,7 @@ export const RejectClaimModal: React.FC<RejectClaimModalProps> = ({
         </Alert>
 
         <div>
-          <label htmlFor="rejectionReason" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="rejectionReason" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Official Rejection Reason <span className="text-rose-600">*</span>
           </label>
           <textarea
@@ -100,15 +100,15 @@ export const RejectClaimModal: React.FC<RejectClaimModalProps> = ({
             value={rejectionReason}
             onChange={(e) => setRejectionReason(e.target.value)}
             placeholder="Specify why the evidence was insufficient (e.g. Student ID does not match index number; photo proof does not match item serial/model)."
-            className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:border-rose-600 focus:outline-none focus:ring-1 focus:ring-rose-600"
+            className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-rose-600 focus:outline-none focus:ring-1 focus:ring-rose-600"
           />
           <div className="flex justify-between items-center mt-1">
-            <p className="text-xs text-slate-500">Required. Maximum 1,000 characters.</p>
-            <span className="text-xs text-slate-400">{rejectionReason.length}/1000</span>
+            <p className="text-xs text-[var(--text-secondary)]">Required. Maximum 1,000 characters.</p>
+            <span className="text-xs text-[var(--text-secondary)]">{rejectionReason.length}/1000</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>

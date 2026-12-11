@@ -4,6 +4,7 @@ import { MapPin, Building2, Eye, Edit3, CheckCircle2, XCircle, Sparkles } from '
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ROUTES } from '@/routes/paths';
+import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 import type { LostReportResponse, LostReportStatus } from '../types';
 
 export interface LostReportCardProps {
@@ -88,7 +89,7 @@ export const LostReportCard: React.FC<LostReportCardProps> = ({
           {thumbnail && (
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
               <img
-                src={thumbnail.publicUrl}
+                src={resolveImageUrl(thumbnail.publicUrl)}
                 alt={report.title}
                 className="h-full w-full object-cover"
                 loading="lazy"

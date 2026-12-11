@@ -23,6 +23,7 @@ import {
   type FoundItemResponse,
 } from '@/features/officer';
 import { ROUTES } from '@/routes/paths';
+import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 
 export const OfficerHandoverDetailPage: React.FC = () => {
   const { itemId } = useParams<{ itemId: string }>();
@@ -97,7 +98,7 @@ export const OfficerHandoverDetailPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to={ROUTES.OFFICER.HANDOVERS}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Pending Handovers</span>
@@ -115,7 +116,7 @@ export const OfficerHandoverDetailPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{item.title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">{item.title}</h1>
             <Badge variant={isPending ? 'warning' : 'success'}>
               {item.handoverStatus}
             </Badge>
@@ -123,7 +124,7 @@ export const OfficerHandoverDetailPage: React.FC = () => {
               {item.availabilityStatus}
             </Badge>
           </div>
-          <p className="text-xs text-slate-400 font-mono">Item ID: {item.id}</p>
+          <p className="text-xs text-[var(--text-secondary)] font-mono">Item ID: {item.id}</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -158,21 +159,21 @@ export const OfficerHandoverDetailPage: React.FC = () => {
               <CardTitle className="text-base">Found Item Description</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm text-[var(--text-primary)] whitespace-pre-wrap leading-relaxed">
                 {item.description}
               </p>
 
               {/* Photos Gallery */}
               {item.images && item.images.length > 0 && (
-                <div className="pt-4 border-t border-slate-100">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                <div className="pt-4 border-t border-[var(--border-subtle)]">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
                     Item Photos ({item.images.length})
                   </h4>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {item.images.map((img) => (
-                      <div key={img.id} className="relative rounded-lg border border-slate-200 overflow-hidden bg-slate-100 h-40">
+                      <div key={img.id} className="relative rounded-lg border border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-secondary)] h-40">
                         <img
-                          src={img.publicUrl}
+                          src={resolveImageUrl(img.publicUrl)}
                           alt={img.originalFilename}
                           className="h-full w-full object-cover"
                         />
@@ -198,50 +199,50 @@ export const OfficerHandoverDetailPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-start gap-2.5">
-                <Tag className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <Tag className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Category</span>
-                  <span className="font-medium text-slate-900">{item.categoryName}</span>
+                  <span className="text-[var(--text-secondary)] text-xs block">Category</span>
+                  <span className="font-medium text-[var(--text-primary)]">{item.categoryName}</span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Location Found</span>
-                  <span className="font-medium text-slate-900">{item.locationName}</span>
+                  <span className="text-[var(--text-secondary)] text-xs block">Location Found</span>
+                  <span className="font-medium text-[var(--text-primary)]">{item.locationName}</span>
                   {item.specificLocation && (
-                    <span className="text-slate-600 text-xs block">{item.specificLocation}</span>
+                    <span className="text-[var(--text-secondary)] text-xs block">{item.specificLocation}</span>
                   )}
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Calendar className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <Calendar className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Found Date & Time</span>
-                  <span className="font-medium text-slate-900">
+                  <span className="text-[var(--text-secondary)] text-xs block">Found Date & Time</span>
+                  <span className="font-medium text-[var(--text-primary)]">
                     {new Date(item.foundAt).toLocaleString()}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Building2 className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <Building2 className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-slate-500 text-xs block">Assigned Custody Office</span>
-                  <span className="font-medium text-slate-900">
+                  <span className="text-[var(--text-secondary)] text-xs block">Assigned Custody Office</span>
+                  <span className="font-medium text-[var(--text-primary)]">
                     {item.designatedSecurityOfficeName}
                   </span>
                 </div>
               </div>
 
               {item.finderName && (
-                <div className="flex items-start gap-2.5 pt-3 border-t border-slate-100">
-                  <User className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 pt-3 border-t border-[var(--border-subtle)]">
+                  <User className="h-4 w-4 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-slate-500 text-xs block">Finder Details</span>
-                    <span className="font-medium text-slate-900">{item.finderName}</span>
+                    <span className="text-[var(--text-secondary)] text-xs block">Finder Details</span>
+                    <span className="font-medium text-[var(--text-primary)]">{item.finderName}</span>
                   </div>
                 </div>
               )}
@@ -250,10 +251,10 @@ export const OfficerHandoverDetailPage: React.FC = () => {
                 <div className="flex items-start gap-2.5 pt-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-slate-500 text-xs block">Received By Officer</span>
-                    <span className="font-medium text-slate-900">{item.receivingOfficerName}</span>
+                    <span className="text-[var(--text-secondary)] text-xs block">Received By Officer</span>
+                    <span className="font-medium text-[var(--text-primary)]">{item.receivingOfficerName}</span>
                     {item.handoverConfirmedAt && (
-                      <span className="text-xs text-slate-500 block">
+                      <span className="text-xs text-[var(--text-secondary)] block">
                         {new Date(item.handoverConfirmedAt).toLocaleString()}
                       </span>
                     )}

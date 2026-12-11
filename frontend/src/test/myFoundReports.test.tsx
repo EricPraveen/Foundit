@@ -291,4 +291,22 @@ describe('My Found Reports (MyFoundReportsPage)', () => {
       expect(screen.queryByAltText('headphones.jpg')).not.toBeInTheDocument();
     });
   });
+
+  it('switches cleanly between My Found Reports and inline Report Found Item tabs on the same page', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <MyFoundReportsPage />
+      </MemoryRouter>
+    );
+
+    await screen.findByText('Sony Bluetooth Headphones');
+
+    await user.click(screen.getByRole('button', { name: /Report Found Item/i }));
+    expect(screen.getByText('Report a Found Item')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Submit Found Report/i })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /My Found Reports/i }));
+    expect(screen.getByText('Sony Bluetooth Headphones')).toBeInTheDocument();
+  });
 });

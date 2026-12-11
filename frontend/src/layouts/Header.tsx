@@ -51,6 +51,13 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
     return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
   };
 
+  const homeDashboardPath =
+    user?.role === 'SUPER_ADMIN'
+      ? ROUTES.ADMIN.DASHBOARD
+      : user?.role === 'SECURITY_OFFICER'
+        ? ROUTES.OFFICER.DASHBOARD
+        : ROUTES.APP.DASHBOARD;
+
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 w-full items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 px-4 backdrop-blur-md sm:px-8 transition-colors">
       <div className="flex items-center gap-3">
@@ -63,7 +70,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           <Menu className="h-5 w-5" />
         </button>
 
-        <Link to={ROUTES.APP.DASHBOARD} className="flex items-center gap-2.5 group lg:hidden">
+        <Link to={homeDashboardPath} className="flex items-center gap-2.5 group lg:hidden">
           <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-dark)] text-[#FFFCF7]">
             <Search className="h-4 w-4" />
             <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--accent-orange)]" />

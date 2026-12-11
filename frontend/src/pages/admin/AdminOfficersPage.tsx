@@ -52,11 +52,11 @@ export const AdminOfficersPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <Shield className="h-6 w-6 text-blue-700" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Security Officer Management
             </h1>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Provision verified Security Officers for the Central Security Office and manage official desk contact parameters.
           </p>
         </div>
@@ -73,7 +73,7 @@ export const AdminOfficersPage: React.FC = () => {
 
       {/* Central Security Office Overview */}
       <div className="mb-8">
-        <Card className="border-blue-200 bg-gradient-to-br from-blue-50/50 to-white">
+        <Card className="border-blue-200 dark:border-blue-800/60 bg-gradient-to-br from-blue-50/50 to-white">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-blue-700" />
@@ -85,7 +85,7 @@ export const AdminOfficersPage: React.FC = () => {
               variant="outline"
               size="sm"
               onClick={() => setIsOfficeModalOpen(true)}
-              className="border-blue-200 text-blue-900 hover:bg-blue-100/50"
+              className="border-blue-200 dark:border-blue-800/60 text-blue-900 dark:text-blue-200 hover:bg-blue-100/50"
             >
               <Edit className="mr-1.5 h-3.5 w-3.5" />
               Configure Office
@@ -101,35 +101,35 @@ export const AdminOfficersPage: React.FC = () => {
             ) : office ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                 <div>
-                  <span className="text-slate-500 flex items-center gap-1">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1">
                     <MapPin className="h-3 w-3" /> Location
                   </span>
-                  <p className="font-semibold text-slate-900 mt-0.5">{office.campusLocation}</p>
+                  <p className="font-semibold text-[var(--text-primary)] mt-0.5">{office.campusLocation}</p>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 flex items-center gap-1">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1">
                     <Mail className="h-3 w-3" /> Contact Email
                   </span>
-                  <p className="font-semibold text-slate-900 mt-0.5">
+                  <p className="font-semibold text-[var(--text-primary)] mt-0.5">
                     {office.contactEmail || 'Not configured'}
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 flex items-center gap-1">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1">
                     <Phone className="h-3 w-3" /> Contact Phone
                   </span>
-                  <p className="font-semibold text-slate-900 mt-0.5">
+                  <p className="font-semibold text-[var(--text-primary)] mt-0.5">
                     {office.contactPhone || 'Not configured'}
                   </p>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 flex items-center gap-1">
+                  <span className="text-[var(--text-secondary)] flex items-center gap-1">
                     <Clock className="h-3 w-3" /> Operating Hours
                   </span>
-                  <p className="font-semibold text-slate-900 mt-0.5">
+                  <p className="font-semibold text-[var(--text-primary)] mt-0.5">
                     {office.operatingHours || '24/7 Desk'}
                   </p>
                 </div>
@@ -146,16 +146,16 @@ export const AdminOfficersPage: React.FC = () => {
       )}
 
       {/* Officers Table */}
-      <div className="rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">
+      <div className="rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-sm overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             Provisioned Security Officers ({officers?.length || 0})
           </h2>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-subtle)] text-sm">
+            <thead className="bg-[var(--bg-secondary)]/70 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               <tr>
                 <th scope="col" className="px-4 py-3 text-left">Officer Name</th>
                 <th scope="col" className="px-4 py-3 text-left">Email</th>
@@ -165,23 +165,23 @@ export const AdminOfficersPage: React.FC = () => {
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               {isLoadingOfficers ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td colSpan={6} className="px-4 py-3">
-                      <div className="h-5 bg-slate-100 rounded w-full" />
+                      <div className="h-5 bg-[var(--bg-secondary)] rounded w-full" />
                     </td>
                   </tr>
                 ))
               ) : officers && officers.length > 0 ? (
                 officers.map((officer: OfficerProfileResponse) => (
-                  <tr key={officer.userId} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                  <tr key={officer.userId} className="hover:bg-[var(--bg-secondary)] transition-colors">
+                    <td className="px-4 py-3 font-medium text-[var(--text-primary)]">
                       {officer.fullName}
                     </td>
 
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">
+                    <td className="px-4 py-3 font-mono text-xs text-[var(--text-secondary)]">
                       {officer.email}
                     </td>
 
@@ -189,7 +189,7 @@ export const AdminOfficersPage: React.FC = () => {
                       {officer.badgeNumber || 'Unassigned'}
                     </td>
 
-                    <td className="px-4 py-3 text-xs text-slate-700">
+                    <td className="px-4 py-3 text-xs text-[var(--text-primary)]">
                       {officer.officeName || 'Central Security Office'}
                     </td>
 
@@ -237,14 +237,14 @@ export const AdminOfficersPage: React.FC = () => {
                           })
                         }
                       >
-                        <UserCheck className="h-3.5 w-3.5 text-slate-600" />
+                        <UserCheck className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                       </Button>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={6} className="px-4 py-8 text-center text-[var(--text-secondary)]">
                     No Security Officers provisioned yet.
                   </td>
                 </tr>

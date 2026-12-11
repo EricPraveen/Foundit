@@ -58,11 +58,11 @@ export const AdminCategoriesPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <Layers className="h-6 w-6 text-purple-700" />
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Item Category Management
             </h1>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Define item taxonomy classifications for student reports, custody filters, and reputation point rules.
           </p>
         </div>
@@ -85,7 +85,7 @@ export const AdminCategoriesPage: React.FC = () => {
       {/* Search Toolbar */}
       <div className="mb-6 flex items-center justify-between gap-4">
         <div className="relative w-full max-w-sm">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
           <Input
             type="text"
             placeholder="Search categories..."
@@ -95,7 +95,7 @@ export const AdminCategoriesPage: React.FC = () => {
           />
         </div>
 
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-[var(--text-secondary)]">
           Showing {filteredCategories.length} of {categories?.length || 0} categories
         </span>
       </div>
@@ -107,10 +107,10 @@ export const AdminCategoriesPage: React.FC = () => {
       )}
 
       {/* Categories Table */}
-      <div className="rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div className="rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-subtle)] text-sm">
+            <thead className="bg-[var(--bg-secondary)]/70 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               <tr>
                 <th scope="col" className="px-4 py-3 text-left">Category Name</th>
                 <th scope="col" className="px-4 py-3 text-left">Description</th>
@@ -118,25 +118,25 @@ export const AdminCategoriesPage: React.FC = () => {
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               {isLoading ? (
                 Array.from({ length: 4 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td colSpan={4} className="px-4 py-3">
-                      <div className="h-5 bg-slate-100 rounded w-full" />
+                      <div className="h-5 bg-[var(--bg-secondary)] rounded w-full" />
                     </td>
                   </tr>
                 ))
               ) : filteredCategories.length > 0 ? (
                 filteredCategories.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">
+                  <tr key={cat.id} className="hover:bg-[var(--bg-secondary)] transition-colors">
+                    <td className="px-4 py-3 font-semibold text-[var(--text-primary)] whitespace-nowrap">
                       {cat.name}
                     </td>
 
-                    <td className="px-4 py-3 text-slate-600 max-w-md truncate text-xs">
+                    <td className="px-4 py-3 text-[var(--text-secondary)] max-w-md truncate text-xs">
                       {cat.description || (
-                        <span className="italic text-slate-400">No description provided</span>
+                        <span className="italic text-[var(--text-secondary)]">No description provided</span>
                       )}
                     </td>
 
@@ -147,7 +147,7 @@ export const AdminCategoriesPage: React.FC = () => {
                             <CheckCircle2 className="h-3 w-3" /> Active
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1 text-slate-500">
+                          <span className="flex items-center gap-1 text-[var(--text-secondary)]">
                             <XCircle className="h-3 w-3" /> Inactive
                           </span>
                         )}
@@ -161,7 +161,7 @@ export const AdminCategoriesPage: React.FC = () => {
                         title="Edit Category Details"
                         onClick={() => setSelectedCategoryForEdit(cat)}
                       >
-                        <Edit className="h-3.5 w-3.5 text-slate-600" />
+                        <Edit className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                       </Button>
 
                       <Button
@@ -179,7 +179,7 @@ export const AdminCategoriesPage: React.FC = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={4} className="px-4 py-8 text-center text-[var(--text-secondary)]">
                     No categories found.
                   </td>
                 </tr>

@@ -44,7 +44,7 @@ export const OfficerHandoversPage: React.FC = () => {
 
   const handleConfirmSuccess = async (id: string, request?: { officerNotes?: string }) => {
     const updated = await confirmHandover(id, request);
-    setSuccessMessage(`Physical receipt confirmed for "${updated.title}". Item is now AVAILABLE in student browse and finder reputation points have been awarded.`);
+    setSuccessMessage(`Physical receipt confirmed for "${updated.title}". Item is now AVAILABLE in Security Custody for rule-based matching and finder reputation points have been awarded.`);
     setTimeout(() => setSuccessMessage(null), 8000);
   };
 
@@ -59,13 +59,13 @@ export const OfficerHandoversPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Pending Handover Verification
             </h1>
             <Badge variant="warning">Custody Safe</Badge>
           </div>
-          <p className="text-sm text-slate-500">
-            Verify finders physically presenting found items at the Central Security Office safe before catalog publishing.
+          <p className="text-sm text-[var(--text-secondary)]">
+            Verify finders physically presenting found items at the Central Security Office safe before marking custody AVAILABLE.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export const OfficerHandoversPage: React.FC = () => {
               size="sm"
               variant="outline"
               onClick={() => setActiveTab('OVERDUE')}
-              className="bg-white text-xs"
+              className="bg-[var(--bg-elevated)] text-xs"
             >
               View Overdue ({overdueCount})
             </Button>
@@ -118,14 +118,14 @@ export const OfficerHandoversPage: React.FC = () => {
       )}
 
       {/* Tab Filter */}
-      <div className="flex items-center gap-2 border-b border-slate-200 mb-6 pb-2">
+      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] mb-6 pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('ALL')}
           className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
             activeTab === 'ALL'
               ? 'bg-campus-900 text-white'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
           All Pending ({items.length})
@@ -136,7 +136,7 @@ export const OfficerHandoversPage: React.FC = () => {
           className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5 ${
             activeTab === 'OVERDUE'
               ? 'bg-amber-600 text-white'
-              : 'text-slate-600 hover:bg-slate-100'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
           <Clock className="h-3.5 w-3.5" />
@@ -161,18 +161,18 @@ export const OfficerHandoversPage: React.FC = () => {
         />
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-sm overflow-hidden">
             {displayedItems.map((item) => {
               const overdue = isOverdue(item.createdAt);
 
               return (
                 <div
                   key={item.id}
-                  className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                  className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--bg-secondary)] transition-colors"
                 >
                   <div className="space-y-2 flex-1">
                     <div className="flex items-center flex-wrap gap-2">
-                      <span className="font-semibold text-slate-900 text-base">
+                      <span className="font-semibold text-[var(--text-primary)] text-base">
                         {item.title}
                       </span>
                       <Badge variant="warning">PENDING_HANDOVER</Badge>
@@ -185,23 +185,23 @@ export const OfficerHandoversPage: React.FC = () => {
                       )}
                     </div>
 
-                    <p className="text-sm text-slate-600 line-clamp-2">
+                    <p className="text-sm text-[var(--text-secondary)] line-clamp-2">
                       {item.description}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-[var(--text-secondary)]">
                       <div>
-                        <span className="font-medium text-slate-700">Discovered at: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Discovered at: </span>
                         <span>{item.locationName}</span>
                         {item.specificLocation && <span> ({item.specificLocation})</span>}
                       </div>
                       <div>
-                        <span className="font-medium text-slate-700">Reported date: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Reported date: </span>
                         <span>{new Date(item.createdAt).toLocaleString()}</span>
                       </div>
                       {item.finderName && (
                         <div>
-                          <span className="font-medium text-slate-700">Finder: </span>
+                          <span className="font-medium text-[var(--text-primary)]">Finder: </span>
                           <span>{item.finderName}</span>
                         </div>
                       )}
@@ -246,7 +246,7 @@ export const OfficerHandoversPage: React.FC = () => {
           {/* Pagination */}
           {activeTab === 'ALL' && totalPages > 1 && (
             <div className="flex items-center justify-between pt-4">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)]">
                 Page {page + 1} of {totalPages}
               </span>
               <div className="flex items-center gap-2">

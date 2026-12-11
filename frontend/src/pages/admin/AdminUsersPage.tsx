@@ -127,7 +127,7 @@ export const AdminUsersPage: React.FC = () => {
       <div className="mb-6 rounded-[20px] bg-[var(--bg-elevated)] p-5 border border-[var(--border-subtle)] space-y-4">
         <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
             <Input
               type="text"
               value={searchInput}
@@ -153,14 +153,14 @@ export const AdminUsersPage: React.FC = () => {
           )}
         </form>
 
-        <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-slate-100 text-sm">
+        <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-[var(--border-subtle)] text-sm">
           <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-slate-400" />
-            <span className="text-xs font-semibold uppercase text-slate-500">Role:</span>
+            <Filter className="h-4 w-4 text-[var(--text-secondary)]" />
+            <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Role:</span>
             <select
               value={filters.role || ''}
               onChange={(e) => handleRoleFilterChange(e.target.value)}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-campus-600"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-campus-600"
             >
               <option value="">All Roles</option>
               <option value="STUDENT">STUDENT</option>
@@ -170,11 +170,11 @@ export const AdminUsersPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase text-slate-500">Status:</span>
+            <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Status:</span>
             <select
               value={filters.status || ''}
               onChange={(e) => handleStatusFilterChange(e.target.value)}
-              className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-campus-600"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-campus-600"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -192,10 +192,10 @@ export const AdminUsersPage: React.FC = () => {
       )}
 
       {/* Users Table */}
-      <div className="rounded-lg bg-white border border-slate-200 shadow-sm overflow-hidden">
+      <div className="rounded-lg bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <table className="min-w-full divide-y divide-[var(--border-subtle)] text-sm">
+            <thead className="bg-[var(--bg-secondary)]/70 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               <tr>
                 <th scope="col" className="px-4 py-3 text-left">User</th>
                 <th scope="col" className="px-4 py-3 text-left">Role</th>
@@ -204,21 +204,21 @@ export const AdminUsersPage: React.FC = () => {
                 <th scope="col" className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-[var(--border-subtle)] bg-[var(--bg-elevated)]">
               {isLoading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="animate-pulse">
                     <td colSpan={5} className="px-4 py-3">
-                      <div className="h-5 bg-slate-100 rounded w-full" />
+                      <div className="h-5 bg-[var(--bg-secondary)] rounded w-full" />
                     </td>
                   </tr>
                 ))
               ) : pageData?.content && pageData.content.length > 0 ? (
                 pageData.content.map((u: AdminUserResponse) => (
-                  <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
+                  <tr key={u.id} className="hover:bg-[var(--bg-secondary)] transition-colors">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-slate-900">{u.fullName}</div>
-                      <div className="text-xs text-slate-500 font-mono">{u.email}</div>
+                      <div className="font-medium text-[var(--text-primary)]">{u.fullName}</div>
+                      <div className="text-xs text-[var(--text-secondary)] font-mono">{u.email}</div>
                       {u.badgeNumber && (
                         <div className="text-[11px] text-blue-600 font-mono mt-0.5">
                           Badge: {u.badgeNumber}
@@ -238,7 +238,7 @@ export const AdminUsersPage: React.FC = () => {
                       </Badge>
                     </td>
 
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-500">
+                    <td className="px-4 py-3 whitespace-nowrap text-xs text-[var(--text-secondary)]">
                       {formatDate(u.createdAt)}
                     </td>
 
@@ -255,7 +255,7 @@ export const AdminUsersPage: React.FC = () => {
                         title="Change Account Status"
                         onClick={() => setSelectedUserForStatus(u)}
                       >
-                        <UserCheck className="h-3.5 w-3.5 text-slate-600" />
+                        <UserCheck className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                       </Button>
 
                       <Button
@@ -264,14 +264,14 @@ export const AdminUsersPage: React.FC = () => {
                         title="Change Role"
                         onClick={() => setSelectedUserForRole(u)}
                       >
-                        <ShieldAlert className="h-3.5 w-3.5 text-slate-600" />
+                        <ShieldAlert className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
                       </Button>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={5} className="px-4 py-8 text-center text-[var(--text-secondary)]">
                     <XCircle className="mx-auto h-8 w-8 text-slate-300 mb-2" />
                     No users found matching query and filter criteria.
                   </td>
@@ -283,8 +283,8 @@ export const AdminUsersPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {pageData && pageData.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 bg-slate-50 text-xs">
-            <span className="text-slate-500">
+          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-3 bg-[var(--bg-secondary)]/70 text-xs">
+            <span className="text-[var(--text-secondary)]">
               Showing page <span className="font-semibold">{pageData.number + 1}</span> of{' '}
               <span className="font-semibold">{pageData.totalPages}</span> ({pageData.totalElements} users)
             </span>

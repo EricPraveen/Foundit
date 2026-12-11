@@ -89,12 +89,12 @@ export const OfficerFoundItemsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Custody Safe & Found Inventory
             </h1>
             <Badge variant="default">Inventory</Badge>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[var(--text-secondary)]">
             Comprehensive registry of items handed over, cataloged, reserved, and returned at the Central Security Office.
           </p>
         </div>
@@ -124,13 +124,13 @@ export const OfficerFoundItemsPage: React.FC = () => {
         <CardContent className="p-4 space-y-3">
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search inventory by title or description..."
-                className="w-full rounded-md border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+                className="w-full rounded-md border border-[var(--border-subtle)] pl-9 pr-3 py-2 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
               />
             </div>
             <Button type="submit" variant="primary" size="md">
@@ -152,10 +152,10 @@ export const OfficerFoundItemsPage: React.FC = () => {
           </form>
 
           {/* Filters Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
             {/* Availability Status Filter */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Availability Status</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Availability Status</label>
               <select
                 value={filters.availabilityStatus || ''}
                 onChange={(e) =>
@@ -163,7 +163,7 @@ export const OfficerFoundItemsPage: React.FC = () => {
                     (e.target.value as ItemAvailabilityStatus) || undefined
                   )
                 }
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="">All Availabilities</option>
                 <option value="AVAILABLE">AVAILABLE (Catalog Live)</option>
@@ -176,13 +176,13 @@ export const OfficerFoundItemsPage: React.FC = () => {
 
             {/* Handover Status Filter */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Handover Status</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Handover Status</label>
               <select
                 value={filters.handoverStatus || ''}
                 onChange={(e) =>
                   setHandoverStatus((e.target.value as HandoverStatus) || undefined)
                 }
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="">All Handover States</option>
                 <option value="CONFIRMED">CONFIRMED (In Custody)</option>
@@ -193,11 +193,11 @@ export const OfficerFoundItemsPage: React.FC = () => {
 
             {/* Category Dropdown */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Category</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Category</label>
               <select
                 value={filters.categoryId || ''}
                 onChange={(e) => setCategoryId(e.target.value || undefined)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="">All Categories</option>
                 {categories.map((cat) => (
@@ -210,11 +210,11 @@ export const OfficerFoundItemsPage: React.FC = () => {
 
             {/* Location Dropdown */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Location</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Location</label>
               <select
                 value={filters.locationId || ''}
                 onChange={(e) => setLocationId(e.target.value || undefined)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="">All Locations</option>
                 {locations.map((loc) => (
@@ -235,21 +235,21 @@ export const OfficerFoundItemsPage: React.FC = () => {
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<Layers className="h-8 w-8 text-slate-400" />}
+          icon={<Layers className="h-8 w-8 text-[var(--text-secondary)]" />}
           title="No Inventory Matches"
           description="No items match your active filters or search terms."
         />
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-sm overflow-hidden">
             {items.map((item) => (
               <div
                 key={item.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center flex-wrap gap-2">
-                    <span className="font-semibold text-slate-900 text-base">
+                    <span className="font-semibold text-[var(--text-primary)] text-base">
                       {item.title}
                     </span>
                     {getAvailabilityBadge(item.availabilityStatus)}
@@ -257,28 +257,28 @@ export const OfficerFoundItemsPage: React.FC = () => {
                     <Badge variant="outline">{item.categoryName}</Badge>
                   </div>
 
-                  <p className="text-sm text-slate-600 line-clamp-2">
+                  <p className="text-sm text-[var(--text-secondary)] line-clamp-2">
                     {item.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-[var(--text-secondary)]">
                     <div>
-                      <span className="font-medium text-slate-700">Location: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Location: </span>
                       <span>{item.locationName}</span>
                     </div>
                     <div>
-                      <span className="font-medium text-slate-700">Found Date: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Found Date: </span>
                       <span>{new Date(item.foundAt).toLocaleDateString()}</span>
                     </div>
                     {item.finderName && (
                       <div>
-                        <span className="font-medium text-slate-700">Finder: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Finder: </span>
                         <span>{item.finderName}</span>
                       </div>
                     )}
                     {item.receivingOfficerName && (
                       <div>
-                        <span className="font-medium text-slate-700">Received By: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Received By: </span>
                         <span>{item.receivingOfficerName}</span>
                       </div>
                     )}
@@ -326,7 +326,7 @@ export const OfficerFoundItemsPage: React.FC = () => {
           {/* Pagination */}
           {pageData && pageData.totalPages > 1 && (
             <div className="flex items-center justify-between pt-4">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)]">
                 Page {filters.page! + 1} of {pageData.totalPages} ({pageData.totalElements} total items)
               </span>
               <div className="flex items-center gap-2">

@@ -27,6 +27,7 @@ export interface CreateLostReportModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: (report: LostReportResponse) => void;
+  embedded?: boolean;
 }
 
 interface FormState {
@@ -55,6 +56,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
+  embedded = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { categories, isLoading: loadingCategories } = useCategories();
@@ -255,14 +257,11 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
     }
   };
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleClose}
-      title="Report a Lost Item"
-      description="Create a private lost report. Authorized Security Officers cross-reference reported items when found items are handed over."
-      size="lg"
-    >
+  const modalTitle = 'Report a Lost Item';
+  const modalDescription =
+    'Create a private lost report. Authorized Security Officers cross-reference reported items when found items are handed over.';
+
+  const formContent = (
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
         {/* Privacy Invariant Banner */}
         <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-4 text-xs text-emerald-950 dark:text-emerald-200">
@@ -553,6 +552,34 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
           </Button>
         </div>
       </form>
+  );
+
+  if (embedded) {
+    if (!isOpen) return null;
+    return (
+      <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 sm:p-8 shadow-sm">
+        <div className="mb-6 pb-4 border-b border-[var(--border-subtle)]">
+          <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            {modalTitle}
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+            {modalDescription}
+          </p>
+        </div>
+        {formContent}
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title={modalTitle}
+      description={modalDescription}
+      size="lg"
+    >
+      {formContent}
     </Modal>
   );
 };

@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ROUTES } from '@/routes/paths';
+import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 import {
   useLostReportDetails,
   EditLostReportModal,
@@ -170,7 +171,7 @@ export const LostReportDetailPage: React.FC = () => {
             <div className="relative aspect-video max-h-96 w-full overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center">
               {activeImage ? (
                 <img
-                  src={activeImage.publicUrl}
+                  src={resolveImageUrl(activeImage.publicUrl)}
                   alt={report.title}
                   className="h-full w-full object-contain"
                 />
@@ -196,7 +197,7 @@ export const LostReportDetailPage: React.FC = () => {
                     }`}
                   >
                     <img
-                      src={img.publicUrl}
+                      src={resolveImageUrl(img.publicUrl)}
                       alt={`Thumbnail ${idx + 1}`}
                       className="h-16 w-16 object-cover"
                     />

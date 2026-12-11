@@ -109,7 +109,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
         )}
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Location Name <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -122,7 +122,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Campus Zone (Optional)
           </label>
           <Input
@@ -134,7 +134,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Description
           </label>
           <textarea
@@ -142,7 +142,7 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
             disabled={isPending}
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600 disabled:bg-slate-100"
+            className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600 disabled:bg-slate-100"
           />
         </div>
 
@@ -153,17 +153,17 @@ export const EditLocationModal: React.FC<EditLocationModalProps> = ({
             checked={active}
             onChange={(e) => setActive(e.target.checked)}
             disabled={isPending}
-            className="h-4 w-4 rounded border-slate-300 text-campus-600 focus:ring-campus-500"
+            className="h-4 w-4 rounded border-[var(--border-subtle)] text-campus-600 focus:ring-campus-500"
           />
           <label
             htmlFor="edit-location-active"
-            className="text-sm font-medium text-slate-700"
+            className="text-sm font-medium text-[var(--text-primary)]"
           >
             Location is active and available in forms
           </label>
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"

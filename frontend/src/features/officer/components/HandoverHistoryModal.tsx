@@ -70,29 +70,29 @@ export const HandoverHistoryModal: React.FC<HandoverHistoryModalProps> = ({
           <p className="text-sm text-rose-600">{error}</p>
         ) : history.length === 0 ? (
           <EmptyState
-            icon={<Clock className="h-6 w-6 text-slate-400" />}
+            icon={<Clock className="h-6 w-6 text-[var(--text-secondary)]" />}
             title="No Handover Records Yet"
             description="This item has not yet been physically verified or handed over."
           />
         ) : (
-          <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
             {history.map((log) => (
               <div key={log.id} className="p-3 text-sm space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                  <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     Physical Custody Confirmed
                   </span>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-[var(--text-secondary)]">
                     {new Date(log.handoverConfirmedAt).toLocaleString()}
                   </span>
                 </div>
                 {log.notes && (
-                  <p className="text-xs text-slate-600 bg-slate-50 rounded p-2 border border-slate-100 mt-1">
+                  <p className="text-xs text-[var(--text-secondary)] bg-[var(--bg-secondary)]/70 rounded p-2 border border-[var(--border-subtle)] mt-1">
                     "{log.notes}"
                   </p>
                 )}
-                <div className="text-[11px] text-slate-400 font-mono">
+                <div className="text-[11px] text-[var(--text-secondary)] font-mono">
                   Record ID: {log.id}
                 </div>
               </div>
@@ -100,7 +100,7 @@ export const HandoverHistoryModal: React.FC<HandoverHistoryModalProps> = ({
           </div>
         )}
 
-        <div className="flex justify-end pt-2 border-t border-slate-200">
+        <div className="flex justify-end pt-2 border-t border-[var(--border-subtle)]">
           <Button type="button" variant="outline" onClick={onClose}>
             Close
           </Button>
