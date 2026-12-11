@@ -51,14 +51,14 @@ export const FoundItemCard: React.FC<FoundItemCardProps> = ({
 
         {/* Category Badge overlay */}
         <div className="absolute top-2.5 left-2.5">
-          <Badge variant="default" size="sm" className="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 backdrop-blur-xs font-semibold shadow-xs">
+          <Badge variant="default" size="sm" className="bg-white/95 dark:bg-slate-900/90 dark:text-slate-200 backdrop-blur-sm font-semibold shadow-sm">
             {item.categoryName}
           </Badge>
         </div>
 
         {/* Verified Security Custody badge overlay */}
         <div className="absolute top-2.5 right-2.5">
-          <Badge variant="success" size="sm" className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-xs shadow-xs flex items-center gap-1 font-semibold">
+          <Badge variant="success" size="sm" className="bg-white/95 dark:bg-slate-900/90 backdrop-blur-sm shadow-sm flex items-center gap-1 font-semibold">
             <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
             <span>Verified</span>
           </Badge>

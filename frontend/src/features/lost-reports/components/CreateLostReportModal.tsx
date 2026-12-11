@@ -479,7 +479,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
 
           {/* Previews */}
           {previewUrls.length > 0 && (
-            <div className="grid grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-3">
               {previewUrls.map((url, index) => (
                 <div
                   key={url}

@@ -156,7 +156,7 @@ export const OfficerCollectionsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Link to={`/officer/collections/${claim.id}`}>
                     <Button
                       type="button"
@@ -184,7 +184,7 @@ export const OfficerCollectionsPage: React.FC = () => {
 
           {/* Pagination */}
           {pageData && totalPages > 1 && (
-            <div className="flex items-center justify-between pt-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
               <span className="text-xs text-[var(--text-secondary)]">
                 Page {page + 1} of {totalPages} ({pageData.totalElements} pending collections)
               </span>

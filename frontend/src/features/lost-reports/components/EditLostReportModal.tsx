@@ -386,7 +386,7 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
 
           {/* Existing Photos */}
           {existingImages.length > 0 && (
-            <div className="grid grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-3">
               {existingImages.map((img) => (
                 <div
                   key={img.id}
@@ -409,7 +409,7 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
 
           {/* New previews */}
           {previewUrls.length > 0 && (
-            <div className="grid grid-cols-3 gap-3 mb-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-3">
               {previewUrls.map((url, index) => (
                 <div
                   key={url}

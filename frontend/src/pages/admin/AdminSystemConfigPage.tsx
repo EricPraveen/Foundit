@@ -27,7 +27,7 @@ export const AdminSystemConfigPage: React.FC = () => {
       <div className="pb-6 mb-6 border-b border-[var(--border-subtle)] flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <Settings className="h-4.5 w-4.5 text-[var(--accent-orange)]" />
+            <Settings className="h-[18px] w-[18px] text-[var(--accent-orange)]" />
             <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-semibold">
               System Administration
             </span>
@@ -65,7 +65,7 @@ export const AdminSystemConfigPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Unclaimed Items Escalation Policy */}
             <Card className="border-rose-300/70 dark:border-rose-800/60">
-              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300">
                   <AlertTriangle className="h-5 w-5 shrink-0" />
                   <CardTitle className="text-base">Unclaimed Item Policy</CardTitle>
@@ -82,7 +82,7 @@ export const AdminSystemConfigPage: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="rounded-2xl bg-rose-50/70 dark:bg-rose-950/300 dark:bg-rose-950/30 p-3.5 border border-rose-200 dark:border-rose-800/60/80 dark:border-rose-800/50 text-xs text-rose-900 dark:text-rose-200 space-y-1">
+                <div className="rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 p-3.5 border border-rose-200/80 dark:border-rose-800/50 text-xs text-rose-900 dark:text-rose-200 space-y-1">
                   <div className="font-semibold flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                     University Property &amp; Custody Regulation:
@@ -98,7 +98,7 @@ export const AdminSystemConfigPage: React.FC = () => {
 
             {/* Handover & Reminder Schedule */}
             <Card className="border-amber-300/70 dark:border-amber-800/60">
-              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300">
                   <Clock className="h-5 w-5 shrink-0" />
                   <CardTitle className="text-base">Handover Reminders</CardTitle>
@@ -122,7 +122,7 @@ export const AdminSystemConfigPage: React.FC = () => {
 
             {/* Email Dispatch & Notification Parameters */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2">
                   <Mail className="h-5 w-5 text-[var(--accent-orange)]" />
                   <CardTitle className="text-base">Notification Delivery</CardTitle>
@@ -154,7 +154,7 @@ export const AdminSystemConfigPage: React.FC = () => {
 
             {/* Reputation Points Defaults */}
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2">
                   <Award className="h-5 w-5 text-[var(--accent-orange)]" />
                   <CardTitle className="text-base">Reputation Baseline</CardTitle>

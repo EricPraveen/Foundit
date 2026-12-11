@@ -84,14 +84,14 @@ export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
         </div>
 
         <div className="absolute top-3.5 right-3.5">
-          <span className="rounded-full bg-[#FFFCF7]/95 dark:bg-[#19242C]/90 px-3 py-1 text-[11px] font-semibold text-[#202830] dark:text-[#F7F2EA] backdrop-blur-xs border border-[var(--border-subtle)]">
+          <span className="rounded-full bg-[#FFFCF7]/95 dark:bg-[#19242C]/90 px-3 py-1 text-[11px] font-semibold text-[#202830] dark:text-[#F7F2EA] backdrop-blur-sm border border-[var(--border-subtle)]">
             {item.categoryName || 'Item'}
           </span>
         </div>
 
         {firstImage && (
-          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between text-xs text-[#F7F2EA]">
-            <span className="inline-flex items-center gap-1.5 font-medium drop-shadow-xs">
+          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-[#F7F2EA]">
+            <span className="inline-flex items-center gap-1.5 font-medium drop-shadow-sm min-w-0 truncate">
               <MapPin className="h-3.5 w-3.5 text-[#F07B3F]" />
               {item.locationName || 'Campus area'}
             </span>

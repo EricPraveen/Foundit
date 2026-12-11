@@ -7,7 +7,7 @@ export const AuthenticatedLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors">
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh overflow-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors">
       {/* Skip to main content link for keyboard accessibility */}
       <a
         href="#main-content"
@@ -25,7 +25,7 @@ export const AuthenticatedLayout: React.FC = () => {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto focus:outline-none custom-scrollbar"
+          className="flex-1 overflow-y-auto overflow-x-hidden focus:outline-none custom-scrollbar"
         >
           <Outlet />
         </main>

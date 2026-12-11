@@ -92,7 +92,7 @@ export const OfficerDashboardPage: React.FC = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {data.pendingHandovers > 0 && (
                     <Link to={ROUTES.OFFICER.HANDOVERS}>
                       <Button size="sm" variant="secondary">

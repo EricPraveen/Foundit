@@ -4,6 +4,7 @@ import { Search, LogIn, UserPlus, Menu, X, ShieldCheck, LayoutDashboard, Sun, Mo
 import { ROUTES } from '@/routes/paths';
 import { useAuth } from '@/features/auth';
 import { useTheme } from '@/features/theme';
+import { InstallAppButton } from '@/features/pwa';
 import { Button } from '@/components/ui/Button';
 
 export const PublicLayout: React.FC = () => {
@@ -18,7 +19,7 @@ export const PublicLayout: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors">
       {/* Skip to main content link for keyboard accessibility */}
       <a
         href="#public-main-content"
@@ -29,18 +30,18 @@ export const PublicLayout: React.FC = () => {
 
       {/* Editorial Top Header */}
       <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur-md transition-colors">
-        <div className="mx-auto flex h-18 py-3 max-w-editorial items-center justify-between px-4 sm:px-8 lg:px-12">
-          <Link to={ROUTES.PUBLIC.HOME} className="flex items-center gap-3 group">
-            <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-dark)] text-[#FFFCF7] transition-transform group-hover:scale-105">
-              <Search className="h-4.5 w-4.5" />
+        <div className="mx-auto flex min-h-[4.5rem] py-3 max-w-editorial items-center justify-between gap-2 px-3 sm:px-8 lg:px-12">
+          <Link to={ROUTES.PUBLIC.HOME} className="flex items-center gap-2.5 sm:gap-3 min-w-0 group">
+            <div className="relative flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-dark)] text-[#FFFCF7] transition-transform group-hover:scale-105">
+              <Search className="h-[18px] w-[18px]" />
               <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-[var(--accent-orange)] ring-2 ring-[var(--bg-primary)]" />
             </div>
-            <div className="flex flex-col">
-              <span className="text-lg font-bold tracking-tight text-[var(--text-primary)] leading-tight">
+            <div className="flex flex-col min-w-0">
+              <span className="text-base sm:text-lg font-bold tracking-tight text-[var(--text-primary)] leading-tight truncate">
                 CampusFind
               </span>
-              <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
-                University Lost & Found
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[var(--text-secondary)] font-medium truncate">
+                University Lost &amp; Found
               </span>
             </div>
           </Link>
@@ -64,6 +65,7 @@ export const PublicLayout: React.FC = () => {
             </button>
 
             <div className="h-5 w-px bg-[var(--border-subtle)]" />
+            <InstallAppButton variant="ghost" size="sm" />
             {isAuthenticated ? (
               <Link to={getDashboardPath()}>
                 <Button variant="primary" size="sm" leftIcon={<LayoutDashboard className="h-4 w-4" />}>
@@ -119,6 +121,7 @@ export const PublicLayout: React.FC = () => {
               Browse Lost Items
             </Link>
             <div className="pt-2 flex flex-col gap-2.5">
+              <InstallAppButton variant="secondary" size="md" className="w-full justify-center" />
               {isAuthenticated ? (
                 <Link to={getDashboardPath()} onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="primary" size="md" className="w-full justify-center" leftIcon={<LayoutDashboard className="h-4 w-4" />}>

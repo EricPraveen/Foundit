@@ -118,11 +118,11 @@ export const OfficerHandoversPage: React.FC = () => {
       )}
 
       {/* Tab Filter */}
-      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] mb-6 pb-2">
+      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] mb-6 pb-2 overflow-x-auto custom-scrollbar">
         <button
           type="button"
           onClick={() => setActiveTab('ALL')}
-          className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
+          className={`px-3 py-1.5 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
             activeTab === 'ALL'
               ? 'bg-campus-900 text-white'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
@@ -133,7 +133,7 @@ export const OfficerHandoversPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('OVERDUE')}
-          className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors flex items-center gap-1.5 ${
+          className={`px-3 py-1.5 text-sm font-medium rounded-md whitespace-nowrap transition-colors flex items-center gap-1.5 ${
             activeTab === 'OVERDUE'
               ? 'bg-amber-600 text-white'
               : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
@@ -208,7 +208,7 @@ export const OfficerHandoversPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Button
                       type="button"
                       variant="outline"
@@ -245,7 +245,7 @@ export const OfficerHandoversPage: React.FC = () => {
 
           {/* Pagination */}
           {activeTab === 'ALL' && totalPages > 1 && (
-            <div className="flex items-center justify-between pt-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
               <span className="text-xs text-[var(--text-secondary)]">
                 Page {page + 1} of {totalPages}
               </span>

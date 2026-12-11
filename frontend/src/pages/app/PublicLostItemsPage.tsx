@@ -129,7 +129,7 @@ export const PublicLostItemsPage: React.FC = () => {
               aria-label="Filter by category"
               value={filters.categoryId || ''}
               onChange={(e) => updateFilter('categoryId', e.target.value)}
-              className="h-10.5 py-2.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
+              className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
             >
               <option value="">All Categories</option>
               {categories.map((cat) => (
@@ -145,7 +145,7 @@ export const PublicLostItemsPage: React.FC = () => {
               aria-label="Filter by location"
               value={filters.locationId || ''}
               onChange={(e) => updateFilter('locationId', e.target.value)}
-              className="h-10.5 py-2.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
+              className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
             >
               <option value="">All Locations</option>
               {locations.map((loc) => (
@@ -166,7 +166,7 @@ export const PublicLostItemsPage: React.FC = () => {
                   (e.target.value || undefined) as LostReportStatus | undefined
                 )
               }
-              className="h-10.5 py-2.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
+              className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
             >
               <option value="">Active &amp; Resolved</option>
               <option value="ACTIVE">Active Search</option>
@@ -281,7 +281,7 @@ export const PublicLostItemsPage: React.FC = () => {
           </div>
 
           {pageData && pageData.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-4 pt-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-4">
               <Button
                 variant="outline"
                 size="sm"

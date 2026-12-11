@@ -287,15 +287,15 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                 claim.evidence.map((ev: ClaimEvidenceResponse) => (
                   <div
                     key={ev.id}
-                    className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 text-xs hover:border-slate-300 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-lg border border-slate-200 bg-white p-3 text-xs hover:border-slate-300 transition-colors"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <div className="rounded-md bg-campus-50 p-2 text-campus-700">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="rounded-md bg-campus-50 p-2 text-campus-700 shrink-0">
                         <FileText className="h-4 w-4" />
                       </div>
-                      <div>
-                        <p className="font-semibold text-slate-900">{formatEvidenceType(ev.evidenceType)}</p>
-                        <p className="text-[11px] text-slate-500 truncate max-w-[200px] sm:max-w-[320px]">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-slate-900 truncate">{formatEvidenceType(ev.evidenceType)}</p>
+                        <p className="text-[11px] text-slate-500 truncate">
                           {ev.originalFilename} • {formatFileSize(ev.fileSize)}
                         </p>
                       </div>
@@ -307,7 +307,7 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                       onClick={() => handleDownload(ev.id, ev.originalFilename)}
                       isLoading={downloadingEvidenceId === ev.id}
                       disabled={isDownloading}
-                      className="h-8 text-xs px-2.5"
+                      className="h-8 text-xs px-2.5 shrink-0 self-start sm:self-auto"
                     >
                       <Download className="mr-1 h-3.5 w-3.5" />
                       Download
