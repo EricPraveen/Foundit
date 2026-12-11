@@ -31,6 +31,7 @@ vi.mock('@/features/matches/services/matchService', () => ({
   matchService: {
     getMyMatches: vi.fn(),
     getMatchById: vi.fn(),
+    createManualMatch: vi.fn(),
   },
 }));
 
@@ -153,7 +154,7 @@ describe('Browse Lost Items & Potential Matches', () => {
     // Open anonymized detail modal
     await user.click(screen.getByRole('button', { name: /View Details/i }));
     expect(await screen.findByText(/Reporter contact details are kept private/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /I Found This Item/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /I Found Something Similar/i }).length).toBeGreaterThanOrEqual(1);
   });
 
   it('Potential Matches renders safe matched item details, relevance badge, and ownership verification warning', async () => {

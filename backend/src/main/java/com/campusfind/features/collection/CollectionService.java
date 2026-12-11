@@ -9,6 +9,7 @@ import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.collection.dto.CollectionConfirmationResponse;
 import com.campusfind.features.collection.dto.ConfirmCollectionRequest;
 import com.campusfind.features.lostreport.LostReportService;
+import com.campusfind.features.matching.MatchingService;
 import com.campusfind.features.reputation.ReputationService;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
@@ -43,6 +44,7 @@ public class CollectionService {
     private final UserRepository userRepository;
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final ReputationService reputationService;
+    private final MatchingService matchingService;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditService auditService;
 
@@ -54,6 +56,7 @@ public class CollectionService {
             UserRepository userRepository,
             SecurityOfficerProfileRepository securityOfficerProfileRepository,
             ReputationService reputationService,
+            MatchingService matchingService,
             ApplicationEventPublisher eventPublisher,
             AuditService auditService) {
         this.claimRepository = claimRepository;
@@ -63,6 +66,7 @@ public class CollectionService {
         this.userRepository = userRepository;
         this.securityOfficerProfileRepository = securityOfficerProfileRepository;
         this.reputationService = reputationService;
+        this.matchingService = matchingService;
         this.eventPublisher = eventPublisher;
         this.auditService = auditService;
     }
@@ -121,6 +125,9 @@ public class CollectionService {
         // Atomically update found item availability to RETURNED
         item.setAvailabilityStatus(ItemAvailabilityStatus.RETURNED);
         foundItemRepository.save(item);
+
+        // Update associated potential match lifecycle state to COMPLETED
+        matchingService.syncMatchStatusForClaimChange(item.getId(), claim.getClaimant().getId(), ClaimStatus.COMPLETED);
 
         // If a linked lost report was provided, delegate its recovery to LostReportService
         UUID linkedLostReportId = request != null ? request.linkedLostReportId() : null;

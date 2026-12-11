@@ -3,6 +3,8 @@
  * Strictly adhering to backend Spring Boot DTO contracts and domain invariants.
  */
 
+import type { LinkedMatchInfo } from '@/features/matches/types';
+
 export type HandoverStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED';
 
 export type ItemAvailabilityStatus =
@@ -45,6 +47,7 @@ export interface FoundItemResponse {
   handoverConfirmedAt?: string | null;
   officerNotes?: string | null;
   images: FoundItemImageResponse[];
+  linkedMatches?: LinkedMatchInfo[];
   createdAt: string;
   updatedAt: string;
 }
@@ -72,6 +75,7 @@ export interface CreateFoundItemRequest {
   specificLocation?: string;
   foundAt: string; // ISO 8601 string
   designatedSecurityOfficeId: string;
+  linkedLostReportId?: string;
 }
 
 export interface UpdateFoundItemRequest {

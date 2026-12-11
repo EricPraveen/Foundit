@@ -30,5 +30,18 @@ public record CreateFoundItemRequest(
         Instant foundAt,
 
         @NotNull(message = "Designated Security Office ID is required")
-        UUID designatedSecurityOfficeId
-) {}
+        UUID designatedSecurityOfficeId,
+
+        UUID linkedLostReportId
+) {
+    public CreateFoundItemRequest(
+            String title,
+            String description,
+            UUID categoryId,
+            UUID locationId,
+            String specificLocation,
+            Instant foundAt,
+            UUID designatedSecurityOfficeId) {
+        this(title, description, categoryId, locationId, specificLocation, foundAt, designatedSecurityOfficeId, null);
+    }
+}

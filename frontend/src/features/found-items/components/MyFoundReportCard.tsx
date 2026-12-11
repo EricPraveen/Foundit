@@ -11,6 +11,7 @@ import {
   XCircle,
   Eye,
   Loader2,
+  Sparkles,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -199,6 +200,49 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
                   verified, it becomes available and your reputation points will be awarded.
                 </p>
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Associated Manual / Verified Potential Matches (Anonymized) */}
+        {report.linkedMatches && report.linkedMatches.length > 0 && (
+          <div className="mt-3.5 rounded-xl border border-indigo-200/80 dark:border-indigo-800/40 bg-indigo-50/70 dark:bg-indigo-950/20 p-3.5 text-xs space-y-2">
+            <div className="flex items-center gap-1.5 font-semibold text-indigo-950 dark:text-indigo-200">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span>Linked Lost Report Potential Matches ({report.linkedMatches.length})</span>
+            </div>
+            <div className="space-y-1.5">
+              {report.linkedMatches.map((match) => (
+                <div
+                  key={match.matchId}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/80 dark:bg-slate-900/60 px-2.5 py-2 border border-indigo-100 dark:border-indigo-900/40"
+                >
+                  <div className="min-w-0">
+                    <p className="font-medium text-slate-900 dark:text-slate-100 truncate">
+                      {match.lostReportTitle}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {match.lostItemCategoryName || 'Item'} &middot; {match.lostItemLocationName || 'Campus'}
+                    </p>
+                  </div>
+                  <Badge
+                    variant={
+                      match.matchStatus === 'AWAITING_HANDOVER'
+                        ? 'warning'
+                        : match.matchStatus === 'COMPLETED'
+                          ? 'success'
+                          : 'info'
+                    }
+                    size="sm"
+                  >
+                    {match.matchStatus === 'AWAITING_HANDOVER'
+                      ? 'Awaiting Handover Verification'
+                      : match.matchStatus === 'READY_FOR_OWNER_REVIEW'
+                        ? 'Owner Notified · Under Review'
+                        : match.matchStatus.replace(/_/g, ' ')}
+                  </Badge>
+                </div>
+              ))}
             </div>
           </div>
         )}
