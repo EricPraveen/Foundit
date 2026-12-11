@@ -67,6 +67,9 @@ class AdminUserManagementIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        officerProfileRepository.deleteAll();
+        userRepository.deleteAll();
+
         officeRepository.findFirstByActiveTrue()
                 .orElseGet(() -> officeRepository.save(new SecurityOfficeEntity("Central Security Office", "Main Gate", "0112650301", "sec@uom.lk", "24/7")));
 

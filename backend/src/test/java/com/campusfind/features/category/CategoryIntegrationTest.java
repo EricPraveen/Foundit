@@ -17,6 +17,7 @@ import com.campusfind.infrastructure.persistence.repository.CategoryRepository;
 import com.campusfind.infrastructure.persistence.repository.UserRepository;
 import com.campusfind.infrastructure.security.JwtTokenService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,6 +68,12 @@ class CategoryIntegrationTest {
         student.setEmailVerified(true);
         userRepository.save(student);
         studentToken = jwtTokenService.generateToken(student);
+    }
+
+    @AfterEach
+    void tearDown() {
+        categoryRepository.deleteAll();
+        userRepository.deleteAll();
     }
 
     @Test
