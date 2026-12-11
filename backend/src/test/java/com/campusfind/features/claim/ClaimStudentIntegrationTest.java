@@ -252,8 +252,8 @@ class ClaimStudentIntegrationTest {
     }
 
     @Test
-    @DisplayName("Student without a matching lost report is forbidden from submitting a claim")
-    void testSubmitClaim_WithoutMatch_Forbidden() throws Exception {
+    @DisplayName("Student can submit an ownership claim directly for an AVAILABLE found item without a prior lost report")
+    void testSubmitClaim_WithoutPriorLostReport_Succeeds() throws Exception {
         MockMultipartFile studentIdCard = new MockMultipartFile("studentIdCard", "id.png", "image/png", "bytes".getBytes());
         MockMultipartFile ownershipProof = new MockMultipartFile("ownershipProof", "proof.png", "image/png", "bytes".getBytes());
 
@@ -261,9 +261,11 @@ class ClaimStudentIntegrationTest {
                         .file(studentIdCard)
                         .file(ownershipProof)
                         .param("indexNumber", "210002B")
-                        .param("ownershipDescription", "Trying to claim without matching lost report")
+                        .param("ownershipDescription", "I recognize this black iPhone 13 from the Browse Found Items board.")
                         .header("Authorization", "Bearer " + bobToken))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.foundItemId").value(availableItem.getId().toString()));
     }
 
     @Test

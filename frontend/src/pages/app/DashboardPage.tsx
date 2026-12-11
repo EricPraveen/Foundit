@@ -435,11 +435,18 @@ export const DashboardPage: React.FC = () => {
             </div>
           </div>
 
-          <Link to={ROUTES.APP.BROWSE_LOST_ITEMS}>
-            <Button variant="dark" size="md" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              Explore Lost Items Board
-            </Button>
-          </Link>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <Link to={ROUTES.APP.BROWSE_LOST_ITEMS}>
+              <Button variant="dark" size="md" className="w-full" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Browse Lost Items
+              </Button>
+            </Link>
+            <Link to={ROUTES.APP.BROWSE_FOUND_ITEMS}>
+              <Button variant="outline" size="md" className="w-full bg-[var(--bg-elevated)]" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Browse Found Items
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 

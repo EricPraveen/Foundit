@@ -48,6 +48,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { label: 'Found Items', to: ROUTES.APP.MY_FOUND_REPORTS, icon: <PackageSearch className="h-4 w-4" /> },
     { label: 'Lost Items', to: ROUTES.APP.LOST_REPORTS, icon: <FileQuestion className="h-4 w-4" /> },
     { label: 'Browse Lost Items', to: ROUTES.APP.BROWSE_LOST_ITEMS, icon: <Search className="h-4 w-4" />, end: true },
+    { label: 'Browse Found Items', to: ROUTES.APP.BROWSE_FOUND_ITEMS, icon: <PackageCheck className="h-4 w-4" />, end: true },
     { label: 'Potential Matches', to: ROUTES.APP.MATCHES, icon: <Sparkles className="h-4 w-4" /> },
     { label: 'My Claims', to: ROUTES.APP.CLAIMS, icon: <ClipboardCheck className="h-4 w-4" /> },
     { label: 'Notifications', to: ROUTES.APP.NOTIFICATIONS, icon: <Bell className="h-4 w-4" /> },

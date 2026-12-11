@@ -6,6 +6,8 @@ import type {
   FoundItemImageResponse,
   FoundItemResponse,
   FoundItemSummaryResponse,
+  PublicFoundItemFilters,
+  PublicFoundItemResponse,
   SecurityOfficeResponse,
   UpdateFoundItemRequest,
 } from '../types';
@@ -74,6 +76,41 @@ export const foundItemService = {
     return apiClient.get<Page<FoundItemSummaryResponse>>('/found-items', {
       params: queryParams,
     });
+  },
+
+  /**
+   * Privacy-protected student browse for Security Officer-verified Found Items.
+   * Excludes pending handovers, finder identity, internal notes, and exact storage details.
+   */
+  async browsePublicFoundItems(
+    params: PublicFoundItemFilters = {}
+  ): Promise<Page<PublicFoundItemResponse>> {
+    const queryParams: Record<string, string | number> = {};
+
+    if (params.query?.trim()) queryParams.query = params.query.trim();
+    if (params.categoryId) queryParams.categoryId = params.categoryId;
+    if (params.locationId) queryParams.locationId = params.locationId;
+    if (params.fromDate) queryParams.fromDate = new Date(params.fromDate).toISOString();
+    if (params.toDate) {
+      const end = new Date(params.toDate);
+      end.setUTCHours(23, 59, 59, 999);
+      queryParams.toDate = end.toISOString();
+    }
+    if (params.status) queryParams.status = params.status;
+    if (typeof params.page === 'number') queryParams.page = params.page;
+    if (typeof params.size === 'number') queryParams.size = params.size;
+    if (params.sort) queryParams.sort = params.sort;
+
+    return apiClient.get<Page<PublicFoundItemResponse>>('/found-items/public', {
+      params: queryParams,
+    });
+  },
+
+  /**
+   * Privacy-protected single Found Item public view (verified items only).
+   */
+  async getPublicFoundItemById(id: string): Promise<PublicFoundItemResponse> {
+    return apiClient.get<PublicFoundItemResponse>(`/found-items/public/${id}`);
   },
 
   /**

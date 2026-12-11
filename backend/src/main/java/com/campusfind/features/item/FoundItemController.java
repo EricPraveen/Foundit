@@ -1,9 +1,11 @@
 package com.campusfind.features.item;
 
+import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.features.item.dto.CreateFoundItemRequest;
 import com.campusfind.features.item.dto.FoundItemImageResponse;
 import com.campusfind.features.item.dto.FoundItemResponse;
 import com.campusfind.features.item.dto.FoundItemSummaryResponse;
+import com.campusfind.features.item.dto.PublicFoundItemResponse;
 import com.campusfind.features.item.dto.UpdateFoundItemRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -12,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.security.Principal;
 import java.time.Instant;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -78,6 +81,48 @@ public class FoundItemController {
         Page<FoundItemSummaryResponse> results = foundItemService.getAvailableFoundItems(
                 query, categoryId, locationId, fromDate, toDate, pageable);
         return ResponseEntity.ok(results);
+    }
+
+    private static final Set<String> ALLOWED_PUBLIC_SORT_FIELDS = Set.of("foundAt", "createdAt", "title");
+
+    @GetMapping("/public")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Browse verified found items (Privacy-Protected)", description = "Authenticated student discovery endpoint returning Security Officer-verified found items with limited public fields. Excludes pending handovers, finder identities, internal officer notes, and exact storage details.")
+    public ResponseEntity<Page<PublicFoundItemResponse>> browsePublicFoundItems(
+            Principal principal,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) UUID locationId,
+            @RequestParam(required = false) Instant fromDate,
+            @RequestParam(required = false) Instant toDate,
+            @RequestParam(required = false) ItemAvailabilityStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "foundAt,desc") String sort) {
+        String[] sortParts = sort.split(",");
+        String requestedProperty = sortParts[0];
+        String property = ALLOWED_PUBLIC_SORT_FIELDS.contains(requestedProperty) ? requestedProperty : "foundAt";
+        Sort.Direction direction = sortParts.length > 1 && sortParts[1].equalsIgnoreCase("asc")
+                ? Sort.Direction.ASC
+                : Sort.Direction.DESC;
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, 50));
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, property));
+        return ResponseEntity.ok(
+                foundItemService.getPublicFoundItems(
+                        query, categoryId, locationId, fromDate, toDate, status, pageable,
+                        principal != null ? principal.getName() : null));
+    }
+
+    @GetMapping("/public/{id}")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Get privacy-protected public found item details", description = "Returns approved public fields for verified found items only. Pending handovers, unavailable items, finder identity, and officer details are excluded.")
+    public ResponseEntity<PublicFoundItemResponse> getPublicFoundItemById(
+            @PathVariable UUID id,
+            Principal principal) {
+        return ResponseEntity.ok(
+                foundItemService.getPublicFoundItemById(id, principal != null ? principal.getName() : null));
     }
 
     @GetMapping("/me")
