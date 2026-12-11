@@ -379,4 +379,29 @@ class CollectionIntegrationTest {
                 .andExpect(jsonPath("$.claimStatus").value("COMPLETED"))
                 .andExpect(jsonPath("$.itemAvailabilityStatus").value("RETURNED"));
     }
+
+    @Test
+    @DisplayName("Confirm collection resolves short LST-XXXXXX reference code for claimant's active lost report")
+    void testConfirmCollection_ShortLostReportRef_ResolvesAndRecoversReport() throws Exception {
+        LostReportEntity aliceReport = new LostReportEntity(
+                "Alice's Lost Watch", "Silver watch", "Engraved back", testCategory, testLocation, "Library",
+                Instant.now().minus(1, ChronoUnit.DAYS), studentAlice, officeA
+        );
+        aliceReport.setStatus(LostReportStatus.ACTIVE);
+        lostReportRepository.save(aliceReport);
+
+        String shortCode = "LST-" + aliceReport.getId().toString().replace("-", "").substring(0, 6).toUpperCase();
+        ConfirmCollectionRequest request = new ConfirmCollectionRequest("Matched via short ref", null, shortCode);
+
+        mockMvc.perform(post("/api/v1/officer/claims/" + approvedClaimA.getId() + "/confirm-collection")
+                        .header("Authorization", "Bearer " + officerOfficeAToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.linkedLostReportId").value(aliceReport.getId().toString()))
+                .andExpect(jsonPath("$.lostReportStatus").value("RECOVERED"));
+
+        LostReportEntity updatedReport = lostReportRepository.findById(aliceReport.getId()).orElseThrow();
+        assertEquals(LostReportStatus.RECOVERED, updatedReport.getStatus());
+    }
 }

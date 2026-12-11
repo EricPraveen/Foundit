@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import {
   officerService,
   ResolveLostReportOfficerModal,
@@ -120,7 +121,9 @@ export const OfficerLostReportDetailPage: React.FC = () => {
             <Badge variant={isActive ? 'warning' : 'default'}>{report.status}</Badge>
             <Badge variant="outline">{report.category.name}</Badge>
           </div>
-          <p className="text-xs text-[var(--text-secondary)] font-mono">Report ID: {report.id}</p>
+          <div className="mt-1.5">
+            <ReferenceCodeBadge type="LOST_REPORT" id={report.id} label="Report ID" />
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

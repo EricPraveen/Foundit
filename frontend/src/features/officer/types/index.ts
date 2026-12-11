@@ -74,6 +74,7 @@ export interface RejectClaimRequest {
 export interface ConfirmCollectionRequest {
   officerNotes?: string;
   linkedLostReportId?: string;
+  linkedLostReportRef?: string;
 }
 
 export interface ResolveLostReportOfficerRequest {

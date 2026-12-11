@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import {
   usePendingCollections,
   ConfirmCollectionModal,
@@ -123,9 +124,7 @@ export const OfficerCollectionsPage: React.FC = () => {
                       {claim.foundItemTitle}
                     </span>
                     <Badge variant="info">APPROVED (Awaiting Pickup)</Badge>
-                    <span className="text-xs text-[var(--text-secondary)] font-mono">
-                      Claim #{claim.id.substring(0, 8)}
-                    </span>
+                    <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" variant="inline" />
                   </div>
 
                   <p className="text-sm text-[var(--text-secondary)] line-clamp-2">

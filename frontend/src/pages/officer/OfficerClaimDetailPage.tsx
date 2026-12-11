@@ -19,6 +19,8 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import {
   officerService,
   ApproveClaimModal,
@@ -124,7 +126,9 @@ export const OfficerClaimDetailPage: React.FC = () => {
               {claim.status}
             </Badge>
           </div>
-          <p className="text-xs text-[var(--text-secondary)] font-mono">Claim ID: {claim.id}</p>
+          <div className="mt-1.5">
+            <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" />
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -279,42 +283,30 @@ export const OfficerClaimDetailPage: React.FC = () => {
 
           {/* Rejection Details (if rejected) */}
           {claim.rejectionReason && (
-            <Card className="border-rose-200 dark:border-rose-800/60 bg-rose-50/70 dark:bg-rose-950/30">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold text-rose-950 flex items-center gap-1.5">
-                  <XCircle className="h-4 w-4 text-rose-600" />
-                  Official Rejection Justification
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-xs text-rose-900 dark:text-rose-200 space-y-1">
-                <p>"{claim.rejectionReason}"</p>
-                {claim.reviewingOfficerName && (
-                  <p className="text-[11px] text-rose-700">
-                    Reviewed by {claim.reviewingOfficerName} on {new Date(claim.updatedAt).toLocaleString()}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+            <OfficerNoteCallout
+              variant="rejection"
+              label="Official Rejection Justification"
+              note={claim.rejectionReason}
+              meta={
+                claim.reviewingOfficerName
+                  ? `Reviewed by ${claim.reviewingOfficerName} on ${new Date(claim.updatedAt).toLocaleString()}`
+                  : undefined
+              }
+            />
           )}
 
           {/* Review Notes (if approved) */}
           {claim.reviewNotes && (
-            <Card className="border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  Officer Review Findings
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-xs text-emerald-900 dark:text-emerald-200 space-y-1">
-                <p>"{claim.reviewNotes}"</p>
-                {claim.reviewingOfficerName && (
-                  <p className="text-[11px] text-emerald-700">
-                    Approved by {claim.reviewingOfficerName} on {claim.reviewedAt ? new Date(claim.reviewedAt).toLocaleString() : ''}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
+            <OfficerNoteCallout
+              variant="approval"
+              label="Officer Review Findings"
+              note={claim.reviewNotes}
+              meta={
+                claim.reviewingOfficerName
+                  ? `Approved by ${claim.reviewingOfficerName}${claim.reviewedAt ? ` on ${new Date(claim.reviewedAt).toLocaleString()}` : ''}`
+                  : undefined
+              }
+            />
           )}
         </div>
 

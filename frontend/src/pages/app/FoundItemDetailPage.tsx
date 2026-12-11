@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { Card, CardContent } from '@/components/ui/Card';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { useAuth } from '@/features/auth';
 import { useFoundItemDetails } from '@/features/found-items/hooks/useFoundItemDetails';
 import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
@@ -83,9 +84,7 @@ export const FoundItemDetailPage: React.FC = () => {
                   {item.title}
                 </h1>
               </div>
-              <span className="text-xs font-mono text-slate-400 dark:text-slate-500">
-                Item #{item.id.slice(0, 8)}
-              </span>
+              <ReferenceCodeBadge type="FOUND_ITEM" id={item.id} label="Item ID" />
             </div>
 
             {/* Photo Gallery with Fernly framing */}

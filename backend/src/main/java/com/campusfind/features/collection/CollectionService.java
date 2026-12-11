@@ -20,9 +20,12 @@ import com.campusfind.infrastructure.persistence.entity.UserEntity;
 import com.campusfind.infrastructure.persistence.repository.ClaimRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
 import com.campusfind.infrastructure.persistence.repository.ItemCollectionLogRepository;
+import com.campusfind.infrastructure.persistence.repository.LostReportRepository;
 import com.campusfind.infrastructure.persistence.repository.SecurityOfficerProfileRepository;
 import com.campusfind.infrastructure.persistence.repository.UserRepository;
 import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +42,7 @@ public class CollectionService {
 
     private final ClaimRepository claimRepository;
     private final FoundItemRepository foundItemRepository;
+    private final LostReportRepository lostReportRepository;
     private final LostReportService lostReportService;
     private final ItemCollectionLogRepository itemCollectionLogRepository;
     private final UserRepository userRepository;
@@ -51,6 +55,7 @@ public class CollectionService {
     public CollectionService(
             ClaimRepository claimRepository,
             FoundItemRepository foundItemRepository,
+            LostReportRepository lostReportRepository,
             LostReportService lostReportService,
             ItemCollectionLogRepository itemCollectionLogRepository,
             UserRepository userRepository,
@@ -61,6 +66,7 @@ public class CollectionService {
             AuditService auditService) {
         this.claimRepository = claimRepository;
         this.foundItemRepository = foundItemRepository;
+        this.lostReportRepository = lostReportRepository;
         this.lostReportService = lostReportService;
         this.itemCollectionLogRepository = itemCollectionLogRepository;
         this.userRepository = userRepository;
@@ -129,8 +135,12 @@ public class CollectionService {
         // Update associated potential match lifecycle state to COMPLETED
         matchingService.syncMatchStatusForClaimChange(item.getId(), claim.getClaimant().getId(), ClaimStatus.COMPLETED);
 
-        // If a linked lost report was provided, delegate its recovery to LostReportService
+        // If a linked lost report was provided (by UUID or short reference code), delegate its recovery to LostReportService
         UUID linkedLostReportId = request != null ? request.linkedLostReportId() : null;
+        if (linkedLostReportId == null && request != null && request.linkedLostReportRef() != null
+                && !request.linkedLostReportRef().isBlank()) {
+            linkedLostReportId = resolveLostReportRef(request.linkedLostReportRef(), claim.getClaimant().getId());
+        }
         LostReportEntity resolvedLostReport = null;
 
         if (linkedLostReportId != null) {
@@ -238,6 +248,50 @@ public class CollectionService {
                 log.getOfficerNotes(),
                 0
         );
+    }
+
+    private UUID resolveLostReportRef(String rawRef, UUID claimantId) {
+        String trimmed = rawRef.trim();
+        try {
+            return UUID.fromString(trimmed);
+        } catch (IllegalArgumentException ignored) {
+            // Fall through to short reference code resolution
+        }
+
+        String normalized = trimmed;
+        if (normalized.toUpperCase(Locale.ROOT).startsWith("LST-")) {
+            normalized = normalized.substring(4);
+        }
+        normalized = normalized.replace("-", "").toLowerCase(Locale.ROOT);
+
+        if (!normalized.matches("^[0-9a-f]{4,32}$")) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid Lost Report reference format. Enter a short code (e.g. LST-9BA902) or full UUID."
+            );
+        }
+
+        final String hexPrefix = normalized;
+        List<LostReportEntity> matches = lostReportRepository
+                .findByStudentIdAndStatus(claimantId, LostReportStatus.ACTIVE)
+                .stream()
+                .filter(report -> report.getId().toString().replace("-", "").toLowerCase(Locale.ROOT).startsWith(hexPrefix))
+                .toList();
+
+        if (matches.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "No active Lost Report matching reference " + trimmed + " was found for this claimant"
+            );
+        }
+        if (matches.size() > 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Multiple active Lost Reports match reference " + trimmed + ". Please enter the full UUID."
+            );
+        }
+
+        return matches.get(0).getId();
     }
 
     private UserEntity getUserByEmail(String email) {

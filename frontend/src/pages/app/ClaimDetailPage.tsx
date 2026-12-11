@@ -20,6 +20,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { ROUTES } from '@/routes/paths';
 import {
   useClaimDetails,
@@ -200,9 +202,7 @@ export const ClaimDetailPage: React.FC = () => {
                 <span>Private Ownership Claim</span>
               </Badge>
             </div>
-            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
-              Claim ID: <code className="font-mono text-slate-700 dark:text-slate-300 font-semibold">{claim.id}</code>
-            </span>
+            <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" />
           </div>
 
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
@@ -237,10 +237,13 @@ export const ClaimDetailPage: React.FC = () => {
                     Bring your physical University Student ID card to collect your item.
                   </p>
                   {claim.reviewNotes && (
-                    <div className="mt-2.5 rounded-xl bg-white/80 dark:bg-slate-800/60 p-3 border border-emerald-200/80 dark:border-emerald-800/40 text-slate-800 dark:text-slate-200">
-                      <span className="font-semibold text-emerald-900 dark:text-emerald-300">Officer Review Notes: </span>
-                      {claim.reviewNotes}
-                    </div>
+                    <OfficerNoteCallout
+                      className="mt-3.5"
+                      variant="approval"
+                      label="Officer Review Notes"
+                      note={claim.reviewNotes}
+                      meta={claim.reviewingOfficerName ? `Reviewed by ${claim.reviewingOfficerName}` : undefined}
+                    />
                   )}
                 </div>
               </div>
@@ -257,10 +260,13 @@ export const ClaimDetailPage: React.FC = () => {
                     The Security Officer was unable to verify ownership based on your current evidence.
                   </p>
                   {claim.rejectionReason && (
-                    <div className="mt-2.5 rounded-xl bg-white/80 dark:bg-slate-800/60 p-3 border border-rose-200/80 dark:border-rose-900/60 text-rose-900 dark:text-rose-200">
-                      <span className="font-semibold">Rejection Reason: </span>
-                      {claim.rejectionReason}
-                    </div>
+                    <OfficerNoteCallout
+                      className="mt-3.5"
+                      variant="rejection"
+                      label="Rejection Reason"
+                      note={claim.rejectionReason}
+                      meta={claim.reviewingOfficerName ? `Reviewed by ${claim.reviewingOfficerName}` : undefined}
+                    />
                   )}
                   <div className="mt-3">
                     <Button
@@ -281,11 +287,20 @@ export const ClaimDetailPage: React.FC = () => {
             <div className="mt-5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/20 p-5 text-xs text-blue-950 dark:text-blue-200">
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
-                <div>
+                <div className="flex-1">
                   <p className="font-semibold text-sm text-blue-950 dark:text-blue-100">Collection Completed</p>
                   <p className="mt-1 text-blue-900 dark:text-blue-300 leading-relaxed">
                     Physical handover was verified by the Security Officer and the item was returned to you.
                   </p>
+                  {claim.reviewNotes && (
+                    <OfficerNoteCallout
+                      className="mt-3.5"
+                      variant="collection"
+                      label="Officer Review Notes"
+                      note={claim.reviewNotes}
+                      meta={claim.reviewingOfficerName ? `Reviewed by ${claim.reviewingOfficerName}` : undefined}
+                    />
+                  )}
                 </div>
               </div>
             </div>

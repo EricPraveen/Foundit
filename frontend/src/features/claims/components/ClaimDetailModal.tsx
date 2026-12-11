@@ -16,6 +16,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { useClaimDetails } from '../hooks/useClaimDetails';
 import type { ClaimEvidenceResponse, ClaimResponse, ClaimStatus, EvidenceType } from '../types';
 
@@ -135,9 +137,7 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                 <span>Private Ownership Claim</span>
               </Badge>
             </div>
-            <span className="text-xs text-slate-500 font-mono">
-              Ref: <code className="font-mono text-slate-700">{claim.id.slice(0, 8)}</code>
-            </span>
+            <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" variant="inline" />
           </div>
 
           {/* Status-specific Guidance Callout */}
@@ -167,10 +167,13 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                     <strong>{claim.designatedSecurityOfficeName}</strong> with your physical Student ID card to collect your item.
                   </p>
                   {claim.reviewNotes && (
-                    <div className="mt-2.5 rounded-md bg-white/80 p-2.5 border border-emerald-200 text-slate-800">
-                      <span className="font-medium">Officer Notes: </span>
-                      {claim.reviewNotes}
-                    </div>
+                    <OfficerNoteCallout
+                      className="mt-3"
+                      variant="approval"
+                      label="Officer Review Notes"
+                      note={claim.reviewNotes}
+                      meta={claim.reviewingOfficerName ? `Reviewed by ${claim.reviewingOfficerName}` : undefined}
+                    />
                   )}
                 </div>
               </div>
@@ -187,10 +190,13 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                     The reviewing officer was unable to verify ownership based on the submitted evidence.
                   </p>
                   {claim.rejectionReason && (
-                    <div className="mt-2 rounded-md bg-white/80 p-2.5 border border-rose-200 text-rose-900">
-                      <span className="font-medium">Reason for rejection: </span>
-                      {claim.rejectionReason}
-                    </div>
+                    <OfficerNoteCallout
+                      className="mt-3"
+                      variant="rejection"
+                      label="Rejection Reason"
+                      note={claim.rejectionReason}
+                      meta={claim.reviewingOfficerName ? `Reviewed by ${claim.reviewingOfficerName}` : undefined}
+                    />
                   )}
                   {onResubmitClaim && (
                     <div className="mt-3">

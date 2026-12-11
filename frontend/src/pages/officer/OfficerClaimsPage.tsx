@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import {
   useOfficerClaims,
   ApproveClaimModal,
@@ -171,9 +172,7 @@ export const OfficerClaimsPage: React.FC = () => {
                       {claim.foundItemTitle}
                     </span>
                     {getStatusBadge(claim.status)}
-                    <span className="text-xs text-[var(--text-secondary)] font-mono">
-                      Claim #{claim.id.substring(0, 8)}
-                    </span>
+                    <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" variant="inline" />
                   </div>
 
                   <p className="text-sm text-[var(--text-secondary)] line-clamp-2">

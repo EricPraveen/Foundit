@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import type { ClaimStatus, ClaimSummaryResponse } from '../types';
 
 export interface ClaimCardProps {
@@ -101,9 +102,9 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
           >
             {claim.foundItemTitle}
           </h3>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Claim Ref: <code className="font-mono text-slate-700 dark:text-slate-300 font-semibold">{claim.id.slice(0, 8)}</code>
-          </p>
+          <div className="mt-1">
+            <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim Ref" variant="inline" />
+          </div>
         </div>
 
         {/* Notice for Approved Claims: Pickup Callout */}

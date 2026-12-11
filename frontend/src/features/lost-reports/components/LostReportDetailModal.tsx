@@ -13,6 +13,7 @@ import {
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 import type { LostReportResponse, LostReportStatus } from '../types';
 
@@ -105,9 +106,7 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
               <span>Private to Owner & Officers</span>
             </Badge>
           </div>
-          <span className="text-xs text-slate-500">
-            Ref: <code className="font-mono text-slate-700">{report.id.slice(0, 8)}</code>
-          </span>
+          <ReferenceCodeBadge type="LOST_REPORT" id={report.id} label="Report ID" variant="inline" />
         </div>
 
         {/* Photo Gallery Carousel */}
