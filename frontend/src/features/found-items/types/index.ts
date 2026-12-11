@@ -97,6 +97,33 @@ export interface FoundItemFilterParams {
   sort?: string;
 }
 
+export interface PublicFoundItemResponse {
+  id: string;
+  title: string;
+  description: string;
+  categoryId: string;
+  categoryName: string;
+  locationId: string;
+  locationName: string;
+  foundAt: string;
+  availabilityStatus: ItemAvailabilityStatus;
+  imageUrls: string[];
+  reportedByCurrentUser: boolean;
+  createdAt: string;
+}
+
+export interface PublicFoundItemFilters {
+  query?: string;
+  categoryId?: string;
+  locationId?: string;
+  fromDate?: string;
+  toDate?: string;
+  status?: 'AVAILABLE' | 'CLAIM_PENDING' | 'RETURNED';
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
 export interface SecurityOfficeResponse {
   id: string;
   name: string;

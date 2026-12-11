@@ -10,6 +10,7 @@ import com.campusfind.features.item.dto.FoundItemImageResponse;
 import com.campusfind.features.item.dto.FoundItemResponse;
 import com.campusfind.features.item.dto.FoundItemSummaryResponse;
 import com.campusfind.features.item.dto.HandoverLogResponse;
+import com.campusfind.features.item.dto.PublicFoundItemResponse;
 import com.campusfind.features.item.dto.UpdateFoundItemRequest;
 import com.campusfind.features.matching.dto.LinkedMatchInfo;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
@@ -60,6 +61,11 @@ public class FoundItemService {
     private static final List<String> ALLOWED_IMAGE_TYPES = List.of("image/jpeg", "image/png", "image/webp");
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
     private static final int MAX_IMAGES_PER_ITEM = 5;
+    private static final List<ItemAvailabilityStatus> PUBLIC_VISIBLE_STATUSES = List.of(
+            ItemAvailabilityStatus.AVAILABLE,
+            ItemAvailabilityStatus.CLAIM_PENDING,
+            ItemAvailabilityStatus.RETURNED
+    );
 
     private final FoundItemRepository foundItemRepository;
     private final FoundItemImageRepository foundItemImageRepository;
@@ -199,6 +205,81 @@ public class FoundItemService {
         };
 
         return foundItemRepository.findAll(spec, pageable).map(this::mapToSummaryResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PublicFoundItemResponse> getPublicFoundItems(
+            String query,
+            UUID categoryId,
+            UUID locationId,
+            Instant fromDate,
+            Instant toDate,
+            ItemAvailabilityStatus status,
+            Pageable pageable,
+            String userEmail) {
+
+        UserEntity currentUser = userEmail != null ? userRepository.findByEmail(userEmail).orElse(null) : null;
+        UUID currentUserId = currentUser != null ? currentUser.getId() : null;
+
+        Specification<FoundItemEntity> spec = (root, cq, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+
+            // Strictly enforce Security Officer physical handover verification gate
+            predicates.add(cb.equal(root.get("handoverStatus"), HandoverStatus.CONFIRMED));
+
+            if (status != null) {
+                if (!PUBLIC_VISIBLE_STATUSES.contains(status)) {
+                    return cb.disjunction();
+                }
+                predicates.add(cb.equal(root.get("availabilityStatus"), status));
+            } else {
+                predicates.add(root.get("availabilityStatus").in(PUBLIC_VISIBLE_STATUSES));
+            }
+
+            if (query != null && !query.trim().isEmpty()) {
+                String pattern = "%" + query.trim().toLowerCase() + "%";
+                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
+                Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), pattern);
+                predicates.add(cb.or(titleLike, descLike));
+            }
+
+            if (categoryId != null) {
+                predicates.add(cb.equal(root.get("category").get("id"), categoryId));
+            }
+
+            if (locationId != null) {
+                predicates.add(cb.equal(root.get("location").get("id"), locationId));
+            }
+
+            if (fromDate != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("foundAt"), fromDate));
+            }
+
+            if (toDate != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("foundAt"), toDate));
+            }
+
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+
+        return foundItemRepository.findAll(spec, pageable)
+                .map(entity -> mapToPublicResponse(entity, currentUserId));
+    }
+
+    @Transactional(readOnly = true)
+    public PublicFoundItemResponse getPublicFoundItemById(UUID id, String userEmail) {
+        FoundItemEntity item = foundItemRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + id));
+
+        if (item.getHandoverStatus() != HandoverStatus.CONFIRMED
+                || !PUBLIC_VISIBLE_STATUSES.contains(item.getAvailabilityStatus())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + id);
+        }
+
+        UserEntity currentUser = userEmail != null ? userRepository.findByEmail(userEmail).orElse(null) : null;
+        UUID currentUserId = currentUser != null ? currentUser.getId() : null;
+
+        return mapToPublicResponse(item, currentUserId);
     }
 
     @Transactional(readOnly = true)
@@ -600,6 +681,28 @@ public class FoundItemService {
                 entity.getFoundAt(),
                 entity.getAvailabilityStatus(),
                 imageUrls,
+                entity.getCreatedAt()
+        );
+    }
+
+    private PublicFoundItemResponse mapToPublicResponse(FoundItemEntity entity, UUID currentUserId) {
+        List<String> imageUrls = entity.getImages().stream()
+                .map(FoundItemImageEntity::getPublicUrl)
+                .toList();
+        boolean isFinder = currentUserId != null && entity.getFinder().getId().equals(currentUserId);
+
+        return new PublicFoundItemResponse(
+                entity.getId(),
+                entity.getTitle(),
+                entity.getDescription(),
+                entity.getCategory().getId(),
+                entity.getCategory().getName(),
+                entity.getLocation().getId(),
+                entity.getLocation().getName(),
+                entity.getFoundAt(),
+                entity.getAvailabilityStatus(),
+                imageUrls,
+                isFinder,
                 entity.getCreatedAt()
         );
     }

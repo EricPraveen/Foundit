@@ -19,6 +19,7 @@ export const ROUTES = {
     REPORT_LOST: '/lost-reports/new',
     LOST_REPORT_DETAIL: '/lost-reports/:id',
     BROWSE_LOST_ITEMS: '/browse-lost-items',
+    BROWSE_FOUND_ITEMS: '/browse-found-items',
     MATCHES: '/matches',
     MATCH_DETAIL: '/matches/:matchId',
     CLAIMS: '/claims',

@@ -89,6 +89,7 @@ describe('Application Layouts', () => {
       expect(screen.getByText('Found Items')).toBeInTheDocument();
       expect(screen.getByText('Lost Items')).toBeInTheDocument();
       expect(screen.getByText('Browse Lost Items')).toBeInTheDocument();
+      expect(screen.getByText('Browse Found Items')).toBeInTheDocument();
       expect(screen.getByText('Potential Matches')).toBeInTheDocument();
       expect(screen.getByText('My Claims')).toBeInTheDocument();
       expect(screen.getByText('Notifications')).toBeInTheDocument();
@@ -97,7 +98,6 @@ describe('Application Layouts', () => {
       expect(screen.queryByText('My Found Reports')).not.toBeInTheDocument();
       expect(screen.queryByText('Report Lost Item')).not.toBeInTheDocument();
       expect(screen.queryByText('My Lost Items')).not.toBeInTheDocument();
-      expect(screen.queryByText('Browse Found Items')).not.toBeInTheDocument();
 
       // Officer/Admin groups shouldn't be rendered for a Student
       expect(screen.queryByText('Security Office')).not.toBeInTheDocument();

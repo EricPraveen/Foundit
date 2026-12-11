@@ -23,6 +23,7 @@ const FoundItemDetailPage = lazy(() => import('@/pages/app/FoundItemDetailPage')
 const LostReportsPage = lazy(() => import('@/pages/app/LostReportsPage'));
 const LostReportDetailPage = lazy(() => import('@/pages/app/LostReportDetailPage'));
 const PublicLostItemsPage = lazy(() => import('@/pages/app/PublicLostItemsPage'));
+const PublicFoundItemsPage = lazy(() => import('@/pages/app/PublicFoundItemsPage'));
 const PotentialMatchesPage = lazy(() => import('@/pages/app/PotentialMatchesPage'));
 const ClaimsPage = lazy(() => import('@/pages/app/ClaimsPage'));
 const ClaimDetailPage = lazy(() => import('@/pages/app/ClaimDetailPage'));
@@ -150,6 +151,10 @@ export const router = createBrowserRouter([
       {
         path: ROUTES.APP.BROWSE_LOST_ITEMS,
         element: withSuspense(PublicLostItemsPage),
+      },
+      {
+        path: ROUTES.APP.BROWSE_FOUND_ITEMS,
+        element: withSuspense(PublicFoundItemsPage),
       },
       {
         path: ROUTES.APP.MATCHES,

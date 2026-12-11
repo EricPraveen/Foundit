@@ -149,12 +149,6 @@ public class ClaimService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
         }
 
-        // Only the owner of a verified matching Lost Report may submit a claim
-        if (itemMatchRepository.findVisibleByLostReportStudentIdAndFoundItemId(student.getId(), foundItemId).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Access denied: Only students with a verified matching lost report may submit a claim for this item");
-        }
-
         // Check for existing active or approved claim by this student on this item
         if (claimRepository.existsByFoundItemIdAndClaimantIdAndStatusIn(
                 foundItemId, student.getId(), List.of(ClaimStatus.PENDING, ClaimStatus.APPROVED))) {
