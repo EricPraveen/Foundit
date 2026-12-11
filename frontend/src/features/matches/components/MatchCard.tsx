@@ -102,6 +102,11 @@ export const MatchCard: React.FC<MatchCardProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex flex-wrap items-center gap-1.5">
             {renderRelevanceBadge(match.relevance, match.matchScore)}
+            {match.matchSource === 'MANUAL' && (
+              <Badge variant="outline" size="sm">
+                Manual Match
+              </Badge>
+            )}
             {renderStatusBadge(match.status)}
           </div>
           <Badge variant="outline" size="sm">

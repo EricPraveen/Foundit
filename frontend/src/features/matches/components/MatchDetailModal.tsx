@@ -47,6 +47,9 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
                 <Sparkles className="mr-1 h-3 w-3" />
                 {match.relevance} Relevance ({match.matchScore}%)
               </Badge>
+              {match.matchSource === 'MANUAL' && (
+                <Badge variant="outline">Manual Match</Badge>
+              )}
               <Badge variant="outline">{match.matchedItem.categoryName || 'General'}</Badge>
             </div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">

@@ -1,8 +1,12 @@
 import { apiClient } from '@/lib/api';
 import type { Page } from '@/types/api';
-import type { MatchResponse } from '../types';
+import type { CreateManualMatchRequest, LinkedMatchInfo, MatchResponse } from '../types';
 
 export const matchService = {
+  async createManualMatch(payload: CreateManualMatchRequest): Promise<LinkedMatchInfo> {
+    return apiClient.post<LinkedMatchInfo>('/matches/manual', payload);
+  },
+
   async getMyMatches(params?: {
     lostReportId?: string;
     page?: number;

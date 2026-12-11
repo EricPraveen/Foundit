@@ -7,6 +7,7 @@ import com.campusfind.common.event.CollectionConfirmedEvent;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
 import com.campusfind.common.event.FoundItemReportedEvent;
 import com.campusfind.common.event.MatchIdentifiedEvent;
+import com.campusfind.domain.matching.MatchSource;
 import com.campusfind.domain.notification.NotificationEntityType;
 import com.campusfind.domain.notification.NotificationType;
 import com.campusfind.features.notification.NotificationService;
@@ -238,23 +239,34 @@ public class NotificationEventListener {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onMatchIdentified(MatchIdentifiedEvent event) {
-        UserEntity recipient = userRepository.findById(event.recipientUserId()).orElse(null);
-        if (recipient == null) {
-            log.warn("Skipping potential match notification: recipient user {} not found", event.recipientUserId());
-            return;
+        try {
+            UserEntity recipient = userRepository.findById(event.recipientUserId()).orElse(null);
+            if (recipient == null) {
+                log.warn("Skipping potential match notification: recipient user {} not found", event.recipientUserId());
+                return;
+            }
+
+            String categoryLabel = event.matchedCategoryName() != null ? event.matchedCategoryName() : "Item";
+            String relevanceLabel = event.relevance() != null ? event.relevance().toLowerCase() : "potential";
+
+            String message = event.matchSource() == MatchSource.MANUAL
+                    ? "A student has handed over an item that may match your Lost Item report '"
+                            + event.lostReportTitle()
+                            + "'. Please review the potential match and submit ownership evidence if you believe it is yours."
+                    : "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
+                            + event.lostReportTitle() + "'. Review safe match details to verify ownership.";
+
+            notificationService.createInAppNotification(
+                    recipient,
+                    NotificationType.POTENTIAL_MATCH_FOUND,
+                    "Potential Match Found",
+                    message,
+                    NotificationEntityType.MATCH,
+                    event.matchId()
+            );
+        } catch (Exception ex) {
+            log.error("Failed to create potential match notification for match {} without rolling back upstream transaction",
+                    event.matchId(), ex);
         }
-
-        String categoryLabel = event.matchedCategoryName() != null ? event.matchedCategoryName() : "Item";
-        String relevanceLabel = event.relevance() != null ? event.relevance().toLowerCase() : "potential";
-
-        notificationService.createInAppNotification(
-                recipient,
-                NotificationType.POTENTIAL_MATCH_FOUND,
-                "Potential Match Found",
-                "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
-                        + event.lostReportTitle() + "'. Review safe match details to verify ownership.",
-                NotificationEntityType.MATCH,
-                event.matchId()
-        );
     }
 }

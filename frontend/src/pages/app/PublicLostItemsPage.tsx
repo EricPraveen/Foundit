@@ -24,6 +24,7 @@ import {
   type PublicLostItemResponse,
   type LostReportStatus,
 } from '@/features/lost-reports';
+import { LinkFoundItemModal } from '@/features/matches';
 
 export const PublicLostItemsPage: React.FC = () => {
   const {
@@ -41,6 +42,7 @@ export const PublicLostItemsPage: React.FC = () => {
   const { categories } = useCategories();
   const { locations } = useLocations();
   const [selectedItem, setSelectedItem] = useState<PublicLostItemResponse | null>(null);
+  const [linkTargetItem, setLinkTargetItem] = useState<PublicLostItemResponse | null>(null);
 
   return (
     <PageContainer>
@@ -271,6 +273,7 @@ export const PublicLostItemsPage: React.FC = () => {
                     item={item}
                     featured={isFeatured}
                     onViewDetails={setSelectedItem}
+                    onSimilarFound={setLinkTargetItem}
                   />
                 </div>
               );
@@ -310,6 +313,13 @@ export const PublicLostItemsPage: React.FC = () => {
         item={selectedItem}
         isOpen={Boolean(selectedItem)}
         onClose={() => setSelectedItem(null)}
+        onSimilarFound={setLinkTargetItem}
+      />
+
+      <LinkFoundItemModal
+        lostItem={linkTargetItem}
+        isOpen={Boolean(linkTargetItem)}
+        onClose={() => setLinkTargetItem(null)}
       />
     </PageContainer>
   );

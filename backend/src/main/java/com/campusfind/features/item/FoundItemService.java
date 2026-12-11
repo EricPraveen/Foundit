@@ -11,6 +11,7 @@ import com.campusfind.features.item.dto.FoundItemResponse;
 import com.campusfind.features.item.dto.FoundItemSummaryResponse;
 import com.campusfind.features.item.dto.HandoverLogResponse;
 import com.campusfind.features.item.dto.UpdateFoundItemRequest;
+import com.campusfind.features.matching.dto.LinkedMatchInfo;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
 import com.campusfind.common.event.FoundItemReportedEvent;
 import com.campusfind.features.matching.MatchingService;
@@ -40,6 +41,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -139,6 +141,9 @@ public class FoundItemService {
         );
 
         FoundItemEntity saved = foundItemRepository.save(entity);
+        if (request.linkedLostReportId() != null) {
+            matchingService.createManualMatchForEntity(finder, saved, request.linkedLostReportId());
+        }
         eventPublisher.publishEvent(new FoundItemReportedEvent(saved));
         auditService.recordSuccess(
                 finder.getId(),
@@ -225,8 +230,8 @@ public class FoundItemService {
     @Transactional(readOnly = true)
     public Page<FoundItemResponse> getMyFoundReports(String userEmail, Pageable pageable) {
         UserEntity finder = getUserByEmail(userEmail);
-        return foundItemRepository.findByFinderIdOrderByCreatedAtDesc(finder.getId(), pageable)
-                .map(item -> mapToResponse(item, true));
+        Page<FoundItemEntity> page = foundItemRepository.findByFinderIdOrderByCreatedAtDesc(finder.getId(), pageable);
+        return mapPageWithLinkedMatches(page);
     }
 
     @Transactional
@@ -285,6 +290,7 @@ public class FoundItemService {
         item.setAvailabilityStatus(ItemAvailabilityStatus.UNAVAILABLE);
 
         FoundItemEntity saved = foundItemRepository.save(item);
+        matchingService.cancelPendingMatchesForFoundItem(saved.getId());
         auditService.recordSuccess(
                 user.getId(),
                 user.getEmail(),
@@ -442,23 +448,27 @@ public class FoundItemService {
 
         if (officer.getRole() == UserRole.SUPER_ADMIN) {
             Specification<FoundItemEntity> spec = (root, cq, cb) -> cb.equal(root.get("handoverStatus"), HandoverStatus.PENDING);
-            return foundItemRepository.findAll(spec, pageable).map(item -> mapToResponse(item, true));
+            return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable));
         }
 
         SecurityOfficerProfileEntity profile = securityOfficerProfileRepository.findById(officer.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer profile not configured"));
 
         UUID officeId = profile.getSecurityOffice().getId();
-        return foundItemRepository.findByDesignatedSecurityOfficeIdAndHandoverStatusOrderByCreatedAtAsc(
-                officeId, HandoverStatus.PENDING, pageable).map(item -> mapToResponse(item, true));
+        return mapPageWithLinkedMatches(
+                foundItemRepository.findByDesignatedSecurityOfficeIdAndHandoverStatusOrderByCreatedAtAsc(
+                        officeId, HandoverStatus.PENDING, pageable));
     }
 
     @Transactional(readOnly = true)
     public List<FoundItemResponse> getOverduePendingHandovers(Duration threshold) {
         Instant cutoff = Instant.now().minus(threshold);
-        return foundItemRepository.findByHandoverStatusAndCreatedAtBeforeOrderByCreatedAtAsc(HandoverStatus.PENDING, cutoff)
-                .stream()
-                .map(item -> mapToResponse(item, true))
+        List<FoundItemEntity> items = foundItemRepository.findByHandoverStatusAndCreatedAtBeforeOrderByCreatedAtAsc(
+                HandoverStatus.PENDING, cutoff);
+        Map<UUID, List<LinkedMatchInfo>> linkedMap = matchingService.getLinkedMatchesByFoundItemIds(
+                items.stream().map(FoundItemEntity::getId).toList());
+        return items.stream()
+                .map(item -> mapToResponse(item, true, linkedMap.getOrDefault(item.getId(), List.of())))
                 .toList();
     }
 
@@ -518,7 +528,13 @@ public class FoundItemService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        return foundItemRepository.findAll(spec, pageable).map(item -> mapToResponse(item, true));
+        return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable));
+    }
+
+    private Page<FoundItemResponse> mapPageWithLinkedMatches(Page<FoundItemEntity> page) {
+        List<UUID> itemIds = page.getContent().stream().map(FoundItemEntity::getId).toList();
+        Map<UUID, List<LinkedMatchInfo>> linkedMap = matchingService.getLinkedMatchesByFoundItemIds(itemIds);
+        return page.map(item -> mapToResponse(item, true, linkedMap.getOrDefault(item.getId(), List.of())));
     }
 
     private UserEntity getUserByEmail(String email) {
@@ -527,6 +543,15 @@ public class FoundItemService {
     }
 
     private FoundItemResponse mapToResponse(FoundItemEntity entity, boolean includeSensitive) {
+        List<LinkedMatchInfo> linkedMatches = includeSensitive
+                ? matchingService.getLinkedMatchesByFoundItemIds(List.of(entity.getId()))
+                        .getOrDefault(entity.getId(), List.of())
+                : List.of();
+        return mapToResponse(entity, includeSensitive, linkedMatches);
+    }
+
+    private FoundItemResponse mapToResponse(
+            FoundItemEntity entity, boolean includeSensitive, List<LinkedMatchInfo> linkedMatches) {
         List<FoundItemImageResponse> imageResponses = entity.getImages().stream()
                 .map(this::mapToImageResponse)
                 .toList();
@@ -552,6 +577,7 @@ public class FoundItemService {
                 entity.getHandoverConfirmedAt(),
                 includeSensitive ? entity.getOfficerNotes() : null,
                 imageResponses,
+                includeSensitive && linkedMatches != null ? linkedMatches : List.of(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );

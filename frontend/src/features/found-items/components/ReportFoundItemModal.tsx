@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Upload,
   X,
@@ -8,6 +8,7 @@ import {
   MapPin,
   Clock,
   Shield,
+  Sparkles,
   Image as ImageIcon,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
@@ -17,6 +18,8 @@ import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { useCategories } from '@/features/categories';
 import { useLocations } from '@/features/locations';
+import { lostReportService } from '@/features/lost-reports/services/lostReportService';
+import type { PublicLostItemResponse } from '@/features/lost-reports/types';
 import { useSecurityOffice } from '../hooks/useSecurityOffice';
 import {
   foundItemService,
@@ -32,6 +35,8 @@ export interface ReportFoundItemModalProps {
   onClose: () => void;
   onSuccess?: (item: FoundItemResponse) => void;
   embedded?: boolean;
+  initialLinkedLostReportId?: string | null;
+  onClearLinkedLostReport?: () => void;
 }
 
 interface FormState {
@@ -59,6 +64,8 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
   onClose,
   onSuccess,
   embedded = false,
+  initialLinkedLostReportId = null,
+  onClearLinkedLostReport,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { categories, isLoading: loadingCategories } = useCategories();
@@ -87,6 +94,31 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submissionSuccessItem, setSubmissionSuccessItem] = useState<FoundItemResponse | null>(null);
+  const [linkedLostReportId, setLinkedLostReportId] = useState<string | null>(initialLinkedLostReportId || null);
+  const [linkedLostReport, setLinkedLostReport] = useState<PublicLostItemResponse | null>(null);
+
+  useEffect(() => {
+    setLinkedLostReportId(initialLinkedLostReportId || null);
+  }, [initialLinkedLostReportId]);
+
+  useEffect(() => {
+    if (!isOpen || !linkedLostReportId) {
+      setLinkedLostReport(null);
+      return;
+    }
+    let cancelled = false;
+    lostReportService
+      .getPublicLostReportById(linkedLostReportId)
+      .then((item) => {
+        if (!cancelled) setLinkedLostReport(item);
+      })
+      .catch(() => {
+        if (!cancelled) setLinkedLostReport(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, linkedLostReportId]);
 
   const handleInputChange = (field: keyof FormState, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -212,6 +244,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
         specificLocation: formData.specificLocation.trim() || undefined,
         foundAt: new Date(formData.foundAt).toISOString(),
         designatedSecurityOfficeId: office.id,
+        ...(linkedLostReportId ? { linkedLostReportId } : {}),
       };
 
       // 1. Create Found Item Report
@@ -276,6 +309,14 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             </p>
           </div>
 
+          {/* Manual Match Confirmation (if linked from Browse Lost Items) */}
+          {submissionSuccessItem.linkedMatches && submissionSuccessItem.linkedMatches.length > 0 && (
+            <Alert variant="info" title="Potential Match Submitted (Awaiting Handover Verification)">
+              Linked to Lost Item report <strong>"{submissionSuccessItem.linkedMatches[0].lostReportTitle}"</strong>.
+              For security and accuracy, the Lost Report owner will only be notified after a Security Officer physically receives and confirms this item.
+            </Alert>
+          )}
+
           {/* Important Handover Next Steps */}
           <div className="rounded-2xl border border-campus-200 dark:border-slate-800 bg-gradient-to-br from-campus-50/70 to-white dark:from-slate-800/60 dark:to-slate-900 p-5">
             <div className="flex items-center gap-2 text-sm font-bold text-campus-950 dark:text-campus-200 mb-3">
@@ -330,6 +371,38 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          {linkedLostReportId && (
+            <div className="rounded-xl border border-[var(--accent-orange)]/40 bg-[var(--accent-orange)]/10 p-3.5 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2.5">
+                  <Sparkles className="h-4 w-4 text-[var(--accent-orange)] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-[var(--text-primary)]">
+                      Manual Potential Match Linked{linkedLostReport ? `: "${linkedLostReport.title}"` : ''}
+                    </p>
+                    <p className="mt-0.5 text-[var(--text-secondary)] leading-relaxed">
+                      {linkedLostReport
+                        ? `${linkedLostReport.categoryName || 'Item'} · ${linkedLostReport.locationName || 'Campus'} — `
+                        : ''}
+                      Submitting this report saves an unverified manual match. The owner will be notified only after Security Officer handover confirmation.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLinkedLostReportId(null);
+                    setLinkedLostReport(null);
+                    onClearLinkedLostReport?.();
+                  }}
+                  className="text-[11px] font-semibold text-[var(--accent-orange)] hover:underline shrink-0"
+                >
+                  Unlink
+                </button>
+              </div>
+            </div>
+          )}
+
           {errors.general && (
             <Alert variant="danger">
               <div className="flex items-center gap-2 text-xs">

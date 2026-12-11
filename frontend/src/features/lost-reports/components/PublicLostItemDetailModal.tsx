@@ -13,12 +13,14 @@ export interface PublicLostItemDetailModalProps {
   item: PublicLostItemResponse | null;
   isOpen: boolean;
   onClose: () => void;
+  onSimilarFound?: (item: PublicLostItemResponse) => void;
 }
 
 export const PublicLostItemDetailModal: React.FC<PublicLostItemDetailModalProps> = ({
   item,
   isOpen,
   onClose,
+  onSimilarFound,
 }) => {
   if (!item) return null;
 
@@ -98,12 +100,25 @@ export const PublicLostItemDetailModal: React.FC<PublicLostItemDetailModalProps>
               Close
             </Button>
             {item.status === 'ACTIVE' && (
-              <Link to={ROUTES.APP.REPORT_FOUND} onClick={onClose}>
-                <Button variant="primary">
+              onSimilarFound ? (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    onClose();
+                    onSimilarFound(item);
+                  }}
+                >
                   <PackagePlus className="mr-1.5 h-4 w-4" />
-                  I Found This Item
+                  I Found Something Similar
                 </Button>
-              </Link>
+              ) : (
+                <Link to={`${ROUTES.APP.REPORT_FOUND}?lostReportId=${encodeURIComponent(item.id)}`} onClick={onClose}>
+                  <Button variant="primary">
+                    <PackagePlus className="mr-1.5 h-4 w-4" />
+                    I Found Something Similar
+                  </Button>
+                </Link>
+              )
             )}
           </div>
         </div>

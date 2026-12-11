@@ -1,6 +1,8 @@
 package com.campusfind.infrastructure.persistence.entity;
 
 import com.campusfind.domain.matching.MatchRelevance;
+import com.campusfind.domain.matching.MatchSource;
+import com.campusfind.domain.matching.MatchStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -48,6 +50,21 @@ public class ItemMatchEntity {
     @Column(name = "match_reasons", columnDefinition = "TEXT", nullable = false)
     private String matchReasons;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "match_source", length = 20, nullable = false)
+    private MatchSource matchSource = MatchSource.RULE_BASED;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "match_status", length = 30, nullable = false)
+    private MatchStatus matchStatus = MatchStatus.READY_FOR_OWNER_REVIEW;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_user_id")
+    private UserEntity createdByUser;
+
+    @Column(name = "verified_by_handover_at")
+    private Instant verifiedByHandoverAt;
+
     @Column(name = "notified_at")
     private Instant notifiedAt;
 
@@ -65,12 +82,28 @@ public class ItemMatchEntity {
             int matchScore,
             MatchRelevance relevanceLevel,
             String matchReasons) {
+        this(lostReport, foundItem, matchScore, relevanceLevel, matchReasons,
+                MatchSource.RULE_BASED, MatchStatus.READY_FOR_OWNER_REVIEW, null);
+    }
+
+    public ItemMatchEntity(
+            LostReportEntity lostReport,
+            FoundItemEntity foundItem,
+            int matchScore,
+            MatchRelevance relevanceLevel,
+            String matchReasons,
+            MatchSource matchSource,
+            MatchStatus matchStatus,
+            UserEntity createdByUser) {
         this.id = UUID.randomUUID();
         this.lostReport = lostReport;
         this.foundItem = foundItem;
         this.matchScore = matchScore;
         this.relevanceLevel = relevanceLevel;
         this.matchReasons = matchReasons;
+        this.matchSource = matchSource != null ? matchSource : MatchSource.RULE_BASED;
+        this.matchStatus = matchStatus != null ? matchStatus : MatchStatus.READY_FOR_OWNER_REVIEW;
+        this.createdByUser = createdByUser;
     }
 
     @PrePersist
@@ -142,6 +175,38 @@ public class ItemMatchEntity {
 
     public void setNotifiedAt(Instant notifiedAt) {
         this.notifiedAt = notifiedAt;
+    }
+
+    public MatchSource getMatchSource() {
+        return matchSource;
+    }
+
+    public void setMatchSource(MatchSource matchSource) {
+        this.matchSource = matchSource;
+    }
+
+    public MatchStatus getMatchStatus() {
+        return matchStatus;
+    }
+
+    public void setMatchStatus(MatchStatus matchStatus) {
+        this.matchStatus = matchStatus;
+    }
+
+    public UserEntity getCreatedByUser() {
+        return createdByUser;
+    }
+
+    public void setCreatedByUser(UserEntity createdByUser) {
+        this.createdByUser = createdByUser;
+    }
+
+    public Instant getVerifiedByHandoverAt() {
+        return verifiedByHandoverAt;
+    }
+
+    public void setVerifiedByHandoverAt(Instant verifiedByHandoverAt) {
+        this.verifiedByHandoverAt = verifiedByHandoverAt;
     }
 
     public Instant getCreatedAt() {

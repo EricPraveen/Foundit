@@ -255,6 +255,11 @@ export const OfficerFoundItemsPage: React.FC = () => {
                     {getAvailabilityBadge(item.availabilityStatus)}
                     {getHandoverBadge(item.handoverStatus)}
                     <Badge variant="outline">{item.categoryName}</Badge>
+                    {item.linkedMatches && item.linkedMatches.length > 0 && (
+                      <Badge variant="info" size="sm">
+                        {item.linkedMatches.length} Linked Match{item.linkedMatches.length > 1 ? 'es' : ''}
+                      </Badge>
+                    )}
                   </div>
 
                   <p className="text-sm text-[var(--text-secondary)] line-clamp-2">

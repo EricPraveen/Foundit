@@ -37,7 +37,7 @@ export const NotificationsPage: React.FC = () => {
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Notifications</h1>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                In-app alerts for physical handovers, claims review, collections, and reputation rewards.
+                In-app alerts for physical handovers, potential matches, claims review, collections, and reputation rewards.
               </p>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PlusCircle, PackageSearch, RefreshCw, Shield } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
@@ -29,21 +29,34 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
 }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeView, setActiveView] = useState<'list' | 'report'>(initialOpenCreate ? 'report' : 'list');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlLostReportId = searchParams.get('lostReportId');
+  const [activeView, setActiveView] = useState<'list' | 'report'>(
+    initialOpenCreate || Boolean(urlLostReportId) ? 'report' : 'list'
+  );
   const [editingReport, setEditingReport] = useState<FoundItemResponse | null>(null);
   const [selectedDetailItemId, setSelectedDetailItemId] = useState<string | null>(null);
   const [showGuidance, setShowGuidance] = useState(false);
 
   useEffect(() => {
-    setActiveView(initialOpenCreate ? 'report' : 'list');
-  }, [initialOpenCreate]);
+    setActiveView(initialOpenCreate || Boolean(urlLostReportId) ? 'report' : 'list');
+  }, [initialOpenCreate, urlLostReportId]);
 
   const handleOpenReport = () => {
     setActiveView('report');
   };
 
+  const handleClearLinkedLostReport = () => {
+    if (searchParams.has('lostReportId')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('lostReportId');
+      setSearchParams(next, { replace: true });
+    }
+  };
+
   const handleReturnToList = () => {
     setActiveView('list');
+    handleClearLinkedLostReport();
     if (location.pathname === ROUTES.APP.REPORT_FOUND) {
       navigate(ROUTES.APP.MY_FOUND_REPORTS, { replace: true });
     }
@@ -156,6 +169,8 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
         <ReportFoundItemModal
           embedded
           isOpen
+          initialLinkedLostReportId={urlLostReportId}
+          onClearLinkedLostReport={handleClearLinkedLostReport}
           onClose={handleReturnToList}
           onSuccess={() => {
             refetch();

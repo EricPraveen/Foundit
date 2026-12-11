@@ -312,6 +312,7 @@ public class LostReportService {
         report.setCancellationReason(reason);
 
         LostReportEntity saved = lostReportRepository.save(report);
+        matchingService.cancelPendingMatchesForLostReport(saved.getId());
 
         recordAuditLog(saved, student.getId(), student.getRole().name(), "REPORT_CANCELLED",
                 LostReportStatus.ACTIVE.name(), LostReportStatus.CANCELLED.name(), "Report cancelled by owner: " + reason);
@@ -342,6 +343,7 @@ public class LostReportService {
         report.setResolutionNotes(notes);
 
         LostReportEntity saved = lostReportRepository.save(report);
+        matchingService.cancelPendingMatchesForLostReport(saved.getId());
 
         recordAuditLog(saved, student.getId(), student.getRole().name(), "REPORT_RESOLVED",
                 LostReportStatus.ACTIVE.name(), LostReportStatus.RESOLVED.name(), "Report resolved by owner: " + notes);
@@ -719,7 +721,7 @@ public class LostReportService {
             return counts;
         }
         List<UUID> ids = reports.stream().map(LostReportEntity::getId).toList();
-        for (Object[] row : itemMatchRepository.countMatchesByLostReportIds(ids)) {
+        for (Object[] row : itemMatchRepository.countVisibleMatchesByLostReportIds(ids)) {
             if (row != null && row.length >= 2 && row[0] instanceof UUID id && row[1] instanceof Number cnt) {
                 counts.put(id, cnt.longValue());
             }
@@ -728,7 +730,7 @@ public class LostReportService {
     }
 
     private LostReportResponse mapToResponse(LostReportEntity entity, boolean includeStudentContact) {
-        long count = itemMatchRepository.countByLostReportId(entity.getId());
+        long count = itemMatchRepository.countVisibleByLostReportId(entity.getId());
         return mapToResponse(entity, includeStudentContact, count);
     }
 

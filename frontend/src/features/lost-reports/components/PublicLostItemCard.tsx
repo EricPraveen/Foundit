@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Calendar, ArrowUpRight, FileQuestion } from 'lucide-react';
+import { MapPin, Calendar, ArrowUpRight, FileQuestion, PackagePlus } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
@@ -8,12 +8,14 @@ import type { PublicLostItemResponse } from '../types';
 export interface PublicLostItemCardProps {
   item: PublicLostItemResponse;
   onViewDetails: (item: PublicLostItemResponse) => void;
+  onSimilarFound?: (item: PublicLostItemResponse) => void;
   featured?: boolean;
 }
 
 export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
   item,
   onViewDetails,
+  onSimilarFound,
   featured = false,
 }) => {
   const formattedDate = (() => {
@@ -134,10 +136,7 @@ export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
           )}
         </div>
 
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
-          <span className="text-[11px] uppercase tracking-wider text-[var(--text-secondary)] font-medium">
-            Anonymized Report
-          </span>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-4">
           <Button
             variant="secondary"
             size="sm"
@@ -146,6 +145,16 @@ export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
           >
             View Details
           </Button>
+          {onSimilarFound && item.status === 'ACTIVE' && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onSimilarFound(item)}
+              leftIcon={<PackagePlus className="h-3.5 w-3.5" />}
+            >
+              I Found Something Similar
+            </Button>
+          )}
         </div>
       </div>
     </article>

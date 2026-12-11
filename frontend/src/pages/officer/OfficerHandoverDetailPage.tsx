@@ -9,6 +9,8 @@ import {
   Tag,
   User,
   History,
+  Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -189,6 +191,62 @@ export const OfficerHandoverDetailPage: React.FC = () => {
           <Alert variant="info" title="Central Security Office Protocol">
             Items remain in <strong>PENDING_HANDOVER</strong> until the student physically hands over the item at the Central Security Office. Upon officer confirmation, the item is published as <strong>AVAILABLE</strong> in the catalog and finder reputation points are recorded.
           </Alert>
+
+          {/* Associated Lost Report Potential Matches */}
+          {item.linkedMatches && item.linkedMatches.length > 0 && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[var(--accent-orange)]" />
+                  <CardTitle className="text-base">
+                    Associated Potential Matches ({item.linkedMatches.length})
+                  </CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Handover confirmation marks physical custody only. Owners are notified to submit ownership proof once custody verification is complete.
+                </p>
+                {item.linkedMatches.map((match) => (
+                  <div
+                    key={match.matchId}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 p-3.5"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-[var(--text-primary)]">
+                          {match.lostReportTitle}
+                        </span>
+                        <Badge variant="outline" size="sm">
+                          {match.matchSource}
+                        </Badge>
+                        <Badge
+                          variant={
+                            match.matchStatus === 'AWAITING_HANDOVER'
+                              ? 'warning'
+                              : match.matchStatus === 'COMPLETED'
+                                ? 'success'
+                                : 'info'
+                          }
+                          size="sm"
+                        >
+                          {match.matchStatus.replace(/_/g, ' ')}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {match.lostItemCategoryName || 'Item'} &middot; {match.lostItemLocationName || 'Campus'}
+                      </p>
+                    </div>
+                    <Link to={`/officer/lost-reports/${match.lostReportId}`}>
+                      <Button variant="outline" size="sm" rightIcon={<ExternalLink className="h-3.5 w-3.5" />}>
+                        Inspect Lost Report
+                      </Button>
+                    </Link>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Right Column: Custody and Finder Meta */}

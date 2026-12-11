@@ -7,6 +7,7 @@ import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.lostreport.LostReportStatus;
 import com.campusfind.features.audit.AuditService;
+import com.campusfind.features.matching.MatchingService;
 import com.campusfind.features.claim.dto.ApproveClaimRequest;
 import com.campusfind.features.claim.dto.ClaimEvidenceResponse;
 import com.campusfind.features.claim.dto.ClaimResponse;
@@ -67,6 +68,7 @@ public class ClaimService {
     private final String storageBucket;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditService auditService;
+    private final MatchingService matchingService;
 
     public ClaimService(
             ClaimRepository claimRepository,
@@ -78,7 +80,8 @@ public class ClaimService {
             StorageService storageService,
             @Value("${app.storage.bucket:campusfind-storage}") String storageBucket,
             ApplicationEventPublisher eventPublisher,
-            AuditService auditService) {
+            AuditService auditService,
+            MatchingService matchingService) {
         this.claimRepository = claimRepository;
         this.claimEvidenceRepository = claimEvidenceRepository;
         this.foundItemRepository = foundItemRepository;
@@ -89,6 +92,7 @@ public class ClaimService {
         this.storageBucket = storageBucket;
         this.eventPublisher = eventPublisher;
         this.auditService = auditService;
+        this.matchingService = matchingService;
     }
 
     @Transactional
@@ -101,7 +105,7 @@ public class ClaimService {
             MultipartFile ownershipProof,
             MultipartFile additionalProof) {
         UserEntity student = getUserByEmail(studentEmail);
-        ItemMatchEntity match = itemMatchRepository.findByIdAndLostReportStudentId(matchId, student.getId())
+        ItemMatchEntity match = itemMatchRepository.findVisibleByIdAndLostReportStudentId(matchId, student.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Match not found: " + matchId));
 
         if (match.getLostReport().getStatus() == LostReportStatus.CANCELLED) {
@@ -145,10 +149,10 @@ public class ClaimService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
         }
 
-        // Only the owner of a matching Lost Report may submit a claim
-        if (itemMatchRepository.findByLostReportStudentIdAndFoundItemId(student.getId(), foundItemId).isEmpty()) {
+        // Only the owner of a verified matching Lost Report may submit a claim
+        if (itemMatchRepository.findVisibleByLostReportStudentIdAndFoundItemId(student.getId(), foundItemId).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Access denied: Only students with a matching lost report may submit a claim for this item");
+                    "Access denied: Only students with a verified matching lost report may submit a claim for this item");
         }
 
         // Check for existing active or approved claim by this student on this item
@@ -180,6 +184,7 @@ public class ClaimService {
         );
 
         ClaimEntity savedClaim = claimRepository.save(claim);
+        matchingService.syncMatchStatusForClaimChange(foundItem.getId(), student.getId(), ClaimStatus.PENDING);
 
         // Store Student ID Card evidence
         storeEvidence(savedClaim, EvidenceType.STUDENT_ID_CARD, studentIdCard);
@@ -252,6 +257,7 @@ public class ClaimService {
         claim.setCancelledAt(Instant.now());
 
         ClaimEntity saved = claimRepository.save(claim);
+        matchingService.syncMatchStatusForClaimChange(saved.getFoundItem().getId(), saved.getClaimant().getId(), ClaimStatus.CANCELLED);
         return mapToResponse(saved);
     }
 
@@ -377,6 +383,7 @@ public class ClaimService {
         foundItemRepository.save(foundItem);
 
         ClaimEntity savedClaim = claimRepository.save(claim);
+        matchingService.syncMatchStatusForClaimChange(foundItem.getId(), savedClaim.getClaimant().getId(), ClaimStatus.APPROVED);
 
         // Publish claim approved event
         eventPublisher.publishEvent(new ClaimApprovedEvent(savedClaim, officer));
@@ -420,6 +427,7 @@ public class ClaimService {
         claim.setRejectionReason(request.rejectionReason().trim());
 
         ClaimEntity savedClaim = claimRepository.save(claim);
+        matchingService.syncMatchStatusForClaimChange(savedClaim.getFoundItem().getId(), savedClaim.getClaimant().getId(), ClaimStatus.REJECTED);
 
         // Publish claim rejected event
         eventPublisher.publishEvent(new ClaimRejectedEvent(savedClaim, officer, request.rejectionReason().trim()));
