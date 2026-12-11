@@ -3,6 +3,7 @@ import { PackageCheck, CheckSquare, Square } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
+import { parseLostReportInput } from '@/lib/utils/referenceCode';
 import type { ClaimResponse, ConfirmCollectionRequest, CollectionConfirmationResponse } from '../types';
 
 export interface ConfirmCollectionModalProps {
@@ -44,9 +45,10 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
     setIsSubmitting(true);
     setError(null);
     try {
+      const lostReportPayload = parseLostReportInput(linkedLostReportId);
       const response = await onConfirm(claim.id, {
         officerNotes: officerNotes.trim() || undefined,
-        linkedLostReportId: linkedLostReportId.trim() || undefined,
+        ...lostReportPayload,
       });
       setOfficerNotes('');
       setLinkedLostReportId('');
@@ -177,18 +179,18 @@ export const ConfirmCollectionModal: React.FC<ConfirmCollectionModalProps> = ({
 
         <div>
           <label htmlFor="linkedLostReportId" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-            Linked Lost Report ID (Optional)
+            Linked Lost Report Ref / ID (Optional)
           </label>
           <input
             id="linkedLostReportId"
             type="text"
             value={linkedLostReportId}
             onChange={(e) => setLinkedLostReportId(e.target.value)}
-            placeholder="UUID of claimant's matching private lost report (if known)"
+            placeholder="Short code (e.g. LST-9BA902) or full UUID"
             className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700 font-mono text-xs"
           />
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            If provided, this lost report will automatically transition to RECOVERED.
+            Enter a short reference code (e.g. <span className="font-mono font-semibold">LST-9BA902</span>) or full UUID to automatically mark that lost report as RECOVERED.
           </p>
         </div>
 

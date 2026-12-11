@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { ROUTES } from '@/routes/paths';
 import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 import {
@@ -157,9 +158,7 @@ export const LostReportDetailPage: React.FC = () => {
                 <span>Private to Owner & Officers</span>
               </Badge>
             </div>
-            <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">
-              Report Ref: <code className="font-mono text-slate-700 dark:text-slate-300 font-semibold">{report.id}</code>
-            </span>
+            <ReferenceCodeBadge type="LOST_REPORT" id={report.id} label="Report ID" />
           </div>
 
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">

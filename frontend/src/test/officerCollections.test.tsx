@@ -211,4 +211,48 @@ describe('Officer Collections Queue & Physical Handover Confirmation', () => {
       expect(screen.getByText(/\+50 points/i)).toBeInTheDocument();
     });
   });
+
+  it('submits linkedLostReportRef when officer enters a short code like LST-9BA902', async () => {
+    vi.mocked(officerService.getClaimById).mockResolvedValue(mockApprovedClaim);
+    vi.mocked(officerService.confirmCollection).mockResolvedValue({
+      ...mockCollectionResponse,
+      linkedLostReportId: '9ba902e0-f98b-48ba-9c93-e3318aa20001',
+    });
+
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter initialEntries={['/officer/collections/claim-301']}>
+        <Routes>
+          <Route path="/officer/collections/:claimId" element={<OfficerCollectionDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Casio G-Shock Watch Black').length).toBeGreaterThanOrEqual(1);
+    });
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+    fireEvent.change(checkboxes[0], { target: { checked: true } });
+    fireEvent.click(checkboxes[1]);
+    fireEvent.change(checkboxes[1], { target: { checked: true } });
+
+    const lostReportInput = screen.getByLabelText(/Claimant's Lost Report ID/i);
+    await user.type(lostReportInput, 'LST-9BA902');
+
+    const submitBtn = screen.getByRole('button', {
+      name: /Confirm Physical Handover & Mark RETURNED/i,
+    });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(officerService.confirmCollection).toHaveBeenCalledWith('claim-301', {
+        officerNotes: undefined,
+        linkedLostReportRef: 'LST-9BA902',
+      });
+      expect(screen.getByText('LST-9BA902')).toBeInTheDocument();
+    });
+  });
 });

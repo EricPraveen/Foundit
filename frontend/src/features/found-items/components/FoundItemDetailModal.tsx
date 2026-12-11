@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { Alert } from '@/components/ui/Alert';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { useFoundItemDetails } from '../hooks/useFoundItemDetails';
 import { resolveImageUrl } from '../services/foundItemService';
 import type { FoundItemResponse, ItemAvailabilityStatus } from '../types';
@@ -104,9 +106,7 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
                 </Badge>
               )}
             </div>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              Ref: <code className="font-mono text-slate-700 dark:text-slate-300 font-semibold">{item.id.slice(0, 8)}</code>
-            </span>
+            <ReferenceCodeBadge type="FOUND_ITEM" id={item.id} label="Item ID" variant="inline" />
           </div>
 
           {/* Photo Gallery Carousel */}
@@ -198,6 +198,15 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
               {item.description}
             </div>
           </div>
+
+          {isOwner && item.officerNotes && (
+            <OfficerNoteCallout
+              variant="handover"
+              label="Officer Verification Notes"
+              note={item.officerNotes}
+              meta={item.receivingOfficerName ? `Verified by Officer ${item.receivingOfficerName}` : undefined}
+            />
+          )}
 
           {/* Guidance Note: For Claimants / Public Visitors */}
           {!isOwner && item.availabilityStatus === 'AVAILABLE' && (

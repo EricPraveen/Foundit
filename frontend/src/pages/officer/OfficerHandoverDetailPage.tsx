@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import {
   officerService,
   ConfirmHandoverModal,
@@ -126,7 +128,9 @@ export const OfficerHandoverDetailPage: React.FC = () => {
               {item.availabilityStatus}
             </Badge>
           </div>
-          <p className="text-xs text-[var(--text-secondary)] font-mono">Item ID: {item.id}</p>
+          <div className="mt-1.5">
+            <ReferenceCodeBadge type="FOUND_ITEM" id={item.id} label="Item ID" />
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -191,6 +195,15 @@ export const OfficerHandoverDetailPage: React.FC = () => {
           <Alert variant="info" title="Central Security Office Protocol">
             Items remain in <strong>PENDING_HANDOVER</strong> until the student physically hands over the item at the Central Security Office. Upon officer confirmation, the item is published as <strong>AVAILABLE</strong> in the catalog and finder reputation points are recorded.
           </Alert>
+
+          {item.officerNotes && (
+            <OfficerNoteCallout
+              variant="handover"
+              label="Officer Handover Notes"
+              note={item.officerNotes}
+              meta={item.receivingOfficerName ? `Recorded by ${item.receivingOfficerName}` : undefined}
+            />
+          )}
 
           {/* Associated Lost Report Potential Matches */}
           {item.linkedMatches && item.linkedMatches.length > 0 && (

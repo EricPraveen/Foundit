@@ -17,6 +17,7 @@ import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
 import { resolveImageUrl, MAX_IMAGES_PER_ITEM } from '../services/foundItemService';
 import type { FoundItemResponse, HandoverStatus, ItemAvailabilityStatus } from '../types';
 
@@ -249,17 +250,13 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
 
         {/* Officer Verification Notes if Confirmed */}
         {isConfirmed && report.officerNotes && (
-          <div className="mt-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/40 p-3.5 text-xs text-emerald-900 dark:text-emerald-200">
-            <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-emerald-950 dark:text-emerald-100">
-                  Verified by Officer {report.receivingOfficerName || ''}
-                </p>
-                <p className="mt-0.5 text-emerald-800 dark:text-emerald-300 italic">"{report.officerNotes}"</p>
-              </div>
-            </div>
-          </div>
+          <OfficerNoteCallout
+            className="mt-3.5"
+            variant="handover"
+            label="Officer Verification Notes"
+            note={report.officerNotes}
+            meta={report.receivingOfficerName ? `Verified by Officer ${report.receivingOfficerName}` : undefined}
+          />
         )}
 
         {/* Photo Gallery & Upload Section */}

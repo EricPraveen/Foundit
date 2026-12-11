@@ -4,6 +4,8 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { officerService } from '../services/officerService';
 import type { CollectionConfirmationResponse } from '../types';
 
@@ -138,14 +140,15 @@ export const CollectionDetailsModal: React.FC<CollectionDetailsModalProps> = ({
             </div>
 
             {collection.officerNotes && (
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)] space-y-1">
-                <span className="font-semibold text-[var(--text-primary)] block">Officer Notes:</span>
-                <p>"{collection.officerNotes}"</p>
-              </div>
+              <OfficerNoteCallout
+                variant="collection"
+                label="Officer Collection Notes"
+                note={collection.officerNotes}
+              />
             )}
 
-            <div className="text-[11px] text-[var(--text-secondary)] font-mono">
-              Receipt ID: {collection.collectionId}
+            <div>
+              <ReferenceCodeBadge type="COLLECTION" id={collection.collectionId} label="Receipt ID" />
             </div>
           </div>
         )}

@@ -16,6 +16,9 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
+import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
+import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
+import { parseLostReportInput } from '@/lib/utils/referenceCode';
 import {
   officerService,
   type ClaimResponse,
@@ -111,9 +114,10 @@ export const OfficerCollectionDetailPage: React.FC = () => {
     setIsSubmitting(true);
     setFormError(null);
     try {
+      const lostReportPayload = parseLostReportInput(linkedLostReportId);
       const response = await officerService.confirmCollection(claim.id, {
         officerNotes: officerNotes.trim() || undefined,
-        linkedLostReportId: linkedLostReportId.trim() || undefined,
+        ...lostReportPayload,
       });
       setCollectionResult(response);
       setClaim((prev) => (prev ? { ...prev, status: 'COMPLETED' } : null));
@@ -155,6 +159,9 @@ export const OfficerCollectionDetailPage: React.FC = () => {
           <p className="text-sm text-[var(--text-secondary)]">
             Item: <span className="font-semibold text-[var(--text-primary)]">{claim.foundItemTitle}</span> &bull; Central Security Office Custody Safe
           </p>
+          <div className="mt-2">
+            <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" />
+          </div>
         </div>
       </div>
 
@@ -197,19 +204,26 @@ export const OfficerCollectionDetailPage: React.FC = () => {
             </div>
 
             {collectionResult.linkedLostReportId && (
-              <div className="pt-2 border-t border-emerald-200 dark:border-emerald-800/60">
-                <span className="text-xs text-emerald-700 block">Linked Lost Report</span>
-                <span className="font-mono text-xs">
-                  {collectionResult.linkedLostReportId} (Status: {collectionResult.lostReportStatus})
+              <div className="pt-2 border-t border-emerald-200 dark:border-emerald-800/60 flex flex-wrap items-center gap-2">
+                <ReferenceCodeBadge
+                  type="LOST_REPORT"
+                  id={collectionResult.linkedLostReportId}
+                  label="Linked Lost Report"
+                  variant="inline"
+                />
+                <span className="text-xs text-emerald-800 dark:text-emerald-300">
+                  (Status: {collectionResult.lostReportStatus})
                 </span>
               </div>
             )}
 
             {collectionResult.officerNotes && (
-              <div className="pt-2 border-t border-emerald-200 dark:border-emerald-800/60 text-xs">
-                <span className="font-semibold block">Officer Notes:</span>
-                <p>"{collectionResult.officerNotes}"</p>
-              </div>
+              <OfficerNoteCallout
+                className="mt-2"
+                variant="collection"
+                label="Officer Collection Notes"
+                note={collectionResult.officerNotes}
+              />
             )}
           </CardContent>
         </Card>
@@ -290,18 +304,18 @@ export const OfficerCollectionDetailPage: React.FC = () => {
 
                   <div>
                     <label htmlFor="linkedLostReportId" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                      Claimant's Lost Report ID (Optional)
+                      Claimant's Lost Report ID / Ref (Optional)
                     </label>
                     <input
                       id="linkedLostReportId"
                       type="text"
                       value={linkedLostReportId}
                       onChange={(e) => setLinkedLostReportId(e.target.value)}
-                      placeholder="UUID of claimant's matching private lost report (if known)"
+                      placeholder="Short code (e.g. LST-9BA902) or full UUID"
                       className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm font-mono text-xs focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
                     />
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                      If provided, the claimant's matching private lost report will automatically transition to RECOVERED.
+                      Enter the claimant's short reference code (e.g. <span className="font-mono font-semibold">LST-9BA902</span>) or full UUID to automatically mark their Lost Report as RECOVERED.
                     </p>
                   </div>
 
