@@ -64,25 +64,25 @@ export const ResolveLostReportOfficerModal: React.FC<ResolveLostReportOfficerMod
           </Alert>
         )}
 
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1 text-sm">
+        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 p-3 space-y-1 text-sm">
           <div>
-            <span className="font-semibold text-slate-700">Report Title: </span>
-            <span className="text-slate-900 font-medium">{report.title}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Report Title: </span>
+            <span className="text-[var(--text-primary)] font-medium">{report.title}</span>
           </div>
           {report.studentContact && (
             <div>
-              <span className="font-semibold text-slate-700">Student: </span>
-              <span className="text-slate-800">{report.studentContact.fullName} ({report.studentContact.email})</span>
+              <span className="font-semibold text-[var(--text-primary)]">Student: </span>
+              <span className="text-[var(--text-primary)]">{report.studentContact.fullName} ({report.studentContact.email})</span>
             </div>
           )}
           <div>
-            <span className="font-semibold text-slate-700">Current Status: </span>
-            <span className="font-mono text-xs uppercase text-slate-800">{report.status}</span>
+            <span className="font-semibold text-[var(--text-primary)]">Current Status: </span>
+            <span className="font-mono text-xs uppercase text-[var(--text-primary)]">{report.status}</span>
           </div>
         </div>
 
         <div>
-          <label htmlFor="resolutionNotes" className="block text-sm font-medium text-slate-700 mb-1">
+          <label htmlFor="resolutionNotes" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Officer Resolution Notes (Optional)
           </label>
           <textarea
@@ -92,11 +92,11 @@ export const ResolveLostReportOfficerModal: React.FC<ResolveLostReportOfficerMod
             value={resolutionNotes}
             onChange={(e) => setResolutionNotes(e.target.value)}
             placeholder="e.g. Student confirmed finding the item in Department laboratory."
-            className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+            className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
             Cancel
           </Button>

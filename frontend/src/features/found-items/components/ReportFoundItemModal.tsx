@@ -31,6 +31,7 @@ export interface ReportFoundItemModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: (item: FoundItemResponse) => void;
+  embedded?: boolean;
 }
 
 interface FormState {
@@ -57,6 +58,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
   isOpen,
   onClose,
   onSuccess,
+  embedded = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { categories, isLoading: loadingCategories } = useCategories();
@@ -249,18 +251,13 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
     onClose();
   };
 
-  return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleModalClose}
-      title={submissionSuccessItem ? 'Report Submitted Successfully' : 'Report a Found Item'}
-      description={
-        submissionSuccessItem
-          ? 'Physical handover at Central Security Office is required to complete verification.'
-          : 'Submit details of property found on campus. You must hand over the item to the Central Security Office to earn points and make it public.'
-      }
-      size="xl"
-    >
+  const modalTitle = submissionSuccessItem ? 'Report Submitted Successfully' : 'Report a Found Item';
+  const modalDescription = submissionSuccessItem
+    ? 'Physical handover at Central Security Office is required to complete verification.'
+    : 'Submit details of property found on campus. You must hand over the item to the Central Security Office to earn points and make it public.';
+
+  const content = (
+    <>
       {submissionSuccessItem ? (
         <div className="space-y-5 py-2">
           {/* Success Banner */}
@@ -595,6 +592,35 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
           </div>
         </form>
       )}
+    </>
+  );
+
+  if (embedded) {
+    if (!isOpen) return null;
+    return (
+      <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 sm:p-8 shadow-sm">
+        <div className="mb-6 pb-4 border-b border-[var(--border-subtle)]">
+          <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            {modalTitle}
+          </h2>
+          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+            {modalDescription}
+          </p>
+        </div>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={handleModalClose}
+      title={modalTitle}
+      description={modalDescription}
+      size="xl"
+    >
+      {content}
     </Modal>
   );
 };

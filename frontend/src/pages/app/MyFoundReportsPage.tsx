@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { PlusCircle, PackageSearch, RefreshCw, Shield } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
@@ -6,6 +7,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ROUTES } from '@/routes/paths';
 import {
   useMyFoundReports,
   useSecurityOffice,
@@ -25,14 +27,27 @@ export interface MyFoundReportsPageProps {
 export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
   initialOpenCreate = false,
 }) => {
-  const [isReportModalOpen, setIsReportModalOpen] = useState(initialOpenCreate);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [activeView, setActiveView] = useState<'list' | 'report'>(initialOpenCreate ? 'report' : 'list');
   const [editingReport, setEditingReport] = useState<FoundItemResponse | null>(null);
   const [selectedDetailItemId, setSelectedDetailItemId] = useState<string | null>(null);
   const [showGuidance, setShowGuidance] = useState(false);
 
   useEffect(() => {
-    setIsReportModalOpen(initialOpenCreate);
+    setActiveView(initialOpenCreate ? 'report' : 'list');
   }, [initialOpenCreate]);
+
+  const handleOpenReport = () => {
+    setActiveView('report');
+  };
+
+  const handleReturnToList = () => {
+    setActiveView('list');
+    if (location.pathname === ROUTES.APP.REPORT_FOUND) {
+      navigate(ROUTES.APP.MY_FOUND_REPORTS, { replace: true });
+    }
+  };
 
   const {
     filteredReports,
@@ -68,7 +83,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
             </Badge>
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-            My Found Reports
+            Found Items
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
             Report items you discovered on campus and track physical handover verification with the Central Security Office.
@@ -85,19 +100,50 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
             <Shield className="mr-1.5 h-4 w-4 text-[var(--accent-orange)]" />
             Handover Info
           </Button>
-          <Button variant="outline" size="sm" onClick={refetch} disabled={isLoading}>
-            <RefreshCw className={`mr-1.5 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsReportModalOpen(true)}
-          >
-            <PlusCircle className="mr-1.5 h-4 w-4" />
-            Report Found Item
-          </Button>
+          {activeView === 'list' && (
+            <Button variant="outline" size="sm" onClick={refetch} disabled={isLoading}>
+              <RefreshCw className={`mr-1.5 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          )}
         </div>
+      </div>
+
+      {/* Primary Page Section Tabs: My Found Reports & Report Found Item */}
+      <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] pb-4">
+        <button
+          type="button"
+          onClick={handleReturnToList}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all border ${
+            activeView === 'list'
+              ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
+          }`}
+        >
+          <PackageSearch className="h-4 w-4" />
+          <span>My Found Reports</span>
+          <span
+            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              activeView === 'list'
+                ? 'bg-white/20 text-white'
+                : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+            }`}
+          >
+            {statusCounts.ALL}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={handleOpenReport}
+          className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all border ${
+            activeView === 'report'
+              ? 'bg-[var(--accent-orange)] text-white border-[var(--accent-orange)]'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-secondary)]'
+          }`}
+        >
+          <PlusCircle className="h-4 w-4" />
+          <span>Report Found Item</span>
+        </button>
       </div>
 
       {showGuidance && (
@@ -106,101 +152,105 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
         </div>
       )}
 
-      {/* Status Filter Pills */}
-      <div className="mb-8 flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
-        {tabs.map((tab) => {
-          const isActive = activeStatusTab === tab.value;
-          return (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => setActiveStatusTab(tab.value)}
-              className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
-                isActive
-                  ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
-                  : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                  isActive
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[...Array(3)].map((_, i) => (
-            <div
-              key={i}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
-            >
-              <Skeleton className="h-5 w-1/3" />
-              <Skeleton className="h-6 w-3/4" />
-              <Skeleton className="h-14 w-full" />
-            </div>
-          ))}
-        </div>
-      ) : error ? (
-        <Alert variant="danger" title="Error loading found reports">
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs">{error}</span>
-            <Button variant="outline" size="sm" onClick={refetch}>
-              Retry
-            </Button>
-          </div>
-        </Alert>
-      ) : filteredReports.length === 0 ? (
-        <EmptyState
-          icon={<PackageSearch className="h-10 w-10 text-slate-400" />}
-          title={
-            activeStatusTab === 'ALL'
-              ? 'No found item reports submitted yet'
-              : `No ${activeStatusTab.toLowerCase()} found reports`
-          }
-          description="If you find a lost item on campus, submit a report here and bring it to the Central Security Desk. Confirmed items are matched automatically against active Lost Reports."
-          action={
-            activeStatusTab === 'ALL' ? (
-              <Button variant="primary" size="sm" onClick={() => setIsReportModalOpen(true)}>
-                <PlusCircle className="mr-1.5 h-4 w-4" />
-                Report Found Item
-              </Button>
-            ) : undefined
-          }
+      {activeView === 'report' ? (
+        <ReportFoundItemModal
+          embedded
+          isOpen
+          onClose={handleReturnToList}
+          onSuccess={() => {
+            refetch();
+          }}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredReports.map((report) => (
-            <MyFoundReportCard
-              key={report.id}
-              report={report}
-              isActionLoading={actionLoadingId === report.id}
-              onViewDetails={(id) => setSelectedDetailItemId(id)}
-              onEdit={setEditingReport}
-              onCancel={cancelReport}
-              onUploadImage={uploadImage}
-              onDeleteImage={deleteImage}
-            />
-          ))}
-        </div>
-      )}
+        <>
+          {/* Status Filter Pills */}
+          <div className="mb-8 flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
+            {tabs.map((tab) => {
+              const isActive = activeStatusTab === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => setActiveStatusTab(tab.value)}
+                  className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
+                    isActive
+                      ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+                      : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-      <ReportFoundItemModal
-        isOpen={isReportModalOpen}
-        onClose={() => setIsReportModalOpen(false)}
-        onSuccess={() => {
-          setIsReportModalOpen(false);
-          refetch();
-        }}
-      />
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[...Array(3)].map((_, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
+                >
+                  <Skeleton className="h-5 w-1/3" />
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <Alert variant="danger" title="Error loading found reports">
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-xs">{error}</span>
+                <Button variant="outline" size="sm" onClick={refetch}>
+                  Retry
+                </Button>
+              </div>
+            </Alert>
+          ) : filteredReports.length === 0 ? (
+            <EmptyState
+              icon={<PackageSearch className="h-10 w-10 text-slate-400" />}
+              title={
+                activeStatusTab === 'ALL'
+                  ? 'No found item reports submitted yet'
+                  : `No ${activeStatusTab.toLowerCase()} found reports`
+              }
+              description="If you find a lost item on campus, submit a report here and bring it to the Central Security Desk. Confirmed items are matched automatically against active Lost Reports."
+              action={
+                activeStatusTab === 'ALL' ? (
+                  <Button variant="primary" size="sm" onClick={handleOpenReport}>
+                    <PlusCircle className="mr-1.5 h-4 w-4" />
+                    Report Found Item
+                  </Button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredReports.map((report) => (
+                <MyFoundReportCard
+                  key={report.id}
+                  report={report}
+                  isActionLoading={actionLoadingId === report.id}
+                  onViewDetails={(id) => setSelectedDetailItemId(id)}
+                  onEdit={setEditingReport}
+                  onCancel={cancelReport}
+                  onUploadImage={uploadImage}
+                  onDeleteImage={deleteImage}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
 
       {editingReport && (
         <EditFoundItemModal

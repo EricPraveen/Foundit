@@ -97,12 +97,12 @@ export const UpdateUserStatusModal: React.FC<UpdateUserStatusModalProps> = ({
           </Alert>
         )}
 
-        <div className="rounded-lg bg-slate-50 p-3.5 border border-slate-200 text-sm">
-          <p className="font-medium text-slate-900">{user.fullName}</p>
-          <p className="text-xs text-slate-500 font-mono">{user.email}</p>
+        <div className="rounded-lg bg-[var(--bg-secondary)]/70 p-3.5 border border-[var(--border-subtle)] text-sm">
+          <p className="font-medium text-[var(--text-primary)]">{user.fullName}</p>
+          <p className="text-xs text-[var(--text-secondary)] font-mono">{user.email}</p>
           <div className="mt-2 flex items-center gap-2 text-xs">
-            <span className="text-slate-500">Current Role:</span>
-            <span className="font-semibold text-slate-800">{user.role}</span>
+            <span className="text-[var(--text-secondary)]">Current Role:</span>
+            <span className="font-semibold text-[var(--text-primary)]">{user.role}</span>
           </div>
         </div>
 
@@ -114,14 +114,14 @@ export const UpdateUserStatusModal: React.FC<UpdateUserStatusModalProps> = ({
         )}
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Target Status <span className="text-rose-500">*</span>
           </label>
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value as UserStatus)}
             disabled={isPending}
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600 disabled:bg-slate-100"
+            className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600 disabled:bg-slate-100"
           >
             <option value="ACTIVE">ACTIVE</option>
             <option value="INACTIVE">INACTIVE</option>
@@ -130,7 +130,7 @@ export const UpdateUserStatusModal: React.FC<UpdateUserStatusModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Administrative Reason (Optional)
           </label>
           <textarea
@@ -139,11 +139,11 @@ export const UpdateUserStatusModal: React.FC<UpdateUserStatusModalProps> = ({
             rows={2}
             disabled={isPending}
             placeholder="e.g. Requested account hold, graduation deactivation, disciplinary suspension..."
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600 disabled:bg-slate-100"
+            className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:border-campus-600 focus:outline-none focus:ring-1 focus:ring-campus-600 disabled:bg-slate-100"
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"

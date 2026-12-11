@@ -36,7 +36,7 @@ export const AdminUserDetailPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to={ROUTES.ADMIN.USERS}
-          className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
           Back to User Governance
@@ -51,17 +51,17 @@ export const AdminUserDetailPage: React.FC = () => {
 
       {isLoading ? (
         <div className="space-y-4">
-          <div className="h-32 bg-slate-100 rounded-lg animate-pulse" />
-          <div className="h-64 bg-slate-100 rounded-lg animate-pulse" />
+          <div className="h-32 bg-[var(--bg-secondary)] rounded-lg animate-pulse" />
+          <div className="h-64 bg-[var(--bg-secondary)] rounded-lg animate-pulse" />
         </div>
       ) : user ? (
         <div className="space-y-6">
           {/* Header Card */}
-          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="flex items-center gap-3">
-                  <h1 className="text-2xl font-bold text-slate-900">{user.fullName}</h1>
+                  <h1 className="text-2xl font-bold text-[var(--text-primary)]">{user.fullName}</h1>
                   <Badge variant={user.role === 'SUPER_ADMIN' ? 'danger' : user.role === 'SECURITY_OFFICER' ? 'info' : 'default'}>
                     {user.role}
                   </Badge>
@@ -69,7 +69,7 @@ export const AdminUserDetailPage: React.FC = () => {
                     {user.status}
                   </Badge>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-slate-500">
+                <div className="mt-1 flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
                   <span className="flex items-center gap-1 font-mono">
                     <Mail className="h-3.5 w-3.5" />
                     {user.email}
@@ -111,67 +111,67 @@ export const AdminUserDetailPage: React.FC = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3.5 text-sm">
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs text-slate-500">Account ID</span>
-                  <span className="font-mono text-xs text-slate-700">{user.id}</span>
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                  <span className="text-xs text-[var(--text-secondary)]">Account ID</span>
+                  <span className="font-mono text-xs text-[var(--text-primary)]">{user.id}</span>
                 </div>
 
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs text-slate-500">University Email</span>
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                  <span className="text-xs text-[var(--text-secondary)]">University Email</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-xs font-medium text-slate-900">
+                    <span className="font-mono text-xs font-medium text-[var(--text-primary)]">
                       {user.email}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs text-slate-500">Student Index Number</span>
-                  <span className="font-mono text-xs font-medium text-slate-900">
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                  <span className="text-xs text-[var(--text-secondary)]">Student Index Number</span>
+                  <span className="font-mono text-xs font-medium text-[var(--text-primary)]">
                     {user.indexNumber || 'Not configured'}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                  <span className="text-xs text-slate-500">Contact Phone</span>
-                  <span className="text-xs font-mono text-slate-700">
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                  <span className="text-xs text-[var(--text-secondary)]">Contact Phone</span>
+                  <span className="text-xs font-mono text-[var(--text-primary)]">
                     {user.phoneNumber || 'Not provided'}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">Last Profile Update</span>
-                  <span className="text-xs text-slate-700">{formatDate(user.updatedAt)}</span>
+                  <span className="text-xs text-[var(--text-secondary)]">Last Profile Update</span>
+                  <span className="text-xs text-[var(--text-primary)]">{formatDate(user.updatedAt)}</span>
                 </div>
               </CardContent>
             </Card>
 
             {user.role === 'SECURITY_OFFICER' ? (
-              <Card className="border-blue-200">
+              <Card className="border-blue-200 dark:border-blue-800/60">
                 <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2 text-blue-900">
+                  <CardTitle className="text-base flex items-center gap-2 text-blue-900 dark:text-blue-200">
                     <Shield className="h-4 w-4 text-blue-600" />
                     Security Officer Desk Profile
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3.5 text-sm">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <span className="text-xs text-slate-500">Officer Badge Number</span>
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                    <span className="text-xs text-[var(--text-secondary)]">Officer Badge Number</span>
                     <span className="font-mono text-xs font-semibold text-blue-700">
                       {user.badgeNumber || 'Unassigned'}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <span className="text-xs text-slate-500">Assigned Office</span>
-                    <span className="font-medium text-xs text-slate-900">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                    <span className="text-xs text-[var(--text-secondary)]">Assigned Office</span>
+                    <span className="font-medium text-xs text-[var(--text-primary)]">
                       {user.securityOfficeName || 'Central Security Office'}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-slate-500">Operational Desk Role</span>
-                    <span className="text-xs text-slate-700">
+                    <span className="text-xs text-[var(--text-secondary)]">Operational Desk Role</span>
+                    <span className="text-xs text-[var(--text-primary)]">
                       Authorized for item receipt, claims review, and collections.
                     </span>
                   </div>
@@ -181,11 +181,11 @@ export const AdminUserDetailPage: React.FC = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
-                    <FileBadge className="h-4 w-4 text-slate-500" />
+                    <FileBadge className="h-4 w-4 text-[var(--text-secondary)]" />
                     Role Privileges
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-2.5 text-xs text-slate-600">
+                <CardContent className="space-y-2.5 text-xs text-[var(--text-secondary)]">
                   {user.role === 'SUPER_ADMIN' ? (
                     <p>
                       Super Administrator accounts maintain full administrative governance over

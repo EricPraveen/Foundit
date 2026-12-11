@@ -265,10 +265,10 @@ export const OfficerDashboardPage: React.FC = () => {
                 <Card hoverable className="h-full group-hover:border-campus-400 transition-colors">
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-800">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 text-amber-800 dark:text-amber-300">
                         <ShieldAlert className="h-5 w-5" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-campus-900 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] group-hover:text-campus-900 transition-colors" />
                     </div>
                     <CardTitle className="text-base mt-2">Physical Handover Verification</CardTitle>
                     <CardDescription>
@@ -285,7 +285,7 @@ export const OfficerDashboardPage: React.FC = () => {
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-sky-800">
                         <ClipboardCheck className="h-5 w-5" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-campus-900 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] group-hover:text-campus-900 transition-colors" />
                     </div>
                     <CardTitle className="text-base mt-2">Ownership Claims Review</CardTitle>
                     <CardDescription>
@@ -302,7 +302,7 @@ export const OfficerDashboardPage: React.FC = () => {
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 text-purple-800">
                         <PackageCheck className="h-5 w-5" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-campus-900 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] group-hover:text-campus-900 transition-colors" />
                     </div>
                     <CardTitle className="text-base mt-2">Pending Physical Collections</CardTitle>
                     <CardDescription>
@@ -319,7 +319,7 @@ export const OfficerDashboardPage: React.FC = () => {
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-rose-100 text-rose-800">
                         <FileQuestion className="h-5 w-5" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-campus-900 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] group-hover:text-campus-900 transition-colors" />
                     </div>
                     <CardTitle className="text-base mt-2">Private Lost Reports</CardTitle>
                     <CardDescription>
@@ -336,7 +336,7 @@ export const OfficerDashboardPage: React.FC = () => {
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
                         <Layers className="h-5 w-4" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-campus-900 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] group-hover:text-campus-900 transition-colors" />
                     </div>
                     <CardTitle className="text-base mt-2">Custody Inventory</CardTitle>
                     <CardDescription>
@@ -350,10 +350,10 @@ export const OfficerDashboardPage: React.FC = () => {
                 <Card hoverable className="h-full group-hover:border-campus-400 transition-colors">
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-800">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)]">
                         <Archive className="h-5 w-5" />
                       </div>
-                      <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-campus-900 transition-colors" />
+                      <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] group-hover:text-campus-900 transition-colors" />
                     </div>
                     <CardTitle className="text-base mt-2">Returned Items History</CardTitle>
                     <CardDescription>

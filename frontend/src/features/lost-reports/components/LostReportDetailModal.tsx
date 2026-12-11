@@ -13,6 +13,7 @@ import {
 import { Modal } from '@/components/ui/Modal';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
 import type { LostReportResponse, LostReportStatus } from '../types';
 
 export interface LostReportDetailModalProps {
@@ -114,7 +115,7 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
           <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center">
             {activeImage ? (
               <img
-                src={activeImage.publicUrl}
+                src={resolveImageUrl(activeImage.publicUrl)}
                 alt={report.title}
                 className="h-full w-full object-contain"
               />
@@ -141,7 +142,7 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
                   }`}
                 >
                   <img
-                    src={img.publicUrl}
+                    src={resolveImageUrl(img.publicUrl)}
                     alt={`Thumbnail ${idx + 1}`}
                     className="h-14 w-14 object-cover"
                   />

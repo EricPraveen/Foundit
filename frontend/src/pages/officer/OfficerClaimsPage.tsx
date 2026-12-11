@@ -118,7 +118,7 @@ export const OfficerClaimsPage: React.FC = () => {
       )}
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-200 mb-6 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] mb-6 pb-2 overflow-x-auto">
         {(['ALL', 'PENDING', 'APPROVED', 'COMPLETED', 'REJECTED'] as const).map((status) => {
           const isActive = statusFilter === status;
           return (
@@ -129,7 +129,7 @@ export const OfficerClaimsPage: React.FC = () => {
               className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
                 isActive
                   ? 'bg-campus-900 text-white'
-                  : 'text-slate-600 hover:bg-slate-100'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
               }`}
             >
               {status === 'ALL'
@@ -153,50 +153,50 @@ export const OfficerClaimsPage: React.FC = () => {
         </div>
       ) : claims.length === 0 ? (
         <EmptyState
-          icon={<ClipboardCheck className="h-8 w-8 text-slate-400" />}
+          icon={<ClipboardCheck className="h-8 w-8 text-[var(--text-secondary)]" />}
           title="No Claims Found"
           description="No ownership claims match the selected status filter."
         />
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-sm overflow-hidden">
             {claims.map((claim) => (
               <div
                 key={claim.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center flex-wrap gap-2">
-                    <span className="font-semibold text-slate-900 text-base">
+                    <span className="font-semibold text-[var(--text-primary)] text-base">
                       {claim.foundItemTitle}
                     </span>
                     {getStatusBadge(claim.status)}
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-xs text-[var(--text-secondary)] font-mono">
                       Claim #{claim.id.substring(0, 8)}
                     </span>
                   </div>
 
-                  <p className="text-sm text-slate-600 line-clamp-2">
+                  <p className="text-sm text-[var(--text-secondary)] line-clamp-2">
                     {claim.ownershipDescription}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-[var(--text-secondary)]">
                     <div>
-                      <span className="font-medium text-slate-700">Claimant: </span>
-                      <span className="font-semibold text-slate-800">{claim.claimant.fullName}</span>
-                      <span className="text-slate-500"> ({claim.claimant.email})</span>
+                      <span className="font-medium text-[var(--text-primary)]">Claimant: </span>
+                      <span className="font-semibold text-[var(--text-primary)]">{claim.claimant.fullName}</span>
+                      <span className="text-[var(--text-secondary)]"> ({claim.claimant.email})</span>
                     </div>
                     <div>
-                      <span className="font-medium text-slate-700">Index Number: </span>
-                      <span className="font-mono font-medium text-slate-900">{claim.claimant.indexNumber}</span>
+                      <span className="font-medium text-[var(--text-primary)]">Index Number: </span>
+                      <span className="font-mono font-medium text-[var(--text-primary)]">{claim.claimant.indexNumber}</span>
                     </div>
                     <div>
-                      <span className="font-medium text-slate-700">Submitted: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Submitted: </span>
                       <span>{new Date(claim.submittedAt).toLocaleString()}</span>
                     </div>
                     {claim.evidence && (
                       <div>
-                        <span className="font-medium text-slate-700">Evidence files: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Evidence files: </span>
                         <span>{claim.evidence.length} file(s) attached</span>
                       </div>
                     )}
@@ -258,7 +258,7 @@ export const OfficerClaimsPage: React.FC = () => {
           {/* Pagination */}
           {pageData && totalPages > 1 && (
             <div className="flex items-center justify-between pt-4">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)]">
                 Page {page + 1} of {totalPages} ({pageData.totalElements} total claims)
               </span>
               <div className="flex items-center gap-2">

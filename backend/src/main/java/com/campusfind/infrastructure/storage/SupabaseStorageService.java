@@ -30,10 +30,7 @@ public class SupabaseStorageService implements StorageService {
     public StoredFile upload(String bucket, String path, byte[] bytes, String contentType) {
         String uploadEndpoint = String.format("%s/storage/v1/object/%s/%s", supabaseUrl, bucket, path);
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(uploadEndpoint))
-                    .header("Authorization", "Bearer " + serviceRoleKey)
-                    .header("apikey", serviceRoleKey)
+            HttpRequest request = authorizedRequestBuilder(uploadEndpoint)
                     .header("Content-Type", contentType)
                     .header("x-upsert", "true")
                     .POST(HttpRequest.BodyPublishers.ofByteArray(bytes))
@@ -58,10 +55,7 @@ public class SupabaseStorageService implements StorageService {
     public void delete(String bucket, String path) {
         String deleteEndpoint = String.format("%s/storage/v1/object/%s/%s", supabaseUrl, bucket, path);
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(deleteEndpoint))
-                    .header("Authorization", "Bearer " + serviceRoleKey)
-                    .header("apikey", serviceRoleKey)
+            HttpRequest request = authorizedRequestBuilder(deleteEndpoint)
                     .DELETE()
                     .timeout(Duration.ofSeconds(10))
                     .build();
@@ -76,10 +70,7 @@ public class SupabaseStorageService implements StorageService {
     public byte[] download(String bucket, String path) {
         String downloadEndpoint = String.format("%s/storage/v1/object/%s/%s", supabaseUrl, bucket, path);
         try {
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(downloadEndpoint))
-                    .header("Authorization", "Bearer " + serviceRoleKey)
-                    .header("apikey", serviceRoleKey)
+            HttpRequest request = authorizedRequestBuilder(downloadEndpoint)
                     .GET()
                     .timeout(Duration.ofSeconds(15))
                     .build();
@@ -99,5 +90,17 @@ public class SupabaseStorageService implements StorageService {
     @Override
     public String getPublicUrl(String bucket, String path) {
         return String.format("%s/storage/v1/object/public/%s/%s", supabaseUrl, bucket, path);
+    }
+
+    private HttpRequest.Builder authorizedRequestBuilder(String endpoint) {
+        HttpRequest.Builder builder = HttpRequest.newBuilder()
+                .uri(URI.create(endpoint))
+                .header("apikey", serviceRoleKey);
+
+        // Legacy JWT service_role keys require Authorization Bearer, whereas sb_secret_ keys are not JWTs.
+        if (serviceRoleKey != null && !serviceRoleKey.startsWith("sb_secret_")) {
+            builder.header("Authorization", "Bearer " + serviceRoleKey);
+        }
+        return builder;
     }
 }

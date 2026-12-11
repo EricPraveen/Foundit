@@ -84,17 +84,19 @@ describe('Application Layouts', () => {
       expect(screen.getByText('student@uom.lk')).toBeInTheDocument();
       expect(screen.getByText('Student')).toBeInTheDocument();
 
-      // Student Navigation links
+      // Student Navigation links (consolidated Found Items & Lost Items)
       expect(screen.getByText('Dashboard')).toBeInTheDocument();
-      expect(screen.getByText('Report Found Item')).toBeInTheDocument();
-      expect(screen.getByText('My Found Reports')).toBeInTheDocument();
-      expect(screen.getByText('Report Lost Item')).toBeInTheDocument();
-      expect(screen.getByText('My Lost Items')).toBeInTheDocument();
+      expect(screen.getByText('Found Items')).toBeInTheDocument();
+      expect(screen.getByText('Lost Items')).toBeInTheDocument();
       expect(screen.getByText('Browse Lost Items')).toBeInTheDocument();
       expect(screen.getByText('Potential Matches')).toBeInTheDocument();
       expect(screen.getByText('My Claims')).toBeInTheDocument();
       expect(screen.getByText('Notifications')).toBeInTheDocument();
       expect(screen.getByText('Profile')).toBeInTheDocument();
+      expect(screen.queryByText('Report Found Item')).not.toBeInTheDocument();
+      expect(screen.queryByText('My Found Reports')).not.toBeInTheDocument();
+      expect(screen.queryByText('Report Lost Item')).not.toBeInTheDocument();
+      expect(screen.queryByText('My Lost Items')).not.toBeInTheDocument();
       expect(screen.queryByText('Browse Found Items')).not.toBeInTheDocument();
 
       // Officer/Admin groups shouldn't be rendered for a Student
@@ -121,6 +123,9 @@ describe('Application Layouts', () => {
       expect(screen.getByText('Officer Smith')).toBeInTheDocument();
       expect(screen.getByText('Security Officer')).toBeInTheDocument();
       expect(screen.getByText('Security Office')).toBeInTheDocument();
+      expect(screen.queryByText('Student Portal')).not.toBeInTheDocument();
+      expect(screen.queryByText('Browse Lost Items')).not.toBeInTheDocument();
+      expect(screen.queryByText('System Admin')).not.toBeInTheDocument();
       expect(screen.getByText('Officer Dashboard')).toBeInTheDocument();
       expect(screen.getByText('Pending Handovers')).toBeInTheDocument();
       expect(screen.getByText('Found Items')).toBeInTheDocument();
@@ -128,6 +133,8 @@ describe('Application Layouts', () => {
       expect(screen.getByText('Claims Review')).toBeInTheDocument();
       expect(screen.getByText('Pending Collections')).toBeInTheDocument();
       expect(screen.getByText('Returned Items')).toBeInTheDocument();
+      expect(screen.getByText('Notifications')).toBeInTheDocument();
+      expect(screen.getByText('Profile')).toBeInTheDocument();
     });
 
     it('renders admin navigation links for Super Admin user', () => {
@@ -149,10 +156,15 @@ describe('Application Layouts', () => {
       expect(screen.getByText('Super Administrator')).toBeInTheDocument();
       expect(screen.getByText('System Admin')).toBeInTheDocument();
       expect(screen.getByText('Super Admin')).toBeInTheDocument();
+      expect(screen.queryByText('Student Portal')).not.toBeInTheDocument();
+      expect(screen.queryByText('Browse Lost Items')).not.toBeInTheDocument();
+      expect(screen.queryByText('Security Office')).not.toBeInTheDocument();
       expect(screen.getByText('User Governance')).toBeInTheDocument();
       expect(screen.getByText('Reputation Rules')).toBeInTheDocument();
       expect(screen.getByText('System Audit Logs')).toBeInTheDocument();
       expect(screen.getByText('System Configuration')).toBeInTheDocument();
+      expect(screen.getByText('Notifications')).toBeInTheDocument();
+      expect(screen.getByText('Profile')).toBeInTheDocument();
     });
   });
 });

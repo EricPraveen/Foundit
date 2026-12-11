@@ -39,12 +39,12 @@ export const OfficerReturnedItemsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Returned Items & Collection History
             </h1>
             <Badge variant="success">Completed Lifecycle</Badge>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[var(--text-secondary)]">
             Historical log of items physically handed over to verified claimants with recorded collection receipts and reputation awards.
           </p>
         </div>
@@ -76,49 +76,49 @@ export const OfficerReturnedItemsPage: React.FC = () => {
         </div>
       ) : items.length === 0 ? (
         <EmptyState
-          icon={<Archive className="h-8 w-8 text-slate-400" />}
+          icon={<Archive className="h-8 w-8 text-[var(--text-secondary)]" />}
           title="No Returned Items Yet"
           description="Items whose physical collection has been confirmed by officers will appear in this historical register."
         />
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-sm overflow-hidden">
             {items.map((item) => (
               <div
                 key={item.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center flex-wrap gap-2">
-                    <span className="font-semibold text-slate-900 text-base">
+                    <span className="font-semibold text-[var(--text-primary)] text-base">
                       {item.title}
                     </span>
                     <Badge variant="success">RETURNED</Badge>
                     <Badge variant="outline">{item.categoryName}</Badge>
                   </div>
 
-                  <p className="text-sm text-slate-600 line-clamp-2">
+                  <p className="text-sm text-[var(--text-secondary)] line-clamp-2">
                     {item.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-[var(--text-secondary)]">
                     <div>
-                      <span className="font-medium text-slate-700">Location: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Location: </span>
                       <span>{item.locationName}</span>
                     </div>
                     <div>
-                      <span className="font-medium text-slate-700">Returned Date: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Returned Date: </span>
                       <span>{new Date(item.updatedAt).toLocaleDateString()}</span>
                     </div>
                     {item.finderName && (
                       <div>
-                        <span className="font-medium text-slate-700">Reported By: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Reported By: </span>
                         <span>{item.finderName}</span>
                       </div>
                     )}
                     {item.receivingOfficerName && (
                       <div>
-                        <span className="font-medium text-slate-700">Receiving Officer: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Receiving Officer: </span>
                         <span>{item.receivingOfficerName}</span>
                       </div>
                     )}
@@ -153,7 +153,7 @@ export const OfficerReturnedItemsPage: React.FC = () => {
           {/* Pagination */}
           {pageData && totalPages > 1 && (
             <div className="flex items-center justify-between pt-4">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)]">
                 Page {page + 1} of {totalPages} ({pageData.totalElements} total returned items)
               </span>
               <div className="flex items-center gap-2">

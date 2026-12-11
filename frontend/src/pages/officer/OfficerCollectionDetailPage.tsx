@@ -134,7 +134,7 @@ export const OfficerCollectionDetailPage: React.FC = () => {
       <div className="mb-4">
         <Link
           to={ROUTES.OFFICER.COLLECTIONS}
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Pending Collections</span>
@@ -145,44 +145,44 @@ export const OfficerCollectionDetailPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Physical Item Handover & Collection
             </h1>
             <Badge variant={isCompleted ? 'success' : 'info'}>
               {isCompleted ? 'COMPLETED' : 'PENDING COLLECTION'}
             </Badge>
           </div>
-          <p className="text-sm text-slate-500">
-            Item: <span className="font-semibold text-slate-800">{claim.foundItemTitle}</span> &bull; Central Security Office Custody Safe
+          <p className="text-sm text-[var(--text-secondary)]">
+            Item: <span className="font-semibold text-[var(--text-primary)]">{claim.foundItemTitle}</span> &bull; Central Security Office Custody Safe
           </p>
         </div>
       </div>
 
       {/* Result Card if Collection Confirmed */}
       {collectionResult && (
-        <Card className="mb-6 border-emerald-200 bg-emerald-50/50">
+        <Card className="mb-6 border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                <CardTitle className="text-base text-emerald-950">
+                <CardTitle className="text-base text-emerald-950 dark:text-emerald-200">
                   Item Physically Collected and Reunited
                 </CardTitle>
               </div>
               <Badge variant="success">RETURNED</Badge>
             </div>
           </CardHeader>
-          <CardContent className="space-y-3 text-sm text-emerald-900">
+          <CardContent className="space-y-3 text-sm text-emerald-900 dark:text-emerald-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <span className="text-xs text-emerald-700 block">Claimant</span>
-                <span className="font-semibold text-emerald-950">
+                <span className="font-semibold text-emerald-950 dark:text-emerald-200">
                   {collectionResult.claimantName} ({collectionResult.claimantEmail})
                 </span>
               </div>
               <div>
                 <span className="text-xs text-emerald-700 block">Confirming Officer</span>
-                <span className="font-semibold text-emerald-950">
+                <span className="font-semibold text-emerald-950 dark:text-emerald-200">
                   {collectionResult.confirmingOfficerName}
                 </span>
               </div>
@@ -197,7 +197,7 @@ export const OfficerCollectionDetailPage: React.FC = () => {
             </div>
 
             {collectionResult.linkedLostReportId && (
-              <div className="pt-2 border-t border-emerald-200">
+              <div className="pt-2 border-t border-emerald-200 dark:border-emerald-800/60">
                 <span className="text-xs text-emerald-700 block">Linked Lost Report</span>
                 <span className="font-mono text-xs">
                   {collectionResult.linkedLostReportId} (Status: {collectionResult.lostReportStatus})
@@ -206,7 +206,7 @@ export const OfficerCollectionDetailPage: React.FC = () => {
             )}
 
             {collectionResult.officerNotes && (
-              <div className="pt-2 border-t border-emerald-200 text-xs">
+              <div className="pt-2 border-t border-emerald-200 dark:border-emerald-800/60 text-xs">
                 <span className="font-semibold block">Officer Notes:</span>
                 <p>"{collectionResult.officerNotes}"</p>
               </div>
@@ -248,9 +248,9 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                       {idVerified ? (
                         <CheckSquare className="h-5 w-5 text-campus-900 shrink-0 mt-0.5" />
                       ) : (
-                        <Square className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
+                        <Square className="h-5 w-5 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                       )}
-                      <span className="text-sm text-slate-800">
+                      <span className="text-sm text-[var(--text-primary)]">
                         <strong>1. Claimant ID Check:</strong> I have physically examined the student's <strong>University Student ID Card</strong> and verified that the Index Number matches <strong>{claim.claimant.indexNumber}</strong>.
                       </span>
                     </label>
@@ -265,16 +265,16 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                       {itemHandedOver ? (
                         <CheckSquare className="h-5 w-5 text-campus-900 shrink-0 mt-0.5" />
                       ) : (
-                        <Square className="h-5 w-5 text-slate-400 shrink-0 mt-0.5" />
+                        <Square className="h-5 w-5 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                       )}
-                      <span className="text-sm text-slate-800">
+                      <span className="text-sm text-[var(--text-primary)]">
                         <strong>2. Item Handover:</strong> The physical item has been taken out from the Central Security Office safe and handed to the verified student.
                       </span>
                     </label>
                   </div>
 
                   <div>
-                    <label htmlFor="officerNotes" className="block text-sm font-medium text-slate-700 mb-1">
+                    <label htmlFor="officerNotes" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
                       Officer Custody Notes (Optional)
                     </label>
                     <textarea
@@ -284,12 +284,12 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                       value={officerNotes}
                       onChange={(e) => setOfficerNotes(e.target.value)}
                       placeholder="e.g. Student inspected item condition and signed Central Office logbook #102."
-                      className="w-full rounded-md border border-slate-300 p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+                      className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="linkedLostReportId" className="block text-sm font-medium text-slate-700 mb-1">
+                    <label htmlFor="linkedLostReportId" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
                       Claimant's Lost Report ID (Optional)
                     </label>
                     <input
@@ -298,14 +298,14 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                       value={linkedLostReportId}
                       onChange={(e) => setLinkedLostReportId(e.target.value)}
                       placeholder="UUID of claimant's matching private lost report (if known)"
-                      className="w-full rounded-md border border-slate-300 p-2.5 text-sm font-mono text-xs focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+                      className="w-full rounded-md border border-[var(--border-subtle)] p-2.5 text-sm font-mono text-xs focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
                     />
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       If provided, the claimant's matching private lost report will automatically transition to RECOVERED.
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-200 flex justify-end">
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex justify-end">
                     <Button
                       type="submit"
                       variant="primary"
@@ -328,40 +328,40 @@ export const OfficerCollectionDetailPage: React.FC = () => {
 
         {/* Right Column: Claimant and Item Summary */}
         <div className="space-y-6">
-          <Card className="border-amber-200">
+          <Card className="border-amber-200 dark:border-amber-800/60">
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
-                <User className="h-4 w-4 text-slate-700" />
+                <User className="h-4 w-4 text-[var(--text-primary)]" />
                 <CardTitle className="text-base">Claimant Verification Data</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div>
-                <span className="text-xs text-slate-500 block">Full Name</span>
-                <span className="font-semibold text-slate-900">{claim.claimant.fullName}</span>
+                <span className="text-xs text-[var(--text-secondary)] block">Full Name</span>
+                <span className="font-semibold text-[var(--text-primary)]">{claim.claimant.fullName}</span>
               </div>
 
               <div>
-                <span className="text-xs text-slate-500 block">Expected University Index Number</span>
-                <span className="font-mono font-bold text-slate-900 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-xs inline-block">
+                <span className="text-xs text-[var(--text-secondary)] block">Expected University Index Number</span>
+                <span className="font-mono font-bold text-[var(--text-primary)] bg-amber-50/70 dark:bg-amber-950/30 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/60 text-xs inline-block">
                   {claim.claimant.indexNumber}
                 </span>
               </div>
 
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-slate-400" />
+                <Mail className="h-4 w-4 text-[var(--text-secondary)]" />
                 <div>
-                  <span className="text-xs text-slate-500 block">Email Address</span>
-                  <span className="text-slate-800">{claim.claimant.email}</span>
+                  <span className="text-xs text-[var(--text-secondary)] block">Email Address</span>
+                  <span className="text-[var(--text-primary)]">{claim.claimant.email}</span>
                 </div>
               </div>
 
               {claim.claimant.phoneNumber && (
                 <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-slate-400" />
+                  <Phone className="h-4 w-4 text-[var(--text-secondary)]" />
                   <div>
-                    <span className="text-xs text-slate-500 block">Contact Phone</span>
-                    <span className="text-slate-800">{claim.claimant.phoneNumber}</span>
+                    <span className="text-xs text-[var(--text-secondary)] block">Contact Phone</span>
+                    <span className="text-[var(--text-primary)]">{claim.claimant.phoneNumber}</span>
                   </div>
                 </div>
               )}
@@ -374,12 +374,12 @@ export const OfficerCollectionDetailPage: React.FC = () => {
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               <div>
-                <span className="text-xs text-slate-500 block">Item Title</span>
-                <span className="font-semibold text-slate-900">{claim.foundItemTitle}</span>
+                <span className="text-xs text-[var(--text-secondary)] block">Item Title</span>
+                <span className="font-semibold text-[var(--text-primary)]">{claim.foundItemTitle}</span>
               </div>
-              <div className="pt-2 border-t border-slate-100">
-                <span className="text-xs text-slate-500 block">Designated Custody Office</span>
-                <span className="font-medium text-slate-800">
+              <div className="pt-2 border-t border-[var(--border-subtle)]">
+                <span className="text-xs text-[var(--text-secondary)] block">Designated Custody Office</span>
+                <span className="font-medium text-[var(--text-primary)]">
                   {claim.designatedSecurityOfficeName}
                 </span>
               </div>

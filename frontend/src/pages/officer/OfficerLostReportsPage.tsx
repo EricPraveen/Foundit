@@ -85,12 +85,12 @@ export const OfficerLostReportsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
               Private Lost Reports Desk
             </h1>
             <Badge variant="warning">Private Records</Badge>
           </div>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[var(--text-secondary)]">
             Confidential student lost item reports submitted within the Central Security Office scope.
           </p>
         </div>
@@ -141,13 +141,13 @@ export const OfficerLostReportsPage: React.FC = () => {
         <CardContent className="p-4 space-y-3">
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search lost reports by title or description..."
-                className="w-full rounded-md border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+                className="w-full rounded-md border border-[var(--border-subtle)] pl-9 pr-3 py-2 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
               />
             </div>
             <Button type="submit" variant="primary" size="md">
@@ -169,16 +169,16 @@ export const OfficerLostReportsPage: React.FC = () => {
           </form>
 
           {/* Filters Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
             {/* Status Filter */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Status</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Status</label>
               <select
                 value={statusFilter}
                 onChange={(e) =>
                   setStatusFilter(e.target.value as 'ALL' | LostReportStatus)
                 }
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="ACTIVE">ACTIVE (Under Investigation)</option>
@@ -190,11 +190,11 @@ export const OfficerLostReportsPage: React.FC = () => {
 
             {/* Category Filter */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Category</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Category</label>
               <select
                 value={categoryId || ''}
                 onChange={(e) => setCategoryId(e.target.value || undefined)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="">All Categories</option>
                 {categories.map((cat) => (
@@ -207,11 +207,11 @@ export const OfficerLostReportsPage: React.FC = () => {
 
             {/* Location Filter */}
             <div>
-              <label className="font-medium text-slate-600 block mb-1">Location</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Location</label>
               <select
                 value={locationId || ''}
                 onChange={(e) => setLocationId(e.target.value || undefined)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs bg-white text-slate-800"
+                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
                 <option value="">All Locations</option>
                 {locations.map((loc) => (
@@ -232,44 +232,44 @@ export const OfficerLostReportsPage: React.FC = () => {
         </div>
       ) : reports.length === 0 ? (
         <EmptyState
-          icon={<FileQuestion className="h-8 w-8 text-slate-400" />}
+          icon={<FileQuestion className="h-8 w-8 text-[var(--text-secondary)]" />}
           title="No Lost Reports Found"
           description="No lost reports match your active search filters."
         />
       ) : (
         <div className="space-y-4">
-          <div className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-sm overflow-hidden">
             {reports.map((report) => (
               <div
                 key={report.id}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--bg-secondary)] transition-colors"
               >
                 <div className="space-y-2 flex-1">
                   <div className="flex items-center flex-wrap gap-2">
-                    <span className="font-semibold text-slate-900 text-base">
+                    <span className="font-semibold text-[var(--text-primary)] text-base">
                       {report.title}
                     </span>
                     {getStatusBadge(report.status)}
                     <Badge variant="outline">{report.category.name}</Badge>
                   </div>
 
-                  <p className="text-sm text-slate-600 line-clamp-2">
+                  <p className="text-sm text-[var(--text-secondary)] line-clamp-2">
                     {report.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-500">
+                  <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-[var(--text-secondary)]">
                     <div>
-                      <span className="font-medium text-slate-700">Lost At: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Lost At: </span>
                       <span>{report.location.name}</span>
                       {report.specificLocation && <span> ({report.specificLocation})</span>}
                     </div>
                     <div>
-                      <span className="font-medium text-slate-700">Date Lost: </span>
+                      <span className="font-medium text-[var(--text-primary)]">Date Lost: </span>
                       <span>{new Date(report.lostAt).toLocaleDateString()}</span>
                     </div>
                     {report.studentContact && (
                       <div>
-                        <span className="font-medium text-slate-700">Reporting Student: </span>
+                        <span className="font-medium text-[var(--text-primary)]">Reporting Student: </span>
                         <span>
                           {report.studentContact.fullName} ({report.studentContact.email})
                         </span>
@@ -330,7 +330,7 @@ export const OfficerLostReportsPage: React.FC = () => {
           {/* Pagination */}
           {pageData && totalPages > 1 && (
             <div className="flex items-center justify-between pt-4">
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-[var(--text-secondary)]">
                 Page {page + 1} of {totalPages} ({pageData.totalElements} total filings)
               </span>
               <div className="flex items-center gap-2">

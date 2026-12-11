@@ -103,17 +103,17 @@ export const UpdateReputationRuleModal: React.FC<UpdateReputationRuleModalProps>
           </Alert>
         )}
 
-        <div className="rounded-lg bg-slate-50 p-3.5 border border-slate-200 text-sm">
+        <div className="rounded-lg bg-[var(--bg-secondary)]/70 p-3.5 border border-[var(--border-subtle)] text-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Target Category
             </span>
-            <span className="font-semibold text-slate-900">
+            <span className="font-semibold text-[var(--text-primary)]">
               {rule.categoryName || 'Global Rule'}
             </span>
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Lifecycle Event
             </span>
             <span className="text-xs font-medium text-campus-700 bg-campus-50 px-2 py-0.5 rounded border border-campus-200">
@@ -123,7 +123,7 @@ export const UpdateReputationRuleModal: React.FC<UpdateReputationRuleModalProps>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Points Awarded <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -134,7 +134,7 @@ export const UpdateReputationRuleModal: React.FC<UpdateReputationRuleModalProps>
             disabled={isPending}
             required
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Points awarded into the append-only reputation ledger upon successful event
             verification. Must be non-negative.
           </p>
@@ -147,14 +147,14 @@ export const UpdateReputationRuleModal: React.FC<UpdateReputationRuleModalProps>
             checked={active}
             onChange={(e) => setActive(e.target.checked)}
             disabled={isPending}
-            className="h-4 w-4 rounded border-slate-300 text-campus-600 focus:ring-campus-500"
+            className="h-4 w-4 rounded border-[var(--border-subtle)] text-campus-600 focus:ring-campus-500"
           />
-          <label htmlFor="rule-active-toggle" className="text-sm font-medium text-slate-700">
+          <label htmlFor="rule-active-toggle" className="text-sm font-medium text-[var(--text-primary)]">
             Rule is active and currently awarding points
           </label>
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"

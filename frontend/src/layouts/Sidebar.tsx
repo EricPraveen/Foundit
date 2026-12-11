@@ -2,9 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
-  PackagePlus,
   PackageSearch,
-  FilePlus2,
   FileQuestion,
   Search,
   Sparkles,
@@ -46,10 +44,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   const studentItems: NavItem[] = [
     { label: 'Dashboard', to: ROUTES.APP.DASHBOARD, icon: <LayoutDashboard className="h-4 w-4" />, end: true },
-    { label: 'Report Found Item', to: ROUTES.APP.REPORT_FOUND, icon: <PackagePlus className="h-4 w-4" />, end: true },
-    { label: 'My Found Reports', to: ROUTES.APP.MY_FOUND_REPORTS, icon: <PackageSearch className="h-4 w-4" />, end: true },
-    { label: 'Report Lost Item', to: ROUTES.APP.REPORT_LOST, icon: <FilePlus2 className="h-4 w-4" />, end: true },
-    { label: 'My Lost Items', to: ROUTES.APP.LOST_REPORTS, icon: <FileQuestion className="h-4 w-4" />, end: true },
+    { label: 'Found Items', to: ROUTES.APP.MY_FOUND_REPORTS, icon: <PackageSearch className="h-4 w-4" /> },
+    { label: 'Lost Items', to: ROUTES.APP.LOST_REPORTS, icon: <FileQuestion className="h-4 w-4" /> },
     { label: 'Browse Lost Items', to: ROUTES.APP.BROWSE_LOST_ITEMS, icon: <Search className="h-4 w-4" />, end: true },
     { label: 'Potential Matches', to: ROUTES.APP.MATCHES, icon: <Sparkles className="h-4 w-4" /> },
     { label: 'My Claims', to: ROUTES.APP.CLAIMS, icon: <ClipboardCheck className="h-4 w-4" /> },
@@ -77,6 +73,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { label: 'Unclaimed Item Policy', to: ROUTES.ADMIN.UNCLAIMED_POLICY, icon: <Settings className="h-4 w-4" /> },
     { label: 'System Audit Logs', to: ROUTES.ADMIN.AUDIT_LOGS, icon: <ScrollText className="h-4 w-4" /> },
     { label: 'System Configuration', to: ROUTES.ADMIN.SYSTEM_CONFIG, icon: <Settings className="h-4 w-4" /> },
+  ];
+
+  const accountItems: NavItem[] = [
+    { label: 'Notifications', to: ROUTES.APP.NOTIFICATIONS, icon: <Bell className="h-4 w-4" /> },
+    { label: 'Profile', to: ROUTES.APP.PROFILE, icon: <User className="h-4 w-4" /> },
   ];
 
   const renderNavGroup = (title: string, items: NavItem[]) => (
@@ -156,12 +157,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
         {/* Navigation Content */}
         <div className="flex-1 overflow-y-auto px-3 py-5 space-y-4 custom-scrollbar">
-          {renderNavGroup('Student Portal', studentItems)}
-
-          {role === 'SECURITY_OFFICER' &&
-            renderNavGroup('Security Office', officerItems)}
-
-          {role === 'SUPER_ADMIN' && renderNavGroup('System Admin', adminItems)}
+          {role === 'SECURITY_OFFICER' ? (
+            <>
+              {renderNavGroup('Security Office', officerItems)}
+              {renderNavGroup('Account', accountItems)}
+            </>
+          ) : role === 'SUPER_ADMIN' ? (
+            <>
+              {renderNavGroup('System Admin', adminItems)}
+              {renderNavGroup('Account', accountItems)}
+            </>
+          ) : (
+            renderNavGroup('Student Portal', studentItems)
+          )}
         </div>
 
         {/* Office & System Status Badge in Footer */}

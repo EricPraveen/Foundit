@@ -140,7 +140,7 @@ export const ProvisionOfficerModal: React.FC<ProvisionOfficerModalProps> = ({
         </Alert>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             University Email (@uom.lk) <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -154,7 +154,7 @@ export const ProvisionOfficerModal: React.FC<ProvisionOfficerModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Officer Full Name <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -168,7 +168,7 @@ export const ProvisionOfficerModal: React.FC<ProvisionOfficerModalProps> = ({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Temporary Password <span className="text-rose-500">*</span>
           </label>
           <Input
@@ -179,13 +179,13 @@ export const ProvisionOfficerModal: React.FC<ProvisionOfficerModalProps> = ({
             disabled={isPending}
             required
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Share this temporary password securely with the officer for first login.
           </p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
+          <label className="block text-sm font-medium text-[var(--text-primary)] mb-1">
             Officer Badge Number (Optional)
           </label>
           <Input
@@ -197,7 +197,7 @@ export const ProvisionOfficerModal: React.FC<ProvisionOfficerModalProps> = ({
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-slate-200">
+        <div className="flex justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"
