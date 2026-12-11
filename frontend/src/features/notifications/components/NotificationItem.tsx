@@ -89,14 +89,14 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       className={`relative rounded-xl border transition-all duration-150 ${
         notification.isRead
           ? 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-          : 'bg-fern-50/30 dark:bg-fern-950/20 border-fern-200/70 dark:border-fern-800/50 hover:border-fern-300 dark:hover:border-fern-700/70 shadow-xs'
+          : 'bg-fern-50/30 dark:bg-fern-950/20 border-fern-200/70 dark:border-fern-800/50 hover:border-fern-300 dark:hover:border-fern-700/70 shadow-sm'
       } ${compact ? 'p-3' : 'p-4 sm:p-5'}`}
       aria-label={`${notification.title} - ${notification.isRead ? 'Read' : 'Unread'}`}
     >
-      <div className="flex items-start gap-3.5">
+      <div className="flex items-start gap-3 sm:gap-3.5">
         {/* Type Icon */}
         <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-2xs ${getIconContainerBg(
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-sm ${getIconContainerBg(
             notification.notificationType
           )}`}
           aria-hidden="true"

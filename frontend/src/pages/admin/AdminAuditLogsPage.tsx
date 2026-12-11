@@ -239,7 +239,7 @@ export const AdminAuditLogsPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {pageData && pageData.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-3 bg-[var(--bg-secondary)]/70 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-4 py-3 bg-[var(--bg-secondary)]/70 text-xs">
             <span className="text-[var(--text-secondary)]">
               Showing page <span className="font-semibold">{pageData.number + 1}</span> of{' '}
               <span className="font-semibold">{pageData.totalPages}</span> ({pageData.totalElements} records)

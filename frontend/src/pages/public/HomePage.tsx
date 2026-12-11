@@ -29,21 +29,21 @@ export const HomePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors">
       {/* Editorial Split Hero */}
-      <section className="border-b border-[var(--border-subtle)] py-14 sm:py-20 lg:py-24">
+      <section className="border-b border-[var(--border-subtle)] py-10 sm:py-20 lg:py-24">
         <PageContainer className="py-0">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-1.5 text-xs font-medium text-[var(--text-primary)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--accent-orange)]" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-medium text-[var(--text-primary)]">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent-orange)] shrink-0" />
                 <span>Official University of Moratuwa Platform</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[64px] font-bold tracking-tight text-[var(--text-primary)] leading-[1.06]">
+              <h1 className="text-[2rem] leading-[1.1] sm:text-5xl lg:text-[64px] font-bold tracking-tight text-[var(--text-primary)] sm:leading-[1.06]">
                 Lost something on campus? Recover it with{' '}
                 <span className="text-[var(--accent-orange)]">CampusFind</span>.
               </h1>
 
-              <p className="max-w-xl text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
+              <p className="max-w-xl text-sm sm:text-lg text-[var(--text-secondary)] leading-relaxed">
                 A calm, security-verified portal connecting lost belongings with their rightful owners through central physical custody and private rule-based matching.
               </p>
 
@@ -52,7 +52,7 @@ export const HomePage: React.FC = () => {
                   <Button
                     size="lg"
                     variant="primary"
-                    leftIcon={<Search className="h-4.5 w-4.5" />}
+                    leftIcon={<Search className="h-[18px] w-[18px]" />}
                     className="w-full sm:w-auto"
                   >
                     {isAuthenticated ? 'Open My Portal' : 'Browse Lost Items'}
@@ -63,7 +63,7 @@ export const HomePage: React.FC = () => {
                     <Button
                       variant="outline"
                       size="lg"
-                      rightIcon={<ArrowRight className="h-4.5 w-4.5" />}
+                      rightIcon={<ArrowRight className="h-[18px] w-[18px]" />}
                       className="w-full sm:w-auto bg-[var(--bg-elevated)]"
                     >
                       Register (@uom.lk)
@@ -75,7 +75,7 @@ export const HomePage: React.FC = () => {
 
             {/* Asymmetrical Dark Charcoal Showcase Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-[28px] bg-[var(--bg-dark)] text-[#F7F2EA] p-7 sm:p-9 border border-[#2D3944] shadow-bento space-y-6">
+              <div className="rounded-2xl sm:rounded-[28px] bg-[var(--bg-dark)] text-[#F7F2EA] p-5 sm:p-8 lg:p-9 border border-[#2D3944] shadow-bento space-y-5 sm:space-y-6">
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <span className="text-[11px] uppercase tracking-[0.18em] text-[#B4ADA4] font-semibold">
                     Central Security Protocol
@@ -149,8 +149,8 @@ export const HomePage: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-7 sm:p-8 flex flex-col justify-between">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            <div className="rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <span className="text-4xl font-bold text-[var(--accent-orange)] tabular-nums">01</span>

@@ -363,7 +363,7 @@ export const ClaimDetailPage: React.FC = () => {
               {claim.evidence.map((ev: ClaimEvidenceResponse) => (
                 <div
                   key={ev.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/40 p-3.5 text-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
+                  className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/50 dark:bg-slate-800/40 p-3.5 text-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="rounded-lg bg-emerald-100 dark:bg-emerald-950/80 p-2 text-emerald-700 dark:text-emerald-300 shrink-0">

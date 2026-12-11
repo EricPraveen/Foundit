@@ -378,7 +378,7 @@ export const ProfilePage: React.FC = () => {
           <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shadow-2xs border border-amber-200/60 dark:border-amber-800/40">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shadow-sm border border-amber-200/60 dark:border-amber-800/40 shrink-0">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
@@ -462,14 +462,14 @@ export const ProfilePage: React.FC = () => {
             {!isLoadingTransactions && !transactionsError && transactions.length > 0 && (
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {transactions.map((tx) => (
-                  <div key={tx.id} className="py-3.5 flex items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
+                  <div key={tx.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex items-start gap-3 min-w-0">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5 border border-amber-200/50 dark:border-amber-800/40">
                         <Award className="h-4 w-4" />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">{tx.description}</span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-semibold text-slate-900 dark:text-white break-words">{tx.description}</span>
                           <Badge variant="warning" size="sm" className="text-[10px]">
                             {tx.transactionType === 'FOUND_ITEM_HANDOVER'
                               ? 'Handover Reward'
@@ -498,7 +498,7 @@ export const ProfilePage: React.FC = () => {
         </Card>
 
         {/* 3. Strict Student Privacy Notice */}
-        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-5 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 shadow-2xs">
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-5 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 shadow-sm">
           <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-fern-600 dark:text-fern-400" />
             <span>Institutional Identity & Privacy Protection</span>

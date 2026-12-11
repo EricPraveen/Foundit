@@ -106,8 +106,8 @@ export const DashboardPage: React.FC = () => {
   return (
     <PageContainer>
       {/* 1. Editorial Hero Introduction */}
-      <section className="mb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-8 rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-7 sm:p-9 flex flex-col justify-between gap-6">
+      <section className="mb-8 sm:mb-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        <div className="lg:col-span-8 rounded-2xl sm:rounded-[26px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 sm:p-8 lg:p-9 flex flex-col justify-between gap-5 sm:gap-6">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div className="inline-flex items-center gap-2">
@@ -128,7 +128,7 @@ export const DashboardPage: React.FC = () => {
               </Button>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-[1.08]">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-[1.1] break-words">
               Welcome back, {user?.fullName || 'Student'}
               <span className="text-[var(--accent-orange)]">.</span>
             </h1>
@@ -158,7 +158,7 @@ export const DashboardPage: React.FC = () => {
         </div>
 
         {/* Contrast Charcoal Reputation & Custody Panel */}
-        <div className="lg:col-span-4 rounded-[26px] bg-[var(--bg-dark)] text-[#F7F2EA] p-7 sm:p-8 border border-[#2D3944] flex flex-col justify-between gap-6">
+        <div className="lg:col-span-4 rounded-2xl sm:rounded-[26px] bg-[var(--bg-dark)] text-[#F7F2EA] p-5 sm:p-8 border border-[#2D3944] flex flex-col justify-between gap-5 sm:gap-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-[11px] uppercase tracking-[0.16em] text-[#B4ADA4] font-semibold">
@@ -222,10 +222,10 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* 2. Oversized Editorial Statistics Strip */}
-      <section className="mb-12 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] overflow-hidden">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
+      <section className="mb-10 sm:mb-12 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--border-subtle)] overflow-hidden">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px">
           {/* My Lost Reports */}
-          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+          <div className="bg-[var(--bg-elevated)] p-5 sm:p-7 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                 My Lost Reports
@@ -255,7 +255,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* My Found Reports */}
-          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+          <div className="bg-[var(--bg-elevated)] p-5 sm:p-7 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                 My Found Reports
@@ -285,7 +285,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* Potential Matches */}
-          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+          <div className="bg-[var(--bg-elevated)] p-5 sm:p-7 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                 Potential Matches
@@ -315,7 +315,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* Active Claims */}
-          <div className="p-6 sm:p-7 flex flex-col justify-between gap-4">
+          <div className="bg-[var(--bg-elevated)] p-5 sm:p-7 flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                 My Claims
@@ -454,7 +454,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           {/* Segmented Pill Controls */}
-          <div className="flex items-center gap-1 bg-[var(--bg-secondary)] p-1 rounded-full border border-[var(--border-subtle)] overflow-x-auto">
+          <div className="flex max-w-full items-center gap-1 bg-[var(--bg-secondary)] p-1 rounded-full border border-[var(--border-subtle)] overflow-x-auto custom-scrollbar">
             {(['all', 'lost', 'found', 'claims', 'reputation'] as const).map((tab) => (
               <button
                 key={tab}

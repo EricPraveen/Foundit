@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#19242C"/>
+  <rect x="16" y="16" width="480" height="480" rx="96" stroke="#2D3944" stroke-width="4"/>
+  <!-- Magnifying glass matching CampusFind Lucide Search mark -->
+  <circle cx="228" cy="232" r="92" stroke="#FFFCF7" stroke-width="34" stroke-linecap="round"/>
+  <path d="M296 300L376 380" stroke="#FFFCF7" stroke-width="36" stroke-linecap="round"/>
+  <!-- Signature CampusFind orange custody dot -->
+  <circle cx="372" cy="140" r="40" fill="#E96B2C"/>
+  <circle cx="372" cy="140" r="46" stroke="#19242C" stroke-width="10"/>
+</svg>

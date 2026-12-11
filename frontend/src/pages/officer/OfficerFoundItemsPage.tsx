@@ -122,7 +122,7 @@ export const OfficerFoundItemsPage: React.FC = () => {
       {/* Filter and Search Bar */}
       <Card className="mb-6">
         <CardContent className="p-4 space-y-3">
-          <form onSubmit={handleSearchSubmit} className="flex gap-2">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
               <input
@@ -290,7 +290,7 @@ export const OfficerFoundItemsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <Button
                     type="button"
                     variant="outline"
@@ -330,7 +330,7 @@ export const OfficerFoundItemsPage: React.FC = () => {
 
           {/* Pagination */}
           {pageData && pageData.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4">
               <span className="text-xs text-[var(--text-secondary)]">
                 Page {filters.page! + 1} of {pageData.totalPages} ({pageData.totalElements} total items)
               </span>

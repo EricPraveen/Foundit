@@ -117,7 +117,7 @@ export const FoundItemFilters: React.FC<FoundItemFiltersProps> = ({
         </div>
 
         {/* Date Found Range */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label htmlFor="filter-from-date" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Found After

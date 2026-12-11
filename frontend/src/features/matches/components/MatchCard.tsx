@@ -143,7 +143,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
           ))}
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-secondary)]">
+        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--text-secondary)]">
           <div className="flex items-center gap-1.5 truncate">
             <MapPin className="h-3.5 w-3.5 text-[var(--accent-orange)] shrink-0" />
             <span className="truncate">{match.matchedItem.locationName || 'Campus'}</span>
@@ -155,7 +155,7 @@ export const MatchCard: React.FC<MatchCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
         <Button
           variant="ghost"
           size="sm"

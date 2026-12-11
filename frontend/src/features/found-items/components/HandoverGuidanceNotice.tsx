@@ -17,7 +17,7 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
 }) => {
   if (compact) {
     return (
-      <Card className={`rounded-2xl border-amber-200/80 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 shadow-xs ${className}`}>
+      <Card className={`rounded-2xl border-amber-200/80 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 shadow-sm ${className}`}>
         <CardContent className="p-4 sm:p-5">
           <div className="flex items-start gap-3.5">
             <div className="rounded-2xl bg-amber-100 dark:bg-amber-950/80 p-2.5 text-amber-700 dark:text-amber-300 ring-4 ring-amber-100/50 dark:ring-amber-950/30 shrink-0">
@@ -42,10 +42,10 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
 
   return (
     <Card className={`rounded-2xl border-slate-200/80 dark:border-slate-800 bg-gradient-to-br from-emerald-50/40 via-white to-campus-50/20 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900/90 shadow-bento ${className}`}>
-      <CardContent className="p-6">
+      <CardContent className="p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div className="flex items-center gap-3">
-            <div className="rounded-2xl bg-campus-900 dark:bg-emerald-600 p-2.5 text-white shadow-xs">
+            <div className="rounded-2xl bg-campus-900 dark:bg-emerald-600 p-2.5 text-white shadow-sm">
               <Shield className="h-5 w-5" />
             </div>
             <div>
@@ -64,7 +64,7 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
 
         <div className="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Step 1 */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950/80 text-xs font-bold text-amber-900 dark:text-amber-200">
                 1
@@ -79,7 +79,7 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
           </div>
 
           {/* Step 2 */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-xs">
+          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold text-campus-800">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-campus-100 text-xs font-bold text-campus-900">
                 2
@@ -93,7 +93,7 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
           </div>
 
           {/* Step 3 */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-xs">
+          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-900">
                 3

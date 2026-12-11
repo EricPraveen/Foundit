@@ -23,6 +23,7 @@ import {
   Building2,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
+import { InstallAppButton } from '@/features/pwa';
 import { ROUTES } from '@/routes/paths';
 import { cn } from '@/lib/utils/cn';
 
@@ -116,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden transition-opacity"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -125,7 +126,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       {/* Sidebar Panel */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-68 lg:w-64 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-transform duration-200 ease-in-out lg:static lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] lg:w-64 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] transition-transform duration-200 ease-in-out lg:static lg:translate-x-0',
           isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -173,7 +174,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Office & System Status Badge in Footer */}
-        <div className="p-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50">
+        <div className="p-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 space-y-2.5">
+          <InstallAppButton variant="outline" size="sm" className="w-full justify-center bg-[var(--bg-elevated)]" />
           <div className="flex items-center gap-2.5 rounded-2xl bg-[var(--bg-elevated)] p-3 border border-[var(--border-subtle)]">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-dark)] text-[#FFFCF7]">
               <Building2 className="h-4 w-4" />

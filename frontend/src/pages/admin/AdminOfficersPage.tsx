@@ -74,7 +74,7 @@ export const AdminOfficersPage: React.FC = () => {
       {/* Central Security Office Overview */}
       <div className="mb-8">
         <Card className="border-blue-200 dark:border-blue-800/60 bg-gradient-to-br from-blue-50/50 to-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
             <div className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-blue-700" />
               <CardTitle className="text-base text-blue-950">

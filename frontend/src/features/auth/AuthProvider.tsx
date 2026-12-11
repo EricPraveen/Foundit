@@ -7,6 +7,7 @@ import React, {
 import type { AuthResponse, User, UserRole } from '@/types/auth';
 import { registerUnauthorizedHandler } from '@/lib/api/apiClient';
 import { tokenStorage } from '@/lib/api/tokenStorage';
+import { clearUserRuntimeCaches } from '@/features/pwa/utils/clearClientCaches';
 import { AuthContext, type AuthContextValue } from './AuthContext';
 import { authService } from './services/authService';
 
@@ -36,6 +37,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
 
   const logout = useCallback(() => {
     tokenStorage.clearAccessToken();
+    void clearUserRuntimeCaches();
     setToken(null);
     setUser(null);
     setIsLoading(false);

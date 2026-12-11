@@ -246,10 +246,10 @@ export const OfficerClaimDetailPage: React.FC = () => {
                   {claim.evidence.map((ev) => (
                     <div
                       key={ev.id}
-                      className="p-3 flex items-center justify-between bg-[var(--bg-elevated)] hover:bg-[var(--bg-secondary)] transition-colors"
+                      className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[var(--bg-elevated)] hover:bg-[var(--bg-secondary)] transition-colors"
                     >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
+                      <div className="space-y-0.5 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold text-xs text-[var(--text-primary)]">
                             {ev.evidenceType}
                           </span>
@@ -257,9 +257,9 @@ export const OfficerClaimDetailPage: React.FC = () => {
                             {(ev.fileSize / 1024).toFixed(0)} KB
                           </span>
                         </div>
-                        <p className="text-xs text-[var(--text-secondary)] flex items-center gap-1">
-                          <FileText className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
-                          {ev.originalFilename}
+                        <p className="text-xs text-[var(--text-secondary)] flex items-center gap-1 min-w-0">
+                          <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
+                          <span className="truncate">{ev.originalFilename}</span>
                         </p>
                       </div>
 
@@ -269,6 +269,7 @@ export const OfficerClaimDetailPage: React.FC = () => {
                         variant="outline"
                         onClick={() => setShowEvidenceModal(true)}
                         leftIcon={<Lock className="h-3.5 w-3.5" />}
+                        className="shrink-0 self-start sm:self-auto"
                       >
                         Inspect
                       </Button>

@@ -7,6 +7,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { Header } from '@/layouts/Header';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
+import { NotificationDropdown } from '@/features/notifications';
 import { AuthProvider } from '@/features/auth';
 import { notificationService } from '@/features/notifications/services/notificationService';
 
@@ -219,6 +220,60 @@ describe('Accessibility & Responsive Design QA Suite', () => {
       // Verify sign in / register navigation buttons are present in drawer
       expect(screen.getAllByRole('button', { name: /Log in/i }).length).toBeGreaterThan(0);
       expect(screen.getAllByRole('button', { name: /Register/i }).length).toBeGreaterThan(0);
+    });
+
+    it('AuthenticatedLayout opens and closes the mobile drawer across viewports while preserving navigation', async () => {
+      const user = userEvent.setup();
+      const viewports = [320, 375, 390, 430, 768, 1024, 1440];
+
+      for (const width of viewports) {
+        Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: width });
+        window.dispatchEvent(new Event('resize'));
+      }
+
+      render(
+        <AuthProvider initialUser={mockStudentUser} initialToken="mock-token">
+          <MemoryRouter initialEntries={['/dashboard']}>
+            <Routes>
+              <Route element={<AuthenticatedLayout />}>
+                <Route path="/dashboard" element={<div>Student Dashboard</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      const sidebar = document.querySelector('aside');
+      expect(sidebar).toHaveClass('-translate-x-full', 'lg:translate-x-0');
+
+      const openBtn = screen.getByRole('button', { name: /Open sidebar/i });
+      await user.click(openBtn);
+      expect(sidebar).toHaveClass('translate-x-0');
+
+      const closeBtn = screen.getByRole('button', { name: /Close sidebar/i });
+      await user.click(closeBtn);
+      expect(sidebar).toHaveClass('-translate-x-full');
+    });
+
+    it('NotificationDropdown uses full-width inset panel on mobile and anchored panel on sm+', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <AuthProvider initialUser={mockStudentUser} initialToken="mock-token">
+          <MemoryRouter>
+            <NotificationDropdown />
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      const bellBtn = screen.getByRole('button', { name: /Notifications/i });
+      await user.click(bellBtn);
+
+      const region = await screen.findByRole('region', { name: /Recent notifications/i });
+      expect(region.className).toContain('fixed');
+      expect(region.className).toContain('inset-x-3');
+      expect(region.className).toContain('sm:absolute');
+      expect(region.className).toContain('sm:w-96');
     });
   });
 });

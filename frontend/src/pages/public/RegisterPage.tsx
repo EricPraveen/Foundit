@@ -113,7 +113,7 @@ export const RegisterPage: React.FC = () => {
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
         <Card className="w-full max-w-lg shadow-bento rounded-2xl border-fern-200 dark:border-fern-800/80">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-fern-50 dark:bg-fern-950/60 text-fern-700 dark:text-fern-400 border border-fern-200/60 dark:border-fern-800/60 mb-3 shadow-2xs">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-fern-50 dark:bg-fern-950/60 text-fern-700 dark:text-fern-400 border border-fern-200/60 dark:border-fern-800/60 mb-3 shadow-sm">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <CardTitle className="text-2xl text-slate-900 dark:text-white">Account Created Successfully</CardTitle>

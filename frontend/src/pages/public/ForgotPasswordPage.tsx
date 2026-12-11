@@ -11,7 +11,7 @@ export const ForgotPasswordPage: React.FC = () => {
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
       <Card className="w-full max-w-md shadow-bento rounded-2xl border-slate-200/80 dark:border-slate-800">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40 mb-3 shadow-2xs">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border border-amber-200/60 dark:border-amber-800/40 mb-3 shadow-sm">
             <KeyRound className="h-7 w-7" />
           </div>
           <CardTitle className="text-2xl text-slate-900 dark:text-white">Password Recovery</CardTitle>

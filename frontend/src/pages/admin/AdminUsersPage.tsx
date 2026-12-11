@@ -153,14 +153,14 @@ export const AdminUsersPage: React.FC = () => {
           )}
         </form>
 
-        <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-[var(--border-subtle)] text-sm">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-3 border-t border-[var(--border-subtle)] text-sm">
           <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-[var(--text-secondary)]" />
-            <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Role:</span>
+            <Filter className="h-4 w-4 text-[var(--text-secondary)] shrink-0" />
+            <span className="text-xs font-semibold uppercase text-[var(--text-secondary)] shrink-0">Role:</span>
             <select
               value={filters.role || ''}
               onChange={(e) => handleRoleFilterChange(e.target.value)}
-              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-campus-600"
+              className="flex-1 sm:flex-none rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-campus-600"
             >
               <option value="">All Roles</option>
               <option value="STUDENT">STUDENT</option>
@@ -170,11 +170,11 @@ export const AdminUsersPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase text-[var(--text-secondary)]">Status:</span>
+            <span className="text-xs font-semibold uppercase text-[var(--text-secondary)] shrink-0">Status:</span>
             <select
               value={filters.status || ''}
               onChange={(e) => handleStatusFilterChange(e.target.value)}
-              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-campus-600"
+              className="flex-1 sm:flex-none rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-campus-600"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -283,7 +283,7 @@ export const AdminUsersPage: React.FC = () => {
 
         {/* Pagination Controls */}
         {pageData && pageData.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-3 bg-[var(--bg-secondary)]/70 text-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-4 py-3 bg-[var(--bg-secondary)]/70 text-xs">
             <span className="text-[var(--text-secondary)]">
               Showing page <span className="font-semibold">{pageData.number + 1}</span> of{' '}
               <span className="font-semibold">{pageData.totalPages}</span> ({pageData.totalElements} users)

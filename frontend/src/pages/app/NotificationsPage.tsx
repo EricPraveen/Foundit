@@ -65,9 +65,9 @@ export const NotificationsPage: React.FC = () => {
       {/* Error Alert */}
       {error && (
         <Alert variant="danger" title="Error Loading Notifications" className="mb-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span>{error}</span>
-            <Button variant="outline" size="sm" onClick={refresh} className="ml-4">
+            <Button variant="outline" size="sm" onClick={refresh}>
               Retry
             </Button>
           </div>
@@ -75,8 +75,8 @@ export const NotificationsPage: React.FC = () => {
       )}
 
       {/* Filter Tabs */}
-      <div className="mb-6 border-b border-slate-200 dark:border-slate-800">
-        <nav className="flex space-x-6" aria-label="Notification Filters">
+      <div className="mb-6 border-b border-slate-200 dark:border-slate-800 overflow-x-auto">
+        <nav className="flex space-x-5 sm:space-x-6 min-w-max" aria-label="Notification Filters">
           <button
             type="button"
             onClick={() => setFilter('ALL')}
@@ -152,7 +152,7 @@ export const NotificationsPage: React.FC = () => {
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-between border-t border-slate-200 pt-4">
+            <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-4">
               <span className="text-xs text-slate-500">
                 Page {page + 1} of {totalPages}
               </span>
