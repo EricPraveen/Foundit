@@ -3,13 +3,19 @@ package com.campusfind.features.collection;
 import com.campusfind.common.event.CollectionConfirmedEvent;
 import com.campusfind.domain.auth.UserRole;
 import com.campusfind.domain.claim.ClaimStatus;
+import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.lostreport.LostReportStatus;
+import com.campusfind.domain.notification.NotificationEntityType;
+import com.campusfind.domain.notification.NotificationType;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.collection.dto.CollectionConfirmationResponse;
 import com.campusfind.features.collection.dto.ConfirmCollectionRequest;
+import com.campusfind.features.collection.dto.ConfirmMode2CollectionRequest;
 import com.campusfind.features.lostreport.LostReportService;
 import com.campusfind.features.matching.MatchingService;
+import com.campusfind.features.notification.NotificationService;
 import com.campusfind.features.reputation.ReputationService;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
@@ -49,6 +55,7 @@ public class CollectionService {
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final ReputationService reputationService;
     private final MatchingService matchingService;
+    private final NotificationService notificationService;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditService auditService;
 
@@ -62,6 +69,7 @@ public class CollectionService {
             SecurityOfficerProfileRepository securityOfficerProfileRepository,
             ReputationService reputationService,
             MatchingService matchingService,
+            NotificationService notificationService,
             ApplicationEventPublisher eventPublisher,
             AuditService auditService) {
         this.claimRepository = claimRepository;
@@ -73,6 +81,7 @@ public class CollectionService {
         this.securityOfficerProfileRepository = securityOfficerProfileRepository;
         this.reputationService = reputationService;
         this.matchingService = matchingService;
+        this.notificationService = notificationService;
         this.eventPublisher = eventPublisher;
         this.auditService = auditService;
     }
@@ -101,6 +110,12 @@ public class CollectionService {
             if (!profile.getSecurityOffice().getId().equals(item.getDesignatedSecurityOffice().getId())) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer is not assigned to the designated security office for this item");
             }
+        }
+
+        // Validate workflow mode (Mode 1 only for officer website collection)
+        if (item.getWorkflowMode() != WorkflowMode.SECURITY_MANAGED || claim.getWorkflowMode() != WorkflowMode.SECURITY_MANAGED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This claim follows Mode 2 (Student-Reported, Security-Office Collection) where the claimant confirms collection directly.");
         }
 
         // Validate claim and item states
@@ -194,6 +209,183 @@ public class CollectionService {
                 resolvedLostReport != null ? resolvedLostReport.getStatus() : null,
                 notes,
                 pointsAwarded
+        );
+    }
+
+    /**
+     * Mode 2 Student-Confirmed Collection:
+     * Only the relevant claimant may confirm physical collection after handing over is confirmed.
+     * Atomically closes competing claims as NOT_FULFILLED, marks item COMPLETED,
+     * resolves linked LostReport, and releases reserved finder points exactly once.
+     */
+    @Transactional
+    public CollectionConfirmationResponse confirmStudentCollection(
+            UUID claimId, String studentEmail, ConfirmMode2CollectionRequest request) {
+
+        UserEntity claimant = getUserByEmail(studentEmail);
+        ClaimEntity claim = claimRepository.findById(claimId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Claim not found: " + claimId));
+
+        if (!claim.getClaimant().getId().equals(claimant.getId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Claim not found: " + claimId);
+        }
+
+        if (claim.getWorkflowMode() != WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Claims submitted under Mode 1 (Security-Managed) must be confirmed for collection by a Security Officer");
+        }
+
+        FoundItemEntity item = foundItemRepository.findByIdForUpdate(claim.getFoundItem().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found for claim: " + claimId));
+
+        if (item.getHandoverStatus() != HandoverStatus.SELF_CONFIRMED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Cannot confirm collection before the finder confirms handover to the University Security Office (current status: "
+                            + item.getHandoverStatus() + ")");
+        }
+
+        if (item.getAvailabilityStatus() == ItemAvailabilityStatus.COMPLETED
+                || item.getAvailabilityStatus() == ItemAvailabilityStatus.RETURNED
+                || itemCollectionLogRepository.existsByFoundItemId(item.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This item has already been marked collected/completed");
+        }
+
+        if (claim.getStatus() != ClaimStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Only active claims can be confirmed for collection (current status: " + claim.getStatus() + ")");
+        }
+
+        Instant now = Instant.now();
+
+        // 1. Mark winning claim COMPLETED
+        claim.setStatus(ClaimStatus.COMPLETED);
+        claim.setClaimantCollectedAt(now);
+        claimRepository.save(claim);
+
+        // 2. Close all other pending claims on the same found item as NOT_FULFILLED
+        List<ClaimEntity> otherClaims = claimRepository.findByFoundItemIdAndStatus(item.getId(), ClaimStatus.PENDING);
+        for (ClaimEntity other : otherClaims) {
+            if (!other.getId().equals(claim.getId())) {
+                other.setStatus(ClaimStatus.NOT_FULFILLED);
+                other.setReviewNotes("Closed: item collected by verified owner via University Security Office");
+                claimRepository.save(other);
+                matchingService.syncMatchStatusForClaimChange(item.getId(), other.getClaimant().getId(), ClaimStatus.NOT_FULFILLED);
+                notificationService.createInAppNotification(
+                        other.getClaimant(),
+                        NotificationType.CLAIM_NOT_FULFILLED,
+                        "Claim Closed (Not Fulfilled): " + item.getTitle(),
+                        "Another claimant completed physical collection of '" + item.getTitle()
+                                + "' at the University Security Office. This claim has been marked NOT_FULFILLED.",
+                        NotificationEntityType.CLAIM,
+                        other.getId()
+                );
+            }
+        }
+
+        // 3. Mark found item COMPLETED so it is hidden from Browse Found Items and rejects new claims
+        item.setAvailabilityStatus(ItemAvailabilityStatus.COMPLETED);
+        foundItemRepository.save(item);
+
+        // 4. Sync claimant match
+        matchingService.syncMatchStatusForClaimChange(item.getId(), claimant.getId(), ClaimStatus.COMPLETED);
+
+        // 5. Resolve linked lost report (from request or stored on claim)
+        UUID lostReportIdToResolve = request != null && request.linkedLostReportId() != null
+                ? request.linkedLostReportId()
+                : (claim.getLostReport() != null ? claim.getLostReport().getId() : null);
+
+        LostReportEntity resolvedLostReport = null;
+        if (lostReportIdToResolve != null) {
+            resolvedLostReport = lostReportService.resolveFromStudentCollection(lostReportIdToResolve, claimant, claim.getId());
+        }
+
+        // 6. Save unique immutable collection log (officer = null, claimantConfirmed = true)
+        ItemCollectionLogEntity logEntity = new ItemCollectionLogEntity(
+                claim,
+                item,
+                claimant,
+                null,
+                item.getDesignatedSecurityOffice(),
+                now,
+                "Claimant confirmed physical collection from " + item.getDesignatedSecurityOffice().getName()
+        );
+        ItemCollectionLogEntity savedLog = itemCollectionLogRepository.save(logEntity);
+
+        // 7. Credit finder's previously reserved points (exact one-time transition RESERVED -> CREDITED)
+        int finderCreditedPoints = reputationService.creditReservedHandoverPoints(item, claimant);
+
+        // 8. Notify participants
+        notificationService.createInAppNotification(
+                claimant,
+                NotificationType.COLLECTION_CONFIRMED,
+                "Collection Confirmed: " + item.getTitle(),
+                "You have confirmed physical collection of '" + item.getTitle() + "' from the University Security Office.",
+                NotificationEntityType.CLAIM,
+                claim.getId()
+        );
+
+        UserEntity finder = item.getFinder();
+        if (!finder.getId().equals(claimant.getId())) {
+            notificationService.createInAppNotification(
+                    finder,
+                    NotificationType.COLLECTION_CONFIRMED,
+                    "Item Collected by Owner: " + item.getTitle(),
+                    "The owner has confirmed physical collection of '" + item.getTitle() + "' from the University Security Office.",
+                    NotificationEntityType.FOUND_ITEM,
+                    item.getId()
+            );
+
+            if (finderCreditedPoints > 0) {
+                notificationService.createInAppNotification(
+                        finder,
+                        NotificationType.REPUTATION_AWARDED,
+                        "Reserved Points Credited: +" + finderCreditedPoints + " pts",
+                        "Your " + finderCreditedPoints + " reserved reputation points for '" + item.getTitle()
+                                + "' have been credited to your balance!",
+                        NotificationEntityType.REPUTATION,
+                        item.getId()
+                );
+            }
+        }
+
+        if (resolvedLostReport != null) {
+            notificationService.createInAppNotification(
+                    claimant,
+                    NotificationType.LOST_REPORT_RECOVERED,
+                    "Lost Report Recovered",
+                    "Your lost report '" + resolvedLostReport.getTitle() + "' has been marked as RECOVERED.",
+                    NotificationEntityType.LOST_REPORT,
+                    resolvedLostReport.getId()
+            );
+        }
+
+        auditService.recordSuccess(
+                claimant.getId(),
+                claimant.getEmail(),
+                claimant.getRole().name(),
+                "MODE2_COLLECTION_CONFIRMED",
+                "COLLECTION",
+                savedLog.getId().toString(),
+                "Owner confirmed physical collection for claim " + claim.getId()
+                        + " and item " + item.getId() + " (finderPointsCredited=" + finderCreditedPoints + ")"
+        );
+
+        return new CollectionConfirmationResponse(
+                savedLog.getId(),
+                claim.getId(),
+                item.getId(),
+                claimant.getId(),
+                claimant.getFullName(),
+                claimant.getEmail(),
+                null,
+                "Claimant Self-Confirmed",
+                now,
+                claim.getStatus(),
+                item.getAvailabilityStatus(),
+                lostReportIdToResolve,
+                resolvedLostReport != null ? resolvedLostReport.getStatus() : null,
+                savedLog.getOfficerNotes(),
+                finderCreditedPoints
         );
     }
 

@@ -1,6 +1,7 @@
 package com.campusfind.infrastructure.persistence.entity;
 
 import com.campusfind.domain.reputation.ReputationSourceType;
+import com.campusfind.domain.reputation.ReputationTransactionStatus;
 import com.campusfind.domain.reputation.ReputationTransactionType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -54,6 +55,13 @@ public class ReputationTransactionEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 20, nullable = false)
+    private ReputationTransactionStatus status = ReputationTransactionStatus.CREDITED;
+
+    @Column(name = "credited_at")
+    private Instant creditedAt;
+
     public ReputationTransactionEntity() {}
 
     public ReputationTransactionEntity(
@@ -74,6 +82,31 @@ public class ReputationTransactionEntity {
         this.idempotencyKey = idempotencyKey;
         this.description = description;
         this.createdBy = createdBy;
+        this.status = ReputationTransactionStatus.CREDITED;
+        this.creditedAt = Instant.now();
+    }
+
+    public ReputationTransactionEntity(
+            UserEntity user,
+            int points,
+            ReputationTransactionType transactionType,
+            ReputationSourceType sourceType,
+            UUID sourceId,
+            String idempotencyKey,
+            String description,
+            UserEntity createdBy,
+            ReputationTransactionStatus status) {
+        this.id = UUID.randomUUID();
+        this.user = user;
+        this.points = points;
+        this.transactionType = transactionType;
+        this.sourceType = sourceType;
+        this.sourceId = sourceId;
+        this.idempotencyKey = idempotencyKey;
+        this.description = description;
+        this.createdBy = createdBy;
+        this.status = status != null ? status : ReputationTransactionStatus.CREDITED;
+        this.creditedAt = this.status == ReputationTransactionStatus.CREDITED ? Instant.now() : null;
     }
 
     @PrePersist
@@ -160,5 +193,21 @@ public class ReputationTransactionEntity {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public ReputationTransactionStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(ReputationTransactionStatus status) {
+        this.status = status;
+    }
+
+    public Instant getCreditedAt() {
+        return creditedAt;
+    }
+
+    public void setCreditedAt(Instant creditedAt) {
+        this.creditedAt = creditedAt;
     }
 }

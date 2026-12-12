@@ -25,6 +25,7 @@ export interface MyFoundReportCardProps {
   report: FoundItemResponse;
   onEdit?: (report: FoundItemResponse) => void;
   onCancel?: (id: string) => void;
+  onConfirmHandover?: (id: string) => Promise<unknown> | void;
   onUploadImage?: (id: string, file: File) => Promise<void>;
   onDeleteImage?: (id: string, imageId: string) => Promise<void>;
   onViewDetails?: (id: string) => void;
@@ -36,6 +37,7 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
   report,
   onEdit,
   onCancel,
+  onConfirmHandover,
   onUploadImage,
   onDeleteImage,
   onViewDetails,
@@ -47,9 +49,10 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
   const [isUploading, setIsUploading] = useState<boolean>(false);
   const [deletingImageId, setDeletingImageId] = useState<string | null>(null);
   const [showCancelConfirm, setShowCancelConfirm] = useState<boolean>(false);
+  const [showHandoverConfirm, setShowHandoverConfirm] = useState<boolean>(false);
 
-  const isPending = report.handoverStatus === 'PENDING';
-  const isConfirmed = report.handoverStatus === 'CONFIRMED';
+  const isPending = report.handoverStatus === 'PENDING' || report.handoverStatus === 'WITH_FINDER';
+  const isConfirmed = report.handoverStatus === 'CONFIRMED' || report.handoverStatus === 'SELF_CONFIRMED';
 
   const renderHandoverBadge = (status: HandoverStatus) => {
     switch (status) {
@@ -60,11 +63,32 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
             <span>Pending Handover</span>
           </Badge>
         );
+      case 'WITH_FINDER':
+        return (
+          <Badge variant="warning" className="flex items-center gap-1">
+            <Clock className="h-3 w-3" />
+            <span>Still with Finder</span>
+          </Badge>
+        );
       case 'CONFIRMED':
         return (
           <Badge variant="success" className="flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3" />
-            <span>Handed Over & Verified</span>
+            <span>Handed Over &amp; Verified</span>
+          </Badge>
+        );
+      case 'SELF_CONFIRMED':
+        return (
+          <Badge variant="success" className="flex items-center gap-1">
+            <CheckCircle2 className="h-3 w-3" />
+            <span>Handed Over to Security Office</span>
+          </Badge>
+        );
+      case 'OVERDUE':
+        return (
+          <Badge variant="danger" className="flex items-center gap-1">
+            <XCircle className="h-3 w-3" />
+            <span>Overdue (7-Day Policy)</span>
           </Badge>
         );
       case 'CANCELLED':
@@ -85,6 +109,10 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
         return <Badge variant="outline">Hidden from Public</Badge>;
       case 'CLAIM_PENDING':
         return <Badge variant="info">Claim Pending Review</Badge>;
+      case 'CLAIMED':
+        return <Badge variant="warning">Claimed</Badge>;
+      case 'COMPLETED':
+        return <Badge variant="default">Completed</Badge>;
       case 'COLLECTED':
       case 'RETURNED':
         return <Badge variant="default">Returned to Owner</Badge>;
@@ -327,6 +355,37 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
           )}
         </div>
 
+        {/* Confirm Handover (Mode 2 WITH_FINDER) Prompt */}
+        {showHandoverConfirm && (
+          <div className="mt-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-3.5 text-xs text-emerald-950 dark:text-emerald-200">
+            <p className="font-semibold">Confirm physical handover to {report.designatedSecurityOfficeName}?</p>
+            <p className="mt-0.5 opacity-90">
+              Confirm only after physically dropping off the item. Your post will become visible in Browse Found Items and your points will be reserved until owner collection.
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={async () => {
+                  setShowHandoverConfirm(false);
+                  if (onConfirmHandover) await onConfirmHandover(report.id);
+                }}
+                disabled={isActionLoading}
+              >
+                Yes, Handed Over
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowHandoverConfirm(false)}
+                disabled={isActionLoading}
+              >
+                Not Yet
+              </Button>
+            </div>
+          </div>
+        )}
+
         {/* Cancel Confirmation Prompt */}
         {showCancelConfirm && (
           <div className="mt-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/20 p-3.5 text-xs text-rose-900 dark:text-rose-200">
@@ -360,7 +419,19 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
 
         {/* Action Buttons */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {report.handoverStatus === 'WITH_FINDER' && onConfirmHandover && !showHandoverConfirm && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setShowHandoverConfirm(true)}
+                leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                disabled={isActionLoading}
+              >
+                Confirm Handover
+              </Button>
+            )}
+
             {onViewDetails && (
               <Button
                 variant="outline"

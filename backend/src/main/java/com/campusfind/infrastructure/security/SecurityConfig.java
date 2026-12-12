@@ -62,6 +62,7 @@ public class SecurityConfig {
                                 "/api/v1/categories",
                                 "/api/v1/locations",
                                 "/api/v1/security-office",
+                                "/api/v1/system/workflow-mode",
                                 "/api/v1/storage/*/items/**",
                                 "/api/v1/storage/*/lost-reports/**"
                         ).permitAll()

@@ -34,6 +34,9 @@ interface FormState {
   title: string;
   description: string;
   distinctiveFeatures: string;
+  colour: string;
+  brandModel: string;
+  serialNumber: string;
   categoryId: string;
   locationId: string;
   specificLocation: string;
@@ -44,6 +47,9 @@ interface FormErrors {
   title?: string;
   description?: string;
   distinctiveFeatures?: string;
+  colour?: string;
+  brandModel?: string;
+  serialNumber?: string;
   categoryId?: string;
   locationId?: string;
   specificLocation?: string;
@@ -74,6 +80,9 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
     title: '',
     description: '',
     distinctiveFeatures: '',
+    colour: '',
+    brandModel: '',
+    serialNumber: '',
     categoryId: '',
     locationId: '',
     specificLocation: '',
@@ -226,6 +235,9 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
         title: formData.title.trim(),
         description: formData.description.trim(),
         distinctiveFeatures: formData.distinctiveFeatures.trim() || undefined,
+        colour: formData.colour.trim() || undefined,
+        brandModel: formData.brandModel.trim() || undefined,
+        serialNumber: formData.serialNumber.trim() || undefined,
         categoryId: formData.categoryId,
         locationId: formData.locationId,
         specificLocation: formData.specificLocation.trim() || undefined,
@@ -419,6 +431,35 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
             )}
             <span className="text-slate-400 font-mono">{formData.description.length}/2000</span>
           </div>
+        </div>
+
+        {/* Optional Colour, Brand/Model, and Private Serial Number */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Input
+            label="Colour (Optional)"
+            name="colour"
+            placeholder="e.g. Black, Silver"
+            value={formData.colour}
+            onChange={(e) => handleInputChange('colour', e.target.value)}
+            maxLength={80}
+          />
+          <Input
+            label="Brand / Model (Optional)"
+            name="brandModel"
+            placeholder="e.g. Dell XPS 15"
+            value={formData.brandModel}
+            onChange={(e) => handleInputChange('brandModel', e.target.value)}
+            maxLength={120}
+          />
+          <Input
+            label="Serial Number (Private)"
+            name="serialNumber"
+            placeholder="Kept confidential"
+            value={formData.serialNumber}
+            onChange={(e) => handleInputChange('serialNumber', e.target.value)}
+            helperText="Never shown publicly"
+            maxLength={120}
+          />
         </div>
 
         {/* Distinctive Features */}

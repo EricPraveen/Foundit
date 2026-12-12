@@ -31,6 +31,7 @@ export function useStudentDashboard(): UseStudentDashboardResult {
     claimsCount: null,
     matchesCount: null,
     reputationBalance: null,
+    reputationReservedBalance: null,
     reputationTotalEarned: null,
   });
 
@@ -82,6 +83,7 @@ export function useStudentDashboard(): UseStudentDashboardResult {
             setStats((prev) => ({
               ...prev,
               reputationBalance: bal.currentBalance,
+              reputationReservedBalance: bal.reservedBalance ?? 0,
               reputationTotalEarned: bal.totalEarned,
             }));
             setRecentActivity((prev) => ({
@@ -165,6 +167,7 @@ export function useStudentDashboard(): UseStudentDashboardResult {
       setStats((prev) => ({
         ...prev,
         reputationBalance: repRes.value.currentBalance,
+        reputationReservedBalance: repRes.value.reservedBalance ?? 0,
         reputationTotalEarned: repRes.value.totalEarned,
       }));
     } else {

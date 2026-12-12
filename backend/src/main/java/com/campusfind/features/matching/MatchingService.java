@@ -9,6 +9,7 @@ import com.campusfind.domain.matching.MatchDisplayStatus;
 import com.campusfind.domain.matching.MatchRelevance;
 import com.campusfind.domain.matching.MatchSource;
 import com.campusfind.domain.matching.MatchStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.matching.dto.LinkedMatchInfo;
 import com.campusfind.features.matching.dto.MatchResponse;
@@ -108,12 +109,26 @@ public class MatchingService {
                     "You cannot manually link your own lost report with your own found item");
         }
 
-        boolean awaitingHandover = foundItem.getHandoverStatus() == HandoverStatus.PENDING
-                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.UNAVAILABLE;
-        boolean alreadyAvailable = foundItem.getHandoverStatus() == HandoverStatus.CONFIRMED
-                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE;
+        if (lostReport.getWorkflowMode() != foundItem.getWorkflowMode()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Incompatible workflow modes: a Mode " + modeNumber(lostReport.getWorkflowMode())
+                            + " lost report cannot be matched with a Mode " + modeNumber(foundItem.getWorkflowMode()) + " found item");
+        }
 
-        if (!awaitingHandover && !alreadyAvailable) {
+        boolean isMode2 = foundItem.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION;
+        boolean awaitingOfficerHandover = !isMode2
+                && foundItem.getHandoverStatus() == HandoverStatus.PENDING
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.UNAVAILABLE;
+        boolean mode1Available = !isMode2
+                && foundItem.getHandoverStatus() == HandoverStatus.CONFIRMED
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE;
+        boolean mode2Eligible = isMode2
+                && (foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER
+                || (foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && (foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE
+                || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.CLAIMED)));
+
+        if (!awaitingOfficerHandover && !mode1Available && !mode2Eligible) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Found item is not eligible for matching in its current state ("
                             + foundItem.getHandoverStatus() + " / " + foundItem.getAvailabilityStatus() + ")");
@@ -148,7 +163,7 @@ public class MatchingService {
                 eval.relevance(),
                 eval.serializedReasons(),
                 MatchSource.MANUAL,
-                awaitingHandover ? MatchStatus.AWAITING_HANDOVER : MatchStatus.READY_FOR_OWNER_REVIEW,
+                awaitingOfficerHandover ? MatchStatus.AWAITING_HANDOVER : MatchStatus.READY_FOR_OWNER_REVIEW,
                 finder
         ));
 
@@ -157,22 +172,23 @@ public class MatchingService {
         entity.setMatchReasons(eval.serializedReasons());
         entity.setMatchSource(MatchSource.MANUAL);
         entity.setCreatedByUser(finder);
+        entity.setWorkflowMode(foundItem.getWorkflowMode());
 
-        if (awaitingHandover) {
+        if (awaitingOfficerHandover) {
             entity.setMatchStatus(MatchStatus.AWAITING_HANDOVER);
             entity.setVerifiedByHandoverAt(null);
-            // Critical privacy & workflow rule: do NOT notify Lost Report owner prior to officer handover verification
+            // Mode 1 rule: do NOT notify Lost Report owner prior to officer handover verification
         } else {
             Instant confirmedAt = foundItem.getHandoverConfirmedAt() != null
                     ? foundItem.getHandoverConfirmedAt()
-                    : Instant.now();
+                    : foundItem.getSelfConfirmedHandoverAt();
             entity.setMatchStatus(MatchStatus.READY_FOR_OWNER_REVIEW);
             entity.setVerifiedByHandoverAt(confirmedAt);
         }
 
         ItemMatchEntity saved = itemMatchRepository.save(entity);
 
-        if (alreadyAvailable && saved.getNotifiedAt() == null) {
+        if (!awaitingOfficerHandover && saved.getNotifiedAt() == null) {
             saved.setNotifiedAt(Instant.now());
             saved = itemMatchRepository.save(saved);
             publishMatchIdentifiedEvent(saved);
@@ -197,31 +213,49 @@ public class MatchingService {
         if (lostReport == null || lostReport.getStatus() != LostReportStatus.ACTIVE) {
             return;
         }
-        List<FoundItemEntity> availableItems = foundItemRepository
-                .findByAvailabilityStatusAndHandoverStatus(ItemAvailabilityStatus.AVAILABLE, HandoverStatus.CONFIRMED);
-        for (FoundItemEntity foundItem : availableItems) {
+        List<FoundItemEntity> candidateItems = new ArrayList<>();
+        if (lostReport.getWorkflowMode() == WorkflowMode.SECURITY_MANAGED) {
+            candidateItems.addAll(foundItemRepository.findByAvailabilityStatusAndHandoverStatusAndWorkflowMode(
+                    ItemAvailabilityStatus.AVAILABLE, HandoverStatus.CONFIRMED, WorkflowMode.SECURITY_MANAGED));
+        } else {
+            candidateItems.addAll(foundItemRepository.findByWorkflowModeAndHandoverStatusAndAvailabilityStatusIn(
+                    WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION,
+                    HandoverStatus.SELF_CONFIRMED,
+                    List.of(ItemAvailabilityStatus.AVAILABLE, ItemAvailabilityStatus.CLAIMED)));
+        }
+        for (FoundItemEntity foundItem : candidateItems) {
             evaluateAndUpsert(lostReport, foundItem);
         }
     }
 
     @Transactional
     public void matchForFoundItem(FoundItemEntity foundItem) {
-        if (foundItem == null
-                || foundItem.getHandoverStatus() != HandoverStatus.CONFIRMED
-                || foundItem.getAvailabilityStatus() != ItemAvailabilityStatus.AVAILABLE) {
+        if (foundItem == null) {
+            return;
+        }
+        boolean eligibleMode1 = foundItem.getWorkflowMode() == WorkflowMode.SECURITY_MANAGED
+                && foundItem.getHandoverStatus() == HandoverStatus.CONFIRMED
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE;
+        boolean eligibleMode2 = foundItem.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                && foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && (foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE
+                || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.CLAIMED);
+
+        if (!eligibleMode1 && !eligibleMode2) {
             return;
         }
 
         Instant verifiedAt = foundItem.getHandoverConfirmedAt() != null
                 ? foundItem.getHandoverConfirmedAt()
-                : Instant.now();
+                : (foundItem.getSelfConfirmedHandoverAt() != null ? foundItem.getSelfConfirmedHandoverAt() : Instant.now());
 
-        // 1. Activate any unverified manual matches linked prior to physical handover
+        // 1. Activate any unverified manual matches linked prior to handover
         List<ItemMatchEntity> preLinkedMatches = itemMatchRepository.findByFoundItemId(foundItem.getId());
         for (ItemMatchEntity match : preLinkedMatches) {
             if (match.getMatchStatus() == MatchStatus.AWAITING_HANDOVER) {
                 LostReportEntity lostReport = match.getLostReport();
-                if (lostReport.getStatus() != LostReportStatus.ACTIVE) {
+                if (lostReport.getStatus() != LostReportStatus.ACTIVE
+                        || lostReport.getWorkflowMode() != foundItem.getWorkflowMode()) {
                     match.setMatchStatus(MatchStatus.CANCELLED);
                     itemMatchRepository.save(match);
                     continue;
@@ -243,13 +277,21 @@ public class MatchingService {
                 if (shouldNotify) {
                     publishMatchIdentifiedEvent(saved);
                 }
+            } else if (eligibleMode2 && match.getMatchStatus() == MatchStatus.READY_FOR_OWNER_REVIEW) {
+                // Mode 2 manual match created while WITH_FINDER: update verification timestamp once handed over
+                if (match.getVerifiedByHandoverAt() == null) {
+                    match.setVerifiedByHandoverAt(verifiedAt);
+                    itemMatchRepository.save(match);
+                }
             }
         }
 
-        // 2. Run rule-based matching for remaining active lost reports
+        // 2. Run rule-based matching for remaining active lost reports of matching workflow mode
         List<LostReportEntity> activeReports = lostReportRepository.findByStatus(LostReportStatus.ACTIVE);
         for (LostReportEntity lostReport : activeReports) {
-            evaluateAndUpsert(lostReport, foundItem);
+            if (lostReport.getWorkflowMode() == foundItem.getWorkflowMode()) {
+                evaluateAndUpsert(lostReport, foundItem);
+            }
         }
     }
 
@@ -260,13 +302,20 @@ public class MatchingService {
         if (activeReports.isEmpty()) {
             return;
         }
-        List<FoundItemEntity> availableItems = foundItemRepository
-                .findByAvailabilityStatusAndHandoverStatus(ItemAvailabilityStatus.AVAILABLE, HandoverStatus.CONFIRMED);
-        if (availableItems.isEmpty()) {
-            return;
-        }
+        List<FoundItemEntity> mode1Items = foundItemRepository
+                .findByAvailabilityStatusAndHandoverStatusAndWorkflowMode(
+                        ItemAvailabilityStatus.AVAILABLE, HandoverStatus.CONFIRMED, WorkflowMode.SECURITY_MANAGED);
+        List<FoundItemEntity> mode2Items = foundItemRepository
+                .findByWorkflowModeAndHandoverStatusAndAvailabilityStatusIn(
+                        WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION,
+                        HandoverStatus.SELF_CONFIRMED,
+                        List.of(ItemAvailabilityStatus.AVAILABLE, ItemAvailabilityStatus.CLAIMED));
+
         for (LostReportEntity report : activeReports) {
-            for (FoundItemEntity item : availableItems) {
+            List<FoundItemEntity> candidates = report.getWorkflowMode() == WorkflowMode.SECURITY_MANAGED
+                    ? mode1Items
+                    : mode2Items;
+            for (FoundItemEntity item : candidates) {
                 evaluateAndUpsert(report, item);
             }
         }
@@ -329,6 +378,7 @@ public class MatchingService {
             case REJECTED -> MatchStatus.CLAIM_REJECTED;
             case CANCELLED -> MatchStatus.READY_FOR_OWNER_REVIEW;
             case COMPLETED -> MatchStatus.COMPLETED;
+            case NOT_FULFILLED -> MatchStatus.CANCELLED;
         };
 
         for (ItemMatchEntity match : matches) {
@@ -362,6 +412,9 @@ public class MatchingService {
     }
 
     private void evaluateAndUpsert(LostReportEntity lostReport, FoundItemEntity foundItem) {
+        if (lostReport.getWorkflowMode() != foundItem.getWorkflowMode()) {
+            return;
+        }
         Optional<ItemMatchEntity> existingOpt = itemMatchRepository
                 .findByLostReportIdAndFoundItemId(lostReport.getId(), foundItem.getId());
 
@@ -402,7 +455,10 @@ public class MatchingService {
                 MatchStatus.READY_FOR_OWNER_REVIEW,
                 null
         );
-        created.setVerifiedByHandoverAt(foundItem.getHandoverConfirmedAt() != null ? foundItem.getHandoverConfirmedAt() : now);
+        created.setWorkflowMode(foundItem.getWorkflowMode());
+        created.setVerifiedByHandoverAt(foundItem.getHandoverConfirmedAt() != null
+                ? foundItem.getHandoverConfirmedAt()
+                : (foundItem.getSelfConfirmedHandoverAt() != null ? foundItem.getSelfConfirmedHandoverAt() : now));
         created.setNotifiedAt(now);
         ItemMatchEntity saved = itemMatchRepository.save(created);
         publishMatchIdentifiedEvent(saved);
@@ -418,7 +474,9 @@ public class MatchingService {
                 lostReport.getTitle(),
                 foundItem.getCategory() != null ? foundItem.getCategory().getName() : "Item",
                 match.getRelevanceLevel().name(),
-                match.getMatchSource()
+                match.getMatchSource(),
+                foundItem.getWorkflowMode(),
+                foundItem.getHandoverStatus()
         ));
     }
 
@@ -487,7 +545,9 @@ public class MatchingService {
         boolean hasCompleted = studentClaims.stream().anyMatch(c -> c.getStatus() == ClaimStatus.COMPLETED);
 
         MatchDisplayStatus status;
-        if (foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.RETURNED || hasCompleted) {
+        if (foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.RETURNED
+                || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.COMPLETED
+                || hasCompleted) {
             status = MatchDisplayStatus.ITEM_COLLECTED;
         } else if (hasApproved) {
             status = MatchDisplayStatus.CLAIM_APPROVED;
@@ -500,8 +560,16 @@ public class MatchingService {
         }
 
         boolean isNotFinder = foundItem.getFinder() == null || !foundItem.getFinder().getId().equals(studentId);
-        boolean canClaim = foundItem.getHandoverStatus() == HandoverStatus.CONFIRMED
-                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE
+        boolean itemClaimableForMode = foundItem.getWorkflowMode() == WorkflowMode.SECURITY_MANAGED
+                ? (foundItem.getHandoverStatus() == HandoverStatus.CONFIRMED
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE)
+                : ((foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && (foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE
+                || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.CLAIMED))
+                || (foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.UNAVAILABLE));
+
+        boolean canClaim = itemClaimableForMode
                 && lostReport.getStatus() != LostReportStatus.CANCELLED
                 && isNotFinder
                 && !hasPending
@@ -523,7 +591,11 @@ public class MatchingService {
                 foundItem.getLocation() != null ? foundItem.getLocation().getId() : null,
                 foundItem.getLocation() != null ? foundItem.getLocation().getName() : null,
                 foundItem.getFoundAt(),
-                foundItem.getAvailabilityStatus()
+                foundItem.getAvailabilityStatus(),
+                foundItem.getWorkflowMode(),
+                foundItem.getHandoverStatus(),
+                foundItem.getColour(),
+                foundItem.getBrandModel()
         );
 
         return new MatchResponse(
@@ -540,8 +612,13 @@ public class MatchingService {
                 safeItem,
                 entity.getVerifiedByHandoverAt(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getWorkflowMode()
         );
+    }
+
+    private int modeNumber(WorkflowMode mode) {
+        return mode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION ? 2 : 1;
     }
 
     private UserEntity getUserByEmail(String email) {

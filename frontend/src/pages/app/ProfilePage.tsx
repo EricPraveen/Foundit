@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/features/auth';
 import { useProfile } from '@/features/profile';
 import { useReputation } from '@/features/reputation';
+import { useWorkflowMode } from '@/features/workflow';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -25,6 +26,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 
 export const ProfilePage: React.FC = () => {
   const { user } = useAuth();
+  const { isMode2 } = useWorkflowMode();
   const {
     profile,
     isLoading: isLoadingProfile,
@@ -384,21 +386,33 @@ export const ProfilePage: React.FC = () => {
                 <div>
                   <CardTitle className="text-lg">Reputation Points Ledger</CardTitle>
                   <CardDescription>
-                    Auditable points awarded by the Central Security Office for handovers and returns
+                    {isMode2
+                      ? 'Points are reserved upon self-confirmed Security Office handover and credited once the owner confirms collection'
+                      : 'Auditable points awarded by the Central Security Office for handovers and returns'}
                   </CardDescription>
                 </div>
               </div>
 
               {/* Balance Summary Header */}
-              <div className="flex items-center gap-3 bg-amber-50/80 dark:bg-amber-950/30 px-3.5 py-2 rounded-xl border border-amber-200/80 dark:border-amber-800/50">
+              <div className="flex flex-wrap items-center gap-3 bg-amber-50/80 dark:bg-amber-950/30 px-3.5 py-2 rounded-xl border border-amber-200/80 dark:border-amber-800/50">
                 <div>
                   <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 block tracking-wider">
-                    Current Balance
+                    Credited Balance
                   </span>
                   <span className="text-xl font-bold text-amber-900 dark:text-amber-300 leading-none">
                     {isLoadingBalance ? '—' : `${balance?.currentBalance ?? 0} pts`}
                   </span>
                 </div>
+                {(balance?.reservedBalance ?? 0) > 0 && (
+                  <div className="border-l border-amber-200 dark:border-amber-800/60 pl-3">
+                    <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 block tracking-wider">
+                      Points Reserved
+                    </span>
+                    <span className="text-sm font-semibold text-amber-800 dark:text-amber-300 leading-none">
+                      {isLoadingBalance ? '—' : `${balance?.reservedBalance ?? 0} pts`}
+                    </span>
+                  </div>
+                )}
                 <div className="border-l border-amber-200 dark:border-amber-800/60 pl-3">
                   <span className="text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 block tracking-wider">
                     Lifetime Earned
@@ -477,17 +491,41 @@ export const ProfilePage: React.FC = () => {
                               ? 'Collection Reward'
                               : 'Admin Adjustment'}
                           </Badge>
+                          {tx.status === 'RESERVED' && (
+                            <Badge variant="info" size="sm" className="text-[10px]">
+                              Reserved
+                            </Badge>
+                          )}
+                          {tx.status === 'CANCELLED' && (
+                            <Badge variant="danger" size="sm" className="text-[10px]">
+                              Cancelled
+                            </Badge>
+                          )}
                         </div>
                         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
                           <Clock className="h-3.5 w-3.5" />
-                          <span>{formatDate(tx.createdAt)}</span>
+                          <span>
+                            {tx.status === 'RESERVED'
+                              ? `Reserved on ${formatDate(tx.createdAt)} — Pending owner collection`
+                              : tx.creditedAt
+                              ? `Credited on ${formatDate(tx.creditedAt)}`
+                              : formatDate(tx.createdAt)}
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span className="text-sm font-bold text-fern-700 dark:text-fern-300 bg-fern-50 dark:bg-fern-950/50 border border-fern-200/60 dark:border-fern-800/50 px-2.5 py-1 rounded-lg">
-                        +{tx.points} pts
+                      <span
+                        className={`text-sm font-bold px-2.5 py-1 rounded-lg border ${
+                          tx.status === 'RESERVED'
+                            ? 'text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border-amber-200/60 dark:border-amber-800/50'
+                            : tx.status === 'CANCELLED'
+                            ? 'text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 line-through'
+                            : 'text-fern-700 dark:text-fern-300 bg-fern-50 dark:bg-fern-950/50 border-fern-200/60 dark:border-fern-800/50'
+                        }`}
+                      >
+                        {tx.status === 'RESERVED' ? `${tx.points} pts reserved` : `+${tx.points} pts`}
                       </span>
                     </div>
                   </div>

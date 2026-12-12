@@ -107,6 +107,21 @@ export const MatchCard: React.FC<MatchCardProps> = ({
                 Manual Match
               </Badge>
             )}
+            {match.matchedItem.handoverStatus === 'WITH_FINDER' && (
+              <Badge variant="warning" size="sm">
+                Still with Finder
+              </Badge>
+            )}
+            {match.matchedItem.handoverStatus === 'SELF_CONFIRMED' && (
+              <Badge variant="success" size="sm">
+                At Security Office
+              </Badge>
+            )}
+            {match.matchedItem.handoverStatus === 'OVERDUE' && (
+              <Badge variant="danger" size="sm">
+                Handover Overdue
+              </Badge>
+            )}
             {renderStatusBadge(match.status)}
           </div>
           <Badge variant="outline" size="sm">

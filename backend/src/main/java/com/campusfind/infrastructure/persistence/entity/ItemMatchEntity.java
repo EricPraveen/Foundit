@@ -3,6 +3,7 @@ package com.campusfind.infrastructure.persistence.entity;
 import com.campusfind.domain.matching.MatchRelevance;
 import com.campusfind.domain.matching.MatchSource;
 import com.campusfind.domain.matching.MatchStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -57,6 +58,10 @@ public class ItemMatchEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "match_status", length = 30, nullable = false)
     private MatchStatus matchStatus = MatchStatus.READY_FOR_OWNER_REVIEW;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "workflow_mode", length = 50, nullable = false)
+    private WorkflowMode workflowMode = WorkflowMode.SECURITY_MANAGED;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by_user_id")
@@ -215,5 +220,17 @@ public class ItemMatchEntity {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public WorkflowMode getWorkflowMode() {
+        return workflowMode;
+    }
+
+    public void setWorkflowMode(WorkflowMode workflowMode) {
+        this.workflowMode = workflowMode != null ? workflowMode : WorkflowMode.SECURITY_MANAGED;
     }
 }

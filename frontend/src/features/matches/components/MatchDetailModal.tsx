@@ -50,6 +50,12 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
               {match.matchSource === 'MANUAL' && (
                 <Badge variant="outline">Manual Match</Badge>
               )}
+              {match.matchedItem.handoverStatus === 'WITH_FINDER' && (
+                <Badge variant="warning">Still with Finder</Badge>
+              )}
+              {match.matchedItem.handoverStatus === 'SELF_CONFIRMED' && (
+                <Badge variant="success">Handed Over to Security</Badge>
+              )}
               <Badge variant="outline">{match.matchedItem.categoryName || 'General'}</Badge>
             </div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">

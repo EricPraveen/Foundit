@@ -2,6 +2,7 @@ package com.campusfind.infrastructure.persistence.entity;
 
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -63,6 +64,22 @@ public class FoundItemEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "availability_status", length = 50, nullable = false)
     private ItemAvailabilityStatus availabilityStatus = ItemAvailabilityStatus.UNAVAILABLE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "workflow_mode", length = 50, nullable = false)
+    private WorkflowMode workflowMode = WorkflowMode.SECURITY_MANAGED;
+
+    @Column(name = "colour", length = 80)
+    private String colour;
+
+    @Column(name = "brand_model", length = 120)
+    private String brandModel;
+
+    @Column(name = "self_confirmed_handover_at")
+    private Instant selfConfirmedHandoverAt;
+
+    @Column(name = "overdue_at")
+    private Instant overdueAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "received_by_officer_id")
@@ -256,5 +273,45 @@ public class FoundItemEntity {
 
     public Instant getUpdatedAt() {
         return updatedAt;
+    }
+
+    public WorkflowMode getWorkflowMode() {
+        return workflowMode;
+    }
+
+    public void setWorkflowMode(WorkflowMode workflowMode) {
+        this.workflowMode = workflowMode != null ? workflowMode : WorkflowMode.SECURITY_MANAGED;
+    }
+
+    public String getColour() {
+        return colour;
+    }
+
+    public void setColour(String colour) {
+        this.colour = colour;
+    }
+
+    public String getBrandModel() {
+        return brandModel;
+    }
+
+    public void setBrandModel(String brandModel) {
+        this.brandModel = brandModel;
+    }
+
+    public Instant getSelfConfirmedHandoverAt() {
+        return selfConfirmedHandoverAt;
+    }
+
+    public void setSelfConfirmedHandoverAt(Instant selfConfirmedHandoverAt) {
+        this.selfConfirmedHandoverAt = selfConfirmedHandoverAt;
+    }
+
+    public Instant getOverdueAt() {
+        return overdueAt;
+    }
+
+    public void setOverdueAt(Instant overdueAt) {
+        this.overdueAt = overdueAt;
     }
 }

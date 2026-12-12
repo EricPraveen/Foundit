@@ -2,6 +2,8 @@ package com.campusfind.features.lostreport;
 
 import com.campusfind.domain.auth.UserRole;
 import com.campusfind.domain.lostreport.LostReportStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
+import com.campusfind.features.admin.WorkflowConfigService;
 import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.category.dto.CategoryResponse;
 import com.campusfind.features.location.dto.LocationResponse;
@@ -73,6 +75,7 @@ public class LostReportService {
     private final AuditService auditService;
     private final MatchingService matchingService;
     private final ItemMatchRepository itemMatchRepository;
+    private final WorkflowConfigService workflowConfigService;
     private final String storageBucket;
 
     public LostReportService(
@@ -88,6 +91,7 @@ public class LostReportService {
             AuditService auditService,
             MatchingService matchingService,
             ItemMatchRepository itemMatchRepository,
+            WorkflowConfigService workflowConfigService,
             @Value("${app.storage.bucket:campusfind-storage}") String storageBucket) {
         this.lostReportRepository = lostReportRepository;
         this.lostReportImageRepository = lostReportImageRepository;
@@ -101,6 +105,7 @@ public class LostReportService {
         this.auditService = auditService;
         this.matchingService = matchingService;
         this.itemMatchRepository = itemMatchRepository;
+        this.workflowConfigService = workflowConfigService;
         this.storageBucket = storageBucket;
     }
 
@@ -137,6 +142,10 @@ public class LostReportService {
                 student,
                 office
         );
+        entity.setWorkflowMode(workflowConfigService.getActiveWorkflowMode());
+        entity.setColour(trimToNull(request.colour()));
+        entity.setBrandModel(trimToNull(request.brandModel()));
+        entity.setSerialNumber(trimToNull(request.serialNumber()));
 
         LostReportEntity saved = lostReportRepository.save(entity);
 
@@ -279,6 +288,15 @@ public class LostReportService {
         }
         if (request.lostAt() != null) {
             report.setLostAt(request.lostAt());
+        }
+        if (request.colour() != null) {
+            report.setColour(trimToNull(request.colour()));
+        }
+        if (request.brandModel() != null) {
+            report.setBrandModel(trimToNull(request.brandModel()));
+        }
+        if (request.serialNumber() != null) {
+            report.setSerialNumber(trimToNull(request.serialNumber()));
         }
 
         LostReportEntity updated = lostReportRepository.save(report);
@@ -653,6 +671,55 @@ public class LostReportService {
         return saved;
     }
 
+    @Transactional
+    public LostReportEntity resolveFromStudentCollection(UUID lostReportId, UserEntity claimant, UUID claimId) {
+        if (lostReportId == null) {
+            return null;
+        }
+
+        LostReportEntity lostReport = lostReportRepository.findById(lostReportId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Linked lost report not found: " + lostReportId));
+
+        if (!lostReport.getStudent().getId().equals(claimant.getId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Linked lost report does not belong to the claiming student");
+        }
+
+        if (lostReport.getWorkflowMode() != WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot complete Mode 1 lost report via student collection confirmation");
+        }
+
+        if (lostReport.getStatus() == LostReportStatus.RECOVERED) {
+            return lostReport;
+        }
+        if (lostReport.getStatus() != LostReportStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Linked lost report is already in terminal state: " + lostReport.getStatus());
+        }
+
+        Instant now = Instant.now();
+        lostReport.setStatus(LostReportStatus.RECOVERED);
+        lostReport.setResolvedAt(now);
+        lostReport.setResolvedBy(claimant);
+        LostReportEntity saved = lostReportRepository.save(lostReport);
+
+        recordAuditLog(
+                saved,
+                claimant.getId(),
+                claimant.getRole().name(),
+                "RECOVERED_VIA_MODE2_COLLECTION",
+                LostReportStatus.ACTIVE.name(),
+                LostReportStatus.RECOVERED.name(),
+                "Owner confirmed physical collection from Central Security Office; recovered via claim " + claimId
+        );
+
+        return saved;
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     // --- Helpers ---
 
     private void recordAuditLog(
@@ -711,7 +778,10 @@ public class LostReportService {
                 entity.getLostAt(),
                 entity.getStatus(),
                 imageUrls,
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getWorkflowMode(),
+                entity.getColour(),
+                entity.getBrandModel()
         );
     }
 
@@ -769,7 +839,11 @@ public class LostReportService {
                 contactInfo,
                 matchCount,
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getWorkflowMode(),
+                entity.getColour(),
+                entity.getBrandModel(),
+                entity.getSerialNumber()
         );
     }
 

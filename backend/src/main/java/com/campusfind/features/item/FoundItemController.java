@@ -160,11 +160,21 @@ public class FoundItemController {
 
     @PostMapping("/{id}/cancel")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Cancel a pending found item report", description = "Allows the finder to cancel a report before physical handover.")
+    @Operation(summary = "Cancel a pending found item report", description = "Allows the finder to cancel a report before handover / active claim.")
     public ResponseEntity<FoundItemResponse> cancelFoundReport(
             @PathVariable UUID id,
             Principal principal) {
         FoundItemResponse response = foundItemService.cancelFoundReport(id, principal.getName());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{id}/confirm-handover")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Confirm physical handover to Security Office (Mode 2 finder action)", description = "In Mode 2, allows the finder to confirm they have handed the item over to the University Security Office, publishing it to Browse Found Items and reserving finder points.")
+    public ResponseEntity<FoundItemResponse> confirmStudentHandover(
+            @PathVariable UUID id,
+            Principal principal) {
+        FoundItemResponse response = foundItemService.confirmStudentHandover(id, principal.getName());
         return ResponseEntity.ok(response);
     }
 

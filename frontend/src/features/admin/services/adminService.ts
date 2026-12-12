@@ -21,7 +21,14 @@ import type {
   AuditLogResponse,
   AuditLogFilterParams,
   AdminDashboardMetrics,
+  WorkflowModeConfigResponse,
+  WorkflowModeHistoryResponse,
+  SwitchWorkflowModeRequest,
+  AdminOversightSummaryResponse,
+  AdminOverrideCompleteRequest,
+  AdminResolveOverdueRequest,
 } from '../types';
+import type { FoundItemResponse } from '@/features/found-items/types';
 import type { OfficerDashboardResponse } from '@/features/officer/types';
 
 export const adminService = {
@@ -204,6 +211,57 @@ export const adminService = {
    */
   async getSystemConfig(): Promise<SystemConfigResponse> {
     return apiClient.get<SystemConfigResponse>('/admin/system-config');
+  },
+
+  async getWorkflowMode(): Promise<WorkflowModeConfigResponse> {
+    return apiClient.get<WorkflowModeConfigResponse>('/system/workflow-mode');
+  },
+
+  async switchWorkflowMode(
+    data: SwitchWorkflowModeRequest
+  ): Promise<WorkflowModeConfigResponse> {
+    return apiClient.put<WorkflowModeConfigResponse>('/admin/system-config/workflow-mode', data);
+  },
+
+  async getWorkflowModeHistory(
+    page = 0,
+    size = 10
+  ): Promise<Page<WorkflowModeHistoryResponse>> {
+    return apiClient.get<Page<WorkflowModeHistoryResponse>>('/admin/system-config/workflow-mode/history', {
+      params: { page, size },
+    });
+  },
+
+  async getOversightSummary(): Promise<AdminOversightSummaryResponse> {
+    return apiClient.get<AdminOversightSummaryResponse>('/admin/oversight/summary');
+  },
+
+  async listOversightReports(params?: {
+    workflowMode?: string;
+    handoverStatus?: string;
+    availabilityStatus?: string;
+    attentionOnly?: boolean;
+    query?: string;
+    page?: number;
+    size?: number;
+  }): Promise<Page<FoundItemResponse>> {
+    return apiClient.get<Page<FoundItemResponse>>('/admin/oversight/reports', {
+      params,
+    });
+  },
+
+  async overrideCompleteFoundItem(
+    id: string,
+    data: AdminOverrideCompleteRequest
+  ): Promise<FoundItemResponse> {
+    return apiClient.post<FoundItemResponse>(`/admin/oversight/found-items/${id}/override-complete`, data);
+  },
+
+  async resolveOverdueFoundItem(
+    id: string,
+    data: AdminResolveOverdueRequest
+  ): Promise<FoundItemResponse> {
+    return apiClient.post<FoundItemResponse>(`/admin/oversight/found-items/${id}/resolve-overdue`, data);
   },
 
   // ---------------------------------------------------------------------------

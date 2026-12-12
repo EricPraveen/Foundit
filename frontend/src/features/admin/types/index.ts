@@ -1,4 +1,10 @@
 import type { UserRole, UserStatus } from '@/types/auth';
+import type {
+  WorkflowMode,
+  WorkflowModeConfigResponse,
+  WorkflowModeHistoryResponse,
+  SwitchWorkflowModeRequest,
+} from '@/features/workflow/types';
 
 /**
  * Super Admin User Governance Types
@@ -161,6 +167,39 @@ export interface SystemConfigResponse {
   storageProvider: string;
   appBaseUrl: string;
   notice: string;
+  activeWorkflowMode?: WorkflowMode;
+}
+
+export type {
+  WorkflowMode,
+  WorkflowModeConfigResponse,
+  WorkflowModeHistoryResponse,
+  SwitchWorkflowModeRequest,
+};
+
+export interface AdminOversightSummaryResponse {
+  activeWorkflowMode: WorkflowMode;
+  totalLostReports: number;
+  totalFoundReports: number;
+  itemsWithFinder: number;
+  itemsHandedOverMode2: number;
+  activeClaims: number;
+  completedClaims: number;
+  overdueHandovers: number;
+  reservedPointsTotal: number;
+  creditedPointsTotal: number;
+  reportsRequiringAttention: number;
+}
+
+export interface AdminOverrideCompleteRequest {
+  winningClaimId?: string;
+  creditReservedPoints: boolean;
+  reason: string;
+}
+
+export interface AdminResolveOverdueRequest {
+  markHandedOver: boolean;
+  reason: string;
 }
 
 /**

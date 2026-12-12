@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Upload,
   X,
@@ -10,6 +10,10 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Alert } from '@/components/ui/Alert';
+import { useWorkflowMode, type WorkflowMode } from '@/features/workflow';
+import type { HandoverStatus } from '@/features/found-items/types';
+import { lostReportService } from '@/features/lost-reports/services/lostReportService';
+import type { LostReportResponse } from '@/features/lost-reports/types';
 import {
   claimService,
   ALLOWED_EVIDENCE_TYPES,
@@ -23,6 +27,9 @@ export interface SubmitClaimModalProps {
   matchId?: string;
   itemTitle: string;
   securityOfficeName?: string;
+  itemWorkflowMode?: WorkflowMode;
+  itemHandoverStatus?: HandoverStatus;
+  initialLostReportId?: string;
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: (claim: ClaimResponse) => void;
@@ -33,22 +40,58 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
   matchId,
   itemTitle,
   securityOfficeName,
+  itemWorkflowMode,
+  itemHandoverStatus,
+  initialLostReportId,
   isOpen,
   onClose,
   onSuccess,
 }) => {
+  const { activeMode } = useWorkflowMode();
+  const effectiveMode: WorkflowMode = itemWorkflowMode || activeMode;
+  const isMode2Claim = effectiveMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+
   const studentIdInputRef = useRef<HTMLInputElement>(null);
   const ownershipProofInputRef = useRef<HTMLInputElement>(null);
   const additionalProofInputRef = useRef<HTMLInputElement>(null);
 
   const [indexNumber, setIndexNumber] = useState('');
   const [ownershipDescription, setOwnershipDescription] = useState('');
+  const [selectedLostReportId, setSelectedLostReportId] = useState(initialLostReportId || '');
+  const [intendedCollection, setIntendedCollection] = useState(true);
+  const [myActiveLostReports, setMyActiveLostReports] = useState<LostReportResponse[]>([]);
   const [studentIdCardFile, setStudentIdCardFile] = useState<File | null>(null);
   const [ownershipProofFile, setOwnershipProofFile] = useState<File | null>(null);
   const [additionalProofFile, setAdditionalProofFile] = useState<File | null>(null);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    setSelectedLostReportId(initialLostReportId || '');
+  }, [initialLostReportId]);
+
+  useEffect(() => {
+    if (!isOpen || !isMode2Claim || matchId) {
+      return;
+    }
+    let cancelled = false;
+    lostReportService
+      .getMyLostReports(0, 50)
+      .then((res) => {
+        if (cancelled) return;
+        const eligible = (res.content || []).filter(
+          (r) => r.status === 'ACTIVE' && (r.workflowMode || 'SECURITY_MANAGED') === effectiveMode
+        );
+        setMyActiveLostReports(eligible);
+      })
+      .catch(() => {
+        if (!cancelled) setMyActiveLostReports([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isMode2Claim, matchId, effectiveMode]);
 
   const validateFile = (file: File | null, label: string): string | null => {
     if (!file) return `${label} is required`;
@@ -80,7 +123,7 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
-    if (!indexNumber.trim()) {
+    if (!isMode2Claim && !indexNumber.trim()) {
       newErrors.indexNumber = 'University Index Number is required';
     }
 
@@ -93,11 +136,22 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
       newErrors.ownershipDescription = 'Ownership description must not exceed 2000 characters';
     }
 
-    const studentIdError = validateFile(studentIdCardFile, 'Student ID Card');
-    if (studentIdError) newErrors.studentIdCard = studentIdError;
+    if (!isMode2Claim) {
+      const studentIdError = validateFile(studentIdCardFile, 'Student ID Card');
+      if (studentIdError) newErrors.studentIdCard = studentIdError;
 
-    const proofError = validateFile(ownershipProofFile, 'Ownership Proof');
-    if (proofError) newErrors.ownershipProof = proofError;
+      const proofError = validateFile(ownershipProofFile, 'Ownership Proof');
+      if (proofError) newErrors.ownershipProof = proofError;
+    } else {
+      if (studentIdCardFile) {
+        const err = validateFile(studentIdCardFile, 'Student ID Card');
+        if (err) newErrors.studentIdCard = err;
+      }
+      if (ownershipProofFile) {
+        const err = validateFile(ownershipProofFile, 'Ownership Proof');
+        if (err) newErrors.ownershipProof = err;
+      }
+    }
 
     if (additionalProofFile) {
       if (!ALLOWED_EVIDENCE_TYPES.includes(additionalProofFile.type.toLowerCase())) {
@@ -128,17 +182,20 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm() || !studentIdCardFile || !ownershipProofFile) return;
+    if (!validateForm()) return;
+    if (!isMode2Claim && (!studentIdCardFile || !ownershipProofFile)) return;
 
     setIsSubmitting(true);
     setErrors({});
 
     try {
       const payload: SubmitClaimPayload = {
-        indexNumber: indexNumber.trim(),
+        indexNumber: indexNumber.trim() || undefined,
         ownershipDescription: ownershipDescription.trim(),
-        studentIdCard: studentIdCardFile,
-        ownershipProof: ownershipProofFile,
+        lostReportId: selectedLostReportId || undefined,
+        intendedCollection,
+        studentIdCard: studentIdCardFile || undefined,
+        ownershipProof: ownershipProofFile || undefined,
         additionalProof: additionalProofFile || undefined,
       };
 
@@ -175,7 +232,11 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
       isOpen={isOpen}
       onClose={handleClose}
       title="Claim Found Item"
-      description={`Submit your proof of ownership for "${itemTitle}". Authorized Security Officers will review your evidence.`}
+      description={
+        isMode2Claim
+          ? `Submit your claim for "${itemTitle}". The University Security Team verifies ownership offline at the Security Office before releasing items.`
+          : `Submit your proof of ownership for "${itemTitle}". Authorized Security Officers will review your evidence.`
+      }
       size="lg"
     >
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
@@ -185,11 +246,19 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
           <div>
             <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private Evidence Protection</p>
             <p className="mt-0.5 text-slate-600 dark:text-slate-300 leading-relaxed">
-              Your Student ID card, Index Number, and evidence documents are strictly confidential and encrypted in private storage.
-              They are only accessible to authorized Security Officers reviewing this claim and are <strong>never exposed publicly</strong>.
+              Your Index Number and ownership evidence are kept private and are <strong>never exposed in public listings</strong>.
+              {isMode2Claim
+                ? ' Bring your physical Student ID card when visiting the Security Office for offline verification and collection.'
+                : ' They are accessible only to authorized Security Officers reviewing this claim.'}
             </p>
           </div>
         </div>
+
+        {isMode2Claim && itemHandoverStatus === 'WITH_FINDER' && (
+          <Alert variant="warning" title="Item Currently Still with Finder">
+            Submitting this claim will notify the finder to hand the item over to the University Security Office so you can verify ownership and collect it there.
+          </Alert>
+        )}
 
         {securityOfficeName && (
           <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-700 dark:text-slate-300">
@@ -208,7 +277,7 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
 
         {/* Index Number */}
         <Input
-          label="University Index Number *"
+          label={isMode2Claim ? 'University Index Number (Recommended)' : 'University Index Number *'}
           name="indexNumber"
           placeholder="e.g. 210001A"
           value={indexNumber}
@@ -224,8 +293,28 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
           }}
           error={errors.indexNumber}
           helperText="Your academic index number as printed on your Student ID"
-          required
+          required={!isMode2Claim}
         />
+
+        {isMode2Claim && !matchId && myActiveLostReports.length > 0 && (
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Link Your Lost Item Report (Optional)
+            </label>
+            <select
+              value={selectedLostReportId}
+              onChange={(e) => setSelectedLostReportId(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100"
+            >
+              <option value="">No specific lost report linked</option>
+              {myActiveLostReports.map((rep) => (
+                <option key={rep.id} value={rep.id}>
+                  {rep.title} ({new Date(rep.lostAt).toLocaleDateString()})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Ownership Description */}
         <div>
@@ -266,7 +355,7 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
         {/* Evidence File 1: Student ID Card */}
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            University Student ID Card * (Photo or PDF)
+            University Student ID Card {isMode2Claim ? '(Optional)' : '*'} (Photo or PDF)
           </label>
           <div className="flex items-center gap-3">
             <input
@@ -312,7 +401,7 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
         {/* Evidence File 2: Ownership Proof */}
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Proof of Ownership * (Receipt, Invoice, Box Photo, Serial Number)
+            Proof of Ownership {isMode2Claim ? '(Optional)' : '*'} (Receipt, Invoice, Box Photo, Serial Number)
           </label>
           <div className="flex items-center gap-3">
             <input
@@ -397,6 +486,20 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
             <p className="text-[11px] text-rose-600 dark:text-rose-400 font-medium">{errors.additionalProof}</p>
           )}
         </div>
+
+        {isMode2Claim && (
+          <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={intendedCollection}
+              onChange={(e) => setIntendedCollection(e.target.checked)}
+              className="mt-0.5 accent-[var(--accent-orange)]"
+            />
+            <span>
+              I intend to visit the University Security Office with my Student ID to verify ownership and physically collect this item, and I will confirm collection in CampusFind afterward.
+            </span>
+          </label>
+        )}
 
         {/* Modal Actions */}
         <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">

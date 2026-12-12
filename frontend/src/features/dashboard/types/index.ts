@@ -3,17 +3,27 @@ import { LocationResponse } from '@/features/locations/types';
 import { ReputationTransactionResponse } from '@/features/reputation/types';
 import { MatchResponse } from '@/features/matches/types';
 
+import { WorkflowMode } from '@/features/workflow';
+
 export type FoundItemStatus =
   | 'PENDING_HANDOVER'
   | 'AVAILABLE'
   | 'CLAIM_PENDING'
+  | 'CLAIMED'
+  | 'COMPLETED'
   | 'RETURNED'
   | 'UNCLAIMED'
   | 'EXPIRED';
 
 export type LostReportStatus = 'ACTIVE' | 'RESOLVED' | 'CANCELLED' | 'RECOVERED';
 
-export type ClaimStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED';
+export type ClaimStatus =
+  | 'PENDING'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'CANCELLED'
+  | 'COMPLETED'
+  | 'NOT_FULFILLED';
 
 /**
  * Found item response summary item for student's own reports.
@@ -28,6 +38,8 @@ export interface MyFoundReportItem {
   specificLocation?: string;
   foundAt: string;
   status: FoundItemStatus;
+  handoverStatus?: string;
+  workflowMode?: WorkflowMode;
   createdAt: string;
 }
 
@@ -71,6 +83,7 @@ export interface StudentDashboardStats {
   claimsCount: number | null;
   matchesCount: number | null;
   reputationBalance: number | null;
+  reputationReservedBalance: number | null;
   reputationTotalEarned: number | null;
 }
 

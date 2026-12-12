@@ -33,31 +33,45 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
     }
   })();
 
+  const isMode2Item = item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+
   const renderAvailabilityBadge = () => {
     switch (item.availabilityStatus) {
       case 'AVAILABLE':
         return (
           <Badge variant="success" className="flex items-center gap-1">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Available to Claim</span>
+            <span>{isMode2Item ? 'Handed Over to Security Office' : 'Available to Claim'}</span>
           </Badge>
         );
       case 'CLAIM_PENDING':
         return <Badge variant="info">Claim Pending Review</Badge>;
+      case 'CLAIMED':
+        return <Badge variant="warning">Claimed (Awaiting Collection)</Badge>;
       case 'RETURNED':
         return <Badge variant="default">Returned to Owner</Badge>;
+      case 'COMPLETED':
+        return <Badge variant="default">Completed</Badge>;
       default:
         return <Badge variant="outline">{item.availabilityStatus}</Badge>;
     }
   };
 
-  const canClaim = item.availabilityStatus === 'AVAILABLE' && !item.reportedByCurrentUser;
+  const canClaim =
+    !item.reportedByCurrentUser &&
+    (item.availabilityStatus === 'AVAILABLE' ||
+      (isMode2Item && item.availabilityStatus === 'CLAIMED'));
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Found Item Details" size="lg">
       <div className="space-y-5">
-        <Alert variant="info" title="Security Custody & Privacy Notice">
-          This item has been physically verified by Security Officers. Finder identity, internal verification notes, serial markers, and exact storage details are kept strictly private.
+        <Alert
+          variant="info"
+          title={isMode2Item ? 'Security Office Collection & Privacy Notice' : 'Security Custody & Privacy Notice'}
+        >
+          {isMode2Item
+            ? 'The finder confirmed this item was handed over to the University Security Office. The Security Team verifies ownership offline before releasing items. Finder identity and confidential clues remain strictly private.'
+            : 'This item has been physically verified by Security Officers. Finder identity, internal verification notes, serial markers, and exact storage details are kept strictly private.'}
         </Alert>
 
         {item.imageUrls && item.imageUrls.length > 0 ? (
@@ -107,7 +121,23 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
               Approx. Found Date: <strong className="text-[var(--text-primary)]">{formattedDate}</strong>
             </span>
           </div>
+          {item.colour && (
+            <div className="text-xs">
+              Colour: <strong className="text-[var(--text-primary)]">{item.colour}</strong>
+            </div>
+          )}
+          {item.brandModel && (
+            <div className="text-xs">
+              Brand / Model: <strong className="text-[var(--text-primary)]">{item.brandModel}</strong>
+            </div>
+          )}
         </div>
+
+        {item.availabilityStatus === 'CLAIMED' && (
+          <Alert variant="warning" title="Claim Submitted — Security Desk Verification Offline">
+            One or more ownership claims have already been submitted. If you believe this is your item, you may still submit your own claim; the University Security Team will verify ownership offline at the Security Office.
+          </Alert>
+        )}
 
         {item.availabilityStatus === 'CLAIM_PENDING' && (
           <Alert variant="warning" title="Claim Under Officer Review">

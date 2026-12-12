@@ -1,4 +1,5 @@
-import type { ItemAvailabilityStatus } from '@/features/found-items/types';
+import type { HandoverStatus, ItemAvailabilityStatus } from '@/features/found-items/types';
+import type { WorkflowMode } from '@/features/workflow/types';
 
 export type MatchRelevance = 'HIGH' | 'MEDIUM' | 'LOW';
 
@@ -48,6 +49,10 @@ export interface SafeMatchedFoundItem {
   locationName: string | null;
   foundAt: string;
   availabilityStatus: ItemAvailabilityStatus;
+  workflowMode?: WorkflowMode;
+  handoverStatus?: HandoverStatus;
+  colour?: string | null;
+  brandModel?: string | null;
 }
 
 export interface MatchResponse {
@@ -65,4 +70,5 @@ export interface MatchResponse {
   verifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+  workflowMode?: WorkflowMode;
 }

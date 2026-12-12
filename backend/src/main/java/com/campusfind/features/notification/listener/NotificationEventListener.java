@@ -7,9 +7,11 @@ import com.campusfind.common.event.CollectionConfirmedEvent;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
 import com.campusfind.common.event.FoundItemReportedEvent;
 import com.campusfind.common.event.MatchIdentifiedEvent;
+import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.matching.MatchSource;
 import com.campusfind.domain.notification.NotificationEntityType;
 import com.campusfind.domain.notification.NotificationType;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.notification.NotificationService;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
@@ -46,11 +48,41 @@ public class NotificationEventListener {
         FoundItemEntity item = event.item();
         UserEntity finder = item.getFinder();
 
+        boolean isMode2 = item.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION;
+        boolean selfConfirmed = item.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED;
+
+        String title;
+        String message;
+        String emailSubject;
+        String emailBody;
+
+        if (isMode2 && selfConfirmed) {
+            title = "Found Item Reported & Handover Recorded";
+            message = "Thank you for reporting '" + item.getTitle()
+                    + "' and confirming physical handover to the Security Office. Your report is now live in Browse Found Items.";
+            emailSubject = "CampusFind: Found Item Listed - " + item.getTitle();
+            emailBody = "Hello " + finder.getFullName() + ",\n\nYour found item report for '" + item.getTitle()
+                    + "' with self-confirmed handover to the Security Office is now listed in Browse Found Items.";
+        } else if (isMode2) {
+            title = "Found Item Reported (Still with You)";
+            message = "Thank you for reporting '" + item.getTitle()
+                    + "'. Please physically hand the item over to the University Security Office within 7 days and confirm handover on CampusFind.";
+            emailSubject = "CampusFind: Handover Required Within 7 Days - " + item.getTitle();
+            emailBody = "Hello " + finder.getFullName() + ",\n\nYour found item report for '" + item.getTitle()
+                    + "' has been saved with status WITH_FINDER. Please hand it over to the University Security Office within 7 days and confirm handover on CampusFind.";
+        } else {
+            title = "Found Item Report Submitted";
+            message = "Thank you for reporting '" + item.getTitle() + "'. Please bring the item to the Central Security Desk to complete physical handover.";
+            emailSubject = "CampusFind: Found Item Report Submitted - " + item.getTitle();
+            emailBody = "Hello " + finder.getFullName() + ",\n\nYour found item report for '" + item.getTitle() +
+                    "' has been registered. Please physically hand over the item to the Central Security Office to make it available for student claims.";
+        }
+
         NotificationEntity notif = notificationService.createInAppNotification(
                 finder,
                 NotificationType.FOUND_ITEM_REPORTED,
-                "Found Item Report Submitted",
-                "Thank you for reporting '" + item.getTitle() + "'. Please bring the item to the Central Security Desk to complete physical handover.",
+                title,
+                message,
                 NotificationEntityType.FOUND_ITEM,
                 item.getId()
         );
@@ -58,9 +90,8 @@ public class NotificationEventListener {
         notificationService.queueEmailNotification(
                 notif,
                 finder.getEmail(),
-                "CampusFind: Found Item Report Submitted - " + item.getTitle(),
-                "Hello " + finder.getFullName() + ",\n\nYour found item report for '" + item.getTitle() +
-                        "' has been registered. Please physically hand over the item to the Central Security Office to make it available for student claims."
+                emailSubject,
+                emailBody
         );
     }
 
@@ -249,12 +280,26 @@ public class NotificationEventListener {
             String categoryLabel = event.matchedCategoryName() != null ? event.matchedCategoryName() : "Item";
             String relevanceLabel = event.relevance() != null ? event.relevance().toLowerCase() : "potential";
 
-            String message = event.matchSource() == MatchSource.MANUAL
-                    ? "A student has handed over an item that may match your Lost Item report '"
+            String message;
+            if (event.workflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                    && event.matchSource() == MatchSource.MANUAL) {
+                if (event.foundItemHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
+                    message = "A student has found an item that may be similar to your lost item '"
                             + event.lostReportTitle()
-                            + "'. Please review the potential match and submit ownership evidence if you believe it is yours."
-                    : "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
-                            + event.lostReportTitle() + "'. Review safe match details to verify ownership.";
+                            + "' and has reported it on CampusFind. It has been handed over to the Security Office.";
+                } else {
+                    message = "A student has found an item that may be similar to your lost item '"
+                            + event.lostReportTitle()
+                            + "' and has reported it on CampusFind. Note: The item is currently with the finder and has not yet been handed over to the Security Office.";
+                }
+            } else if (event.matchSource() == MatchSource.MANUAL) {
+                message = "A student has handed over an item that may match your Lost Item report '"
+                        + event.lostReportTitle()
+                        + "'. Please review the potential match and submit ownership evidence if you believe it is yours.";
+            } else {
+                message = "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
+                        + event.lostReportTitle() + "'. Review safe match details to verify ownership.";
+            }
 
             notificationService.createInAppNotification(
                     recipient,

@@ -1,6 +1,7 @@
 package com.campusfind.infrastructure.persistence.entity;
 
 import com.campusfind.domain.claim.ClaimStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -45,6 +46,20 @@ public class ClaimEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 30, nullable = false)
     private ClaimStatus status = ClaimStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "workflow_mode", length = 50, nullable = false)
+    private WorkflowMode workflowMode = WorkflowMode.SECURITY_MANAGED;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lost_report_id")
+    private LostReportEntity lostReport;
+
+    @Column(name = "claimant_collected_at")
+    private Instant claimantCollectedAt;
+
+    @Column(name = "intended_collection", nullable = false)
+    private boolean intendedCollection = true;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reviewing_officer_id")
@@ -241,5 +256,37 @@ public class ClaimEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public WorkflowMode getWorkflowMode() {
+        return workflowMode;
+    }
+
+    public void setWorkflowMode(WorkflowMode workflowMode) {
+        this.workflowMode = workflowMode != null ? workflowMode : WorkflowMode.SECURITY_MANAGED;
+    }
+
+    public LostReportEntity getLostReport() {
+        return lostReport;
+    }
+
+    public void setLostReport(LostReportEntity lostReport) {
+        this.lostReport = lostReport;
+    }
+
+    public Instant getClaimantCollectedAt() {
+        return claimantCollectedAt;
+    }
+
+    public void setClaimantCollectedAt(Instant claimantCollectedAt) {
+        this.claimantCollectedAt = claimantCollectedAt;
+    }
+
+    public boolean isIntendedCollection() {
+        return intendedCollection;
+    }
+
+    public void setIntendedCollection(boolean intendedCollection) {
+        this.intendedCollection = intendedCollection;
     }
 }

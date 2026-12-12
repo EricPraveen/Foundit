@@ -74,9 +74,32 @@ export const FoundItemDetailPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge variant={item.availabilityStatus === 'AVAILABLE' ? 'success' : 'warning'}>
-                    {item.availabilityStatus === 'AVAILABLE' ? 'Verified in Security Custody' : item.availabilityStatus}
-                  </Badge>
+                  {(() => {
+                    if (item.handoverStatus === 'WITH_FINDER') {
+                      return <Badge variant="warning">Still with Finder</Badge>;
+                    }
+                    if (item.handoverStatus === 'OVERDUE') {
+                      return <Badge variant="danger">Overdue (7-Day Policy)</Badge>;
+                    }
+                    if (item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION') {
+                      if (item.availabilityStatus === 'AVAILABLE') {
+                        return <Badge variant="success">Handed Over to Security Office</Badge>;
+                      }
+                      if (item.availabilityStatus === 'CLAIMED') {
+                        return <Badge variant="info">Claimed (Offline Verification)</Badge>;
+                      }
+                      if (item.availabilityStatus === 'COMPLETED') {
+                        return <Badge variant="default">Completed</Badge>;
+                      }
+                    }
+                    return (
+                      <Badge variant={item.availabilityStatus === 'AVAILABLE' ? 'success' : 'warning'}>
+                        {item.availabilityStatus === 'AVAILABLE'
+                          ? 'Verified in Security Custody'
+                          : item.availabilityStatus}
+                      </Badge>
+                    );
+                  })()}
                   <Badge variant="brand">{item.categoryName}</Badge>
                   {isOwner && <Badge variant="info">Your Submission</Badge>}
                 </div>
@@ -148,6 +171,23 @@ export const FoundItemDetailPage: React.FC = () => {
                   {new Date(item.foundAt).toLocaleString()}
                 </p>
               </div>
+
+              {(item.colour || item.brandModel) && (
+                <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/60">
+                  {item.colour && (
+                    <div>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">Colour</span>
+                      <p className="mt-0.5 text-slate-900 dark:text-slate-100 font-medium">{item.colour}</p>
+                    </div>
+                  )}
+                  {item.brandModel && (
+                    <div>
+                      <span className="font-semibold text-slate-700 dark:text-slate-300">Brand / Model</span>
+                      <p className="mt-0.5 text-slate-900 dark:text-slate-100 font-medium">{item.brandModel}</p>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="sm:col-span-2 pt-3 border-t border-slate-200/80 dark:border-slate-700/60">
                 <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">

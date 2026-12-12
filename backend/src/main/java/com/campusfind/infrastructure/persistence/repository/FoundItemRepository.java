@@ -2,6 +2,7 @@ package com.campusfind.infrastructure.persistence.repository;
 
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
@@ -51,4 +52,20 @@ public interface FoundItemRepository extends JpaRepository<FoundItemEntity, UUID
     long countByHandoverStatus(HandoverStatus handoverStatus);
 
     long countByDesignatedSecurityOfficeIdAndHandoverStatus(UUID officeId, HandoverStatus handoverStatus);
+
+    long countByWorkflowModeAndHandoverStatus(WorkflowMode workflowMode, HandoverStatus handoverStatus);
+
+    long countByWorkflowModeAndAvailabilityStatus(WorkflowMode workflowMode, ItemAvailabilityStatus availabilityStatus);
+
+    long countByWorkflowMode(WorkflowMode workflowMode);
+
+    long countByDesignatedSecurityOfficeIdAndWorkflowModeAndHandoverStatus(UUID officeId, WorkflowMode workflowMode, HandoverStatus handoverStatus);
+
+    List<FoundItemEntity> findByHandoverStatusAndWorkflowMode(HandoverStatus handoverStatus, WorkflowMode workflowMode);
+
+    List<FoundItemEntity> findByAvailabilityStatusAndHandoverStatusAndWorkflowMode(
+            ItemAvailabilityStatus availabilityStatus, HandoverStatus handoverStatus, WorkflowMode workflowMode);
+
+    List<FoundItemEntity> findByWorkflowModeAndHandoverStatusAndAvailabilityStatusIn(
+            WorkflowMode workflowMode, HandoverStatus handoverStatus, List<ItemAvailabilityStatus> statuses);
 }

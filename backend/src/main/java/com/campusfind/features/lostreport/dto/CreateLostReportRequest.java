@@ -33,5 +33,27 @@ public record CreateLostReportRequest(
         Instant lostAt,
 
         @NotNull(message = "Designated security office ID is required")
-        UUID designatedSecurityOfficeId
-) {}
+        UUID designatedSecurityOfficeId,
+
+        @Size(max = 80, message = "Colour must not exceed 80 characters")
+        String colour,
+
+        @Size(max = 120, message = "Brand/model must not exceed 120 characters")
+        String brandModel,
+
+        @Size(max = 120, message = "Serial number must not exceed 120 characters")
+        String serialNumber
+) {
+    public CreateLostReportRequest(
+            String title,
+            String description,
+            String distinctiveFeatures,
+            UUID categoryId,
+            UUID locationId,
+            String specificLocation,
+            Instant lostAt,
+            UUID designatedSecurityOfficeId) {
+        this(title, description, distinctiveFeatures, categoryId, locationId, specificLocation,
+                lostAt, designatedSecurityOfficeId, null, null, null);
+    }
+}

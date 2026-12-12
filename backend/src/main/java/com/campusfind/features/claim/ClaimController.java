@@ -3,6 +3,9 @@ package com.campusfind.features.claim;
 import com.campusfind.features.claim.dto.ClaimResponse;
 import com.campusfind.features.claim.dto.ClaimSummaryResponse;
 import com.campusfind.features.claim.dto.DownloadedEvidence;
+import com.campusfind.features.collection.CollectionService;
+import com.campusfind.features.collection.dto.CollectionConfirmationResponse;
+import com.campusfind.features.collection.dto.ConfirmMode2CollectionRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -19,6 +22,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -32,22 +36,26 @@ import org.springframework.web.multipart.MultipartFile;
 public class ClaimController {
 
     private final ClaimService claimService;
+    private final CollectionService collectionService;
 
-    public ClaimController(ClaimService claimService) {
+    public ClaimController(ClaimService claimService, CollectionService collectionService) {
         this.claimService = claimService;
+        this.collectionService = collectionService;
     }
 
     @PostMapping(value = "/found-items/{itemId}/claims", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Submit an ownership claim for a found item", description = "Student submits a claim with index number, ownership description, Student ID card image, and proof of ownership.")
+    @Operation(summary = "Submit an ownership claim for a found item", description = "Student submits a claim with ownership description, optional linked lost report, and supporting evidence (ID card and proof required in Mode 1).")
     public ResponseEntity<ClaimResponse> submitClaim(
             @PathVariable UUID itemId,
             Principal principal,
-            @RequestParam("indexNumber") String indexNumber,
+            @RequestParam(value = "indexNumber", required = false) String indexNumber,
             @RequestParam("ownershipDescription") String ownershipDescription,
-            @Parameter(description = "University Student ID Card image (JPEG, PNG, WebP, PDF up to 5MB)")
-            @RequestPart("studentIdCard") MultipartFile studentIdCard,
-            @Parameter(description = "Proof of ownership document or photo (JPEG, PNG, WebP, PDF up to 5MB)")
-            @RequestPart("ownershipProof") MultipartFile ownershipProof,
+            @RequestParam(value = "lostReportId", required = false) UUID lostReportId,
+            @RequestParam(value = "intendedCollection", defaultValue = "true") boolean intendedCollection,
+            @Parameter(description = "University Student ID Card image (required in Mode 1, optional in Mode 2)")
+            @RequestPart(value = "studentIdCard", required = false) MultipartFile studentIdCard,
+            @Parameter(description = "Proof of ownership document or photo (required in Mode 1, optional in Mode 2)")
+            @RequestPart(value = "ownershipProof", required = false) MultipartFile ownershipProof,
             @Parameter(description = "Optional additional supporting proof (JPEG, PNG, WebP, PDF up to 5MB)")
             @RequestPart(value = "additionalProof", required = false) MultipartFile additionalProof) {
 
@@ -56,6 +64,8 @@ public class ClaimController {
                 principal.getName(),
                 indexNumber,
                 ownershipDescription,
+                lostReportId,
+                intendedCollection,
                 studentIdCard,
                 ownershipProof,
                 additionalProof
@@ -90,6 +100,17 @@ public class ClaimController {
             @PathVariable UUID claimId,
             Principal principal) {
         ClaimResponse response = claimService.cancelClaim(claimId, principal.getName());
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/claims/{claimId}/confirm-collection")
+    @Operation(summary = "Confirm physical item collection (Mode 2 claimant action)", description = "In Mode 2, allows the claimant who physically collected the item from the University Security Office to confirm collection, close other claims, and release reserved finder points.")
+    public ResponseEntity<CollectionConfirmationResponse> confirmStudentCollection(
+            @PathVariable UUID claimId,
+            Principal principal,
+            @RequestBody(required = false) ConfirmMode2CollectionRequest request) {
+        CollectionConfirmationResponse response = collectionService.confirmStudentCollection(
+                claimId, principal.getName(), request);
         return ResponseEntity.ok(response);
     }
 

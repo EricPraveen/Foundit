@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
 import { useStudentDashboard } from '@/features/dashboard';
+import { useWorkflowMode } from '@/features/workflow';
 import { CategoriesList } from '@/features/categories';
 import { LocationsList } from '@/features/locations';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -31,6 +32,7 @@ import { ROUTES } from '@/routes/paths';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const { isMode2 } = useWorkflowMode();
   const {
     stats,
     recentActivity,
@@ -57,7 +59,16 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
-  const renderFoundStatusBadge = (status: string) => {
+  const renderFoundStatusBadge = (status: string, handoverStatus?: string) => {
+    if (handoverStatus === 'WITH_FINDER') {
+      return <Badge variant="warning" size="sm">Still with Finder</Badge>;
+    }
+    if (handoverStatus === 'OVERDUE') {
+      return <Badge variant="danger" size="sm">Overdue (7-Day Policy)</Badge>;
+    }
+    if (handoverStatus === 'SELF_CONFIRMED' && status === 'AVAILABLE') {
+      return <Badge variant="success" size="sm">Handed Over to Security</Badge>;
+    }
     switch (status) {
       case 'AVAILABLE':
         return <Badge variant="success" size="sm">Available at Counter</Badge>;
@@ -65,8 +76,11 @@ export const DashboardPage: React.FC = () => {
         return <Badge variant="warning" size="sm">Handover Pending</Badge>;
       case 'CLAIM_PENDING':
         return <Badge variant="info" size="sm">Claim Pending</Badge>;
+      case 'CLAIMED':
+        return <Badge variant="info" size="sm">Claimed</Badge>;
+      case 'COMPLETED':
       case 'RETURNED':
-        return <Badge variant="default" size="sm">Returned to Owner</Badge>;
+        return <Badge variant="default" size="sm">{status === 'COMPLETED' ? 'Completed' : 'Returned to Owner'}</Badge>;
       default:
         return <Badge variant="default" size="sm">{status}</Badge>;
     }
@@ -89,11 +103,13 @@ export const DashboardPage: React.FC = () => {
   const renderClaimStatusBadge = (status: string) => {
     switch (status) {
       case 'PENDING':
-        return <Badge variant="warning" size="sm">Under Review</Badge>;
+        return <Badge variant="warning" size="sm">{isMode2 ? 'Claim Submitted' : 'Under Review'}</Badge>;
       case 'APPROVED':
         return <Badge variant="success" size="sm">Approved for Pickup</Badge>;
       case 'COMPLETED':
         return <Badge variant="info" size="sm">Collected</Badge>;
+      case 'NOT_FULFILLED':
+        return <Badge variant="default" size="sm">Not Fulfilled</Badge>;
       case 'REJECTED':
         return <Badge variant="danger" size="sm">Rejected</Badge>;
       case 'CANCELLED':
@@ -113,7 +129,7 @@ export const DashboardPage: React.FC = () => {
               <div className="inline-flex items-center gap-2">
                 <Badge variant="brand" size="sm" dot>Student</Badge>
                 <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
-                  University of Moratuwa &bull; Central Custody
+                  University of Moratuwa &bull; {isMode2 ? 'Student-Reported Collection' : 'Central Custody'}
                 </span>
               </div>
               <Button
@@ -134,7 +150,9 @@ export const DashboardPage: React.FC = () => {
             </h1>
 
             <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-              Manage your private lost reports, track items handed in at the Central Security Desk, and review potential matches verified by university custody.
+              {isMode2
+                ? 'Report found or lost items, discover matches across campus, collect your item from the University Security Office offline, and confirm pickup in CampusFind.'
+                : 'Manage your private lost reports, track items handed in at the Central Security Desk, and review potential matches verified by university custody.'}
             </p>
           </div>
 
@@ -152,6 +170,11 @@ export const DashboardPage: React.FC = () => {
             <Link to={ROUTES.APP.BROWSE_LOST_ITEMS}>
               <Button variant="ghost" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
                 Browse Lost Items
+              </Button>
+            </Link>
+            <Link to={ROUTES.APP.BROWSE_FOUND_ITEMS}>
+              <Button variant="ghost" size="md" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                Browse Found Items
               </Button>
             </Link>
           </div>
@@ -178,13 +201,18 @@ export const DashboardPage: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <div className="mt-2 flex items-baseline gap-2.5">
+                <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
                   <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[#FFFCF7] tabular-nums">
                     {stats.reputationBalance ?? 0}
                   </span>
                   <span className="text-xs font-medium text-[#F07B3F] bg-white/10 px-2.5 py-1 rounded-full">
                     ({stats.reputationTotalEarned ?? 0} earned)
                   </span>
+                  {(stats.reputationReservedBalance ?? 0) > 0 && (
+                    <span className="text-xs font-medium text-amber-300 bg-white/10 px-2.5 py-1 rounded-full">
+                      {stats.reputationReservedBalance} reserved
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -196,7 +224,11 @@ export const DashboardPage: React.FC = () => {
           <div className="border-t border-white/10 pt-4 space-y-3">
             <div className="flex items-start gap-2.5 text-xs text-[#B4ADA4] leading-relaxed">
               <ShieldCheck className="h-4 w-4 text-[var(--accent-orange)] shrink-0 mt-0.5" />
-              <span>Points are awarded only after physical handover confirmation by Security Officers.</span>
+              <span>
+                {isMode2
+                  ? 'Points are reserved after Security Office handover and credited once the owner confirms collection.'
+                  : 'Points are awarded only after physical handover confirmation by Security Officers.'}
+              </span>
             </div>
             <Link
               to={ROUTES.APP.PROFILE}
@@ -561,7 +593,7 @@ export const DashboardPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                      {renderFoundStatusBadge(item.status)}
+                      {renderFoundStatusBadge(item.status, item.handoverStatus)}
                       <Link
                         to={ROUTES.APP.MY_FOUND_REPORTS}
                         className="text-xs font-semibold text-[var(--accent-orange)] hover:underline"

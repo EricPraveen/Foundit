@@ -32,12 +32,14 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
     }
   })();
 
+  const isMode2Item = item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+
   const renderAvailabilityBadge = () => {
     switch (item.availabilityStatus) {
       case 'AVAILABLE':
         return (
           <Badge variant="success" size="sm" dot>
-            Available to Claim
+            {isMode2Item ? 'Handed Over to Security Office' : 'Available to Claim'}
           </Badge>
         );
       case 'CLAIM_PENDING':
@@ -46,10 +48,22 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
             Claim Pending Review
           </Badge>
         );
+      case 'CLAIMED':
+        return (
+          <Badge variant="warning" size="sm">
+            Claimed (Awaiting Collection)
+          </Badge>
+        );
       case 'RETURNED':
         return (
           <Badge variant="default" size="sm">
             Returned to Owner
+          </Badge>
+        );
+      case 'COMPLETED':
+        return (
+          <Badge variant="default" size="sm">
+            Completed
           </Badge>
         );
       default:
@@ -61,7 +75,10 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
     }
   };
 
-  const canClaim = item.availabilityStatus === 'AVAILABLE' && !item.reportedByCurrentUser;
+  const canClaim =
+    !item.reportedByCurrentUser &&
+    (item.availabilityStatus === 'AVAILABLE' ||
+      (isMode2Item && item.availabilityStatus === 'CLAIMED'));
 
   return (
     <article
@@ -92,7 +109,7 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
               <PackageCheck className="h-6 w-6 opacity-60" />
             </div>
             <span className="text-[11px] font-medium tracking-wide uppercase">
-              Verified Security Custody
+              {isMode2Item ? 'Handed Over to Security Office' : 'Verified Security Custody'}
             </span>
           </div>
         )}
@@ -129,7 +146,7 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
         <div>
           {featured && (
             <span className="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-orange)] mb-2">
-              Verified in Security Custody
+              {isMode2Item ? 'Handed Over to Security Office' : 'Verified in Security Custody'}
             </span>
           )}
 
@@ -145,6 +162,21 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
           <p className={`mt-2 text-sm text-[var(--text-secondary)] leading-relaxed ${featured ? 'line-clamp-3' : 'line-clamp-2'}`}>
             {item.description}
           </p>
+
+          {(item.colour || item.brandModel) && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] text-[var(--text-secondary)]">
+              {item.colour && (
+                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 border border-[var(--border-subtle)]">
+                  Colour: {item.colour}
+                </span>
+              )}
+              {item.brandModel && (
+                <span className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-0.5 border border-[var(--border-subtle)]">
+                  Brand/Model: {item.brandModel}
+                </span>
+              )}
+            </div>
+          )}
 
           {!firstImage && (
             <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">

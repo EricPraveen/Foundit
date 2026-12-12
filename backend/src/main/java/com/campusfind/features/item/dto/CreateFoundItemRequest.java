@@ -32,7 +32,15 @@ public record CreateFoundItemRequest(
         @NotNull(message = "Designated Security Office ID is required")
         UUID designatedSecurityOfficeId,
 
-        UUID linkedLostReportId
+        UUID linkedLostReportId,
+
+        @Size(max = 80, message = "Colour must not exceed 80 characters")
+        String colour,
+
+        @Size(max = 120, message = "Brand/model must not exceed 120 characters")
+        String brandModel,
+
+        Boolean handedOver
 ) {
     public CreateFoundItemRequest(
             String title,
@@ -42,6 +50,20 @@ public record CreateFoundItemRequest(
             String specificLocation,
             Instant foundAt,
             UUID designatedSecurityOfficeId) {
-        this(title, description, categoryId, locationId, specificLocation, foundAt, designatedSecurityOfficeId, null);
+        this(title, description, categoryId, locationId, specificLocation, foundAt,
+                designatedSecurityOfficeId, null, null, null, null);
+    }
+
+    public CreateFoundItemRequest(
+            String title,
+            String description,
+            UUID categoryId,
+            UUID locationId,
+            String specificLocation,
+            Instant foundAt,
+            UUID designatedSecurityOfficeId,
+            UUID linkedLostReportId) {
+        this(title, description, categoryId, locationId, specificLocation, foundAt,
+                designatedSecurityOfficeId, linkedLostReportId, null, null, null);
     }
 }

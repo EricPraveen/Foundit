@@ -5,6 +5,7 @@ import com.campusfind.domain.claim.ClaimStatus;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.lostreport.LostReportStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.officer.dto.OfficerDashboardResponse;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficeEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficerProfileEntity;
@@ -80,13 +81,16 @@ public class OfficerDashboardService {
                 ? foundItemRepository.countByDesignatedSecurityOfficeIdAndAvailabilityStatus(officeId, ItemAvailabilityStatus.AVAILABLE)
                 : 0L;
         long pendingHandovers = officeId != null
-                ? foundItemRepository.countByDesignatedSecurityOfficeIdAndHandoverStatus(officeId, HandoverStatus.PENDING)
+                ? foundItemRepository.countByDesignatedSecurityOfficeIdAndWorkflowModeAndHandoverStatus(
+                        officeId, WorkflowMode.SECURITY_MANAGED, HandoverStatus.PENDING)
                 : 0L;
         long pendingClaims = officeId != null
-                ? claimRepository.countByFoundItemDesignatedSecurityOfficeIdAndStatus(officeId, ClaimStatus.PENDING)
+                ? claimRepository.countByFoundItemDesignatedSecurityOfficeIdAndWorkflowModeAndStatus(
+                        officeId, WorkflowMode.SECURITY_MANAGED, ClaimStatus.PENDING)
                 : 0L;
         long pendingCollection = officeId != null
-                ? claimRepository.countByFoundItemDesignatedSecurityOfficeIdAndStatus(officeId, ClaimStatus.APPROVED)
+                ? claimRepository.countByFoundItemDesignatedSecurityOfficeIdAndWorkflowModeAndStatus(
+                        officeId, WorkflowMode.SECURITY_MANAGED, ClaimStatus.APPROVED)
                 : 0L;
         long returned = officeId != null
                 ? foundItemRepository.countByDesignatedSecurityOfficeIdAndAvailabilityStatus(officeId, ItemAvailabilityStatus.RETURNED)

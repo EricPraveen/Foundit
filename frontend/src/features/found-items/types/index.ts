@@ -4,15 +4,24 @@
  */
 
 import type { LinkedMatchInfo } from '@/features/matches/types';
+import type { WorkflowMode } from '@/features/workflow/types';
 
-export type HandoverStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+export type HandoverStatus =
+  | 'PENDING'
+  | 'CONFIRMED'
+  | 'CANCELLED'
+  | 'WITH_FINDER'
+  | 'SELF_CONFIRMED'
+  | 'OVERDUE';
 
 export type ItemAvailabilityStatus =
   | 'UNAVAILABLE'
   | 'AVAILABLE'
   | 'CLAIM_PENDING'
+  | 'CLAIMED'
   | 'COLLECTED'
   | 'RETURNED'
+  | 'COMPLETED'
   | 'DISPOSED'
   | 'UNCLAIMED';
 
@@ -50,6 +59,12 @@ export interface FoundItemResponse {
   linkedMatches?: LinkedMatchInfo[];
   createdAt: string;
   updatedAt: string;
+  workflowMode?: WorkflowMode;
+  colour?: string | null;
+  brandModel?: string | null;
+  selfConfirmedHandoverAt?: string | null;
+  overdueAt?: string | null;
+  handoverVerifiedByOfficer?: boolean;
 }
 
 export interface FoundItemSummaryResponse {
@@ -76,6 +91,9 @@ export interface CreateFoundItemRequest {
   foundAt: string; // ISO 8601 string
   designatedSecurityOfficeId: string;
   linkedLostReportId?: string;
+  colour?: string;
+  brandModel?: string;
+  handedOver?: boolean;
 }
 
 export interface UpdateFoundItemRequest {
@@ -84,6 +102,8 @@ export interface UpdateFoundItemRequest {
   categoryId?: string;
   locationId?: string;
   specificLocation?: string;
+  colour?: string;
+  brandModel?: string;
 }
 
 export interface FoundItemFilterParams {
@@ -110,6 +130,11 @@ export interface PublicFoundItemResponse {
   imageUrls: string[];
   reportedByCurrentUser: boolean;
   createdAt: string;
+  workflowMode?: WorkflowMode;
+  handoverStatus?: HandoverStatus;
+  colour?: string | null;
+  brandModel?: string | null;
+  handoverVerifiedByOfficer?: boolean;
 }
 
 export interface PublicFoundItemFilters {
@@ -118,7 +143,7 @@ export interface PublicFoundItemFilters {
   locationId?: string;
   fromDate?: string;
   toDate?: string;
-  status?: 'AVAILABLE' | 'CLAIM_PENDING' | 'RETURNED';
+  status?: 'AVAILABLE' | 'CLAIM_PENDING' | 'CLAIMED' | 'RETURNED';
   page?: number;
   size?: number;
   sort?: string;

@@ -81,12 +81,13 @@ public class MatchController {
     public ResponseEntity<ClaimResponse> submitClaimForMatch(
             @PathVariable UUID matchId,
             Principal principal,
-            @RequestParam("indexNumber") String indexNumber,
+            @RequestParam(value = "indexNumber", required = false) String indexNumber,
             @RequestParam("ownershipDescription") String ownershipDescription,
-            @Parameter(description = "University Student ID Card image (JPEG, PNG, WebP, PDF up to 5MB)")
-            @RequestPart("studentIdCard") MultipartFile studentIdCard,
-            @Parameter(description = "Proof of ownership document or photo (JPEG, PNG, WebP, PDF up to 5MB)")
-            @RequestPart("ownershipProof") MultipartFile ownershipProof,
+            @RequestParam(value = "intendedCollection", defaultValue = "true") boolean intendedCollection,
+            @Parameter(description = "University Student ID Card image (required in Mode 1, optional in Mode 2)")
+            @RequestPart(value = "studentIdCard", required = false) MultipartFile studentIdCard,
+            @Parameter(description = "Proof of ownership document or photo (required in Mode 1, optional in Mode 2)")
+            @RequestPart(value = "ownershipProof", required = false) MultipartFile ownershipProof,
             @Parameter(description = "Optional additional supporting proof (JPEG, PNG, WebP, PDF up to 5MB)")
             @RequestPart(value = "additionalProof", required = false) MultipartFile additionalProof) {
         ClaimResponse response = claimService.submitClaimForMatch(
@@ -94,6 +95,7 @@ public class MatchController {
                 principal.getName(),
                 indexNumber,
                 ownershipDescription,
+                intendedCollection,
                 studentIdCard,
                 ownershipProof,
                 additionalProof
