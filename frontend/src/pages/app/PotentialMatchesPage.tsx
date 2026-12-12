@@ -24,10 +24,12 @@ import {
   type MatchStatusFilter,
 } from '@/features/matches';
 import { SubmitClaimModal } from '@/features/claims';
+import { useWorkflowMode } from '@/features/workflow';
 import { ROUTES } from '@/routes/paths';
 import { getErrorMessage } from '@/lib/api/apiError';
 
 export const PotentialMatchesPage: React.FC = () => {
+  const { isMode2 } = useWorkflowMode();
   const { matchId } = useParams<{ matchId?: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -112,7 +114,9 @@ export const PotentialMatchesPage: React.FC = () => {
             Potential Matches
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Found items held in Security Custody that align with your active Lost Reports. A match is informational only until Security Officers verify ownership proof.
+            {isMode2
+              ? 'Found items matched with your active Lost Reports. If an item is handed over to the Security Office, submit a claim and confirm collection in CampusFind after offline verification.'
+              : 'Found items held in Security Custody that align with your active Lost Reports. A match is informational only until Security Officers verify ownership proof.'}
           </p>
         </div>
 
@@ -263,6 +267,8 @@ export const PotentialMatchesPage: React.FC = () => {
         <SubmitClaimModal
           matchId={claimMatchTarget.id}
           itemTitle={claimMatchTarget.matchedItem.title}
+          itemWorkflowMode={claimMatchTarget.workflowMode}
+          itemHandoverStatus={claimMatchTarget.matchedItem.handoverStatus}
           isOpen={Boolean(claimMatchTarget)}
           onClose={() => setClaimMatchTarget(null)}
           onSuccess={() => {

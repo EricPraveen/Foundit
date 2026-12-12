@@ -19,6 +19,7 @@ import {
   type FoundItemResponse,
   type StatusTab,
 } from '@/features/found-items';
+import { useWorkflowMode } from '@/features/workflow';
 
 export interface MyFoundReportsPageProps {
   initialOpenCreate?: boolean;
@@ -71,6 +72,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
     error,
     actionLoadingId,
     cancelReport,
+    confirmHandover,
     updateReport,
     uploadImage,
     deleteImage,
@@ -78,11 +80,25 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
   } = useMyFoundReports();
 
   const { office } = useSecurityOffice();
+  const { isMode2 } = useWorkflowMode();
 
   const tabs: { label: string; value: StatusTab; count: number }[] = [
     { label: 'All Reports', value: 'ALL', count: statusCounts.ALL },
-    { label: 'Pending Handover', value: 'PENDING', count: statusCounts.PENDING },
-    { label: 'Confirmed in Custody', value: 'CONFIRMED', count: statusCounts.CONFIRMED },
+    ...(isMode2 || statusCounts.WITH_FINDER > 0
+      ? [{ label: 'Still with Finder', value: 'WITH_FINDER' as StatusTab, count: statusCounts.WITH_FINDER }]
+      : []),
+    ...(isMode2 || statusCounts.SELF_CONFIRMED > 0
+      ? [{ label: 'Handed Over', value: 'SELF_CONFIRMED' as StatusTab, count: statusCounts.SELF_CONFIRMED }]
+      : []),
+    ...(isMode2 || statusCounts.OVERDUE > 0
+      ? [{ label: 'Overdue', value: 'OVERDUE' as StatusTab, count: statusCounts.OVERDUE }]
+      : []),
+    ...(!isMode2 || statusCounts.PENDING > 0
+      ? [{ label: 'Pending Handover', value: 'PENDING' as StatusTab, count: statusCounts.PENDING }]
+      : []),
+    ...(!isMode2 || statusCounts.CONFIRMED > 0
+      ? [{ label: 'Confirmed in Custody', value: 'CONFIRMED' as StatusTab, count: statusCounts.CONFIRMED }]
+      : []),
     { label: 'Cancelled', value: 'CANCELLED', count: statusCounts.CANCELLED },
   ];
 
@@ -258,6 +274,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
                   onViewDetails={(id) => setSelectedDetailItemId(id)}
                   onEdit={setEditingReport}
                   onCancel={cancelReport}
+                  onConfirmHandover={confirmHandover}
                   onUploadImage={uploadImage}
                   onDeleteImage={deleteImage}
                 />

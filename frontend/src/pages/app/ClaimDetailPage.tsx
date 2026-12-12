@@ -22,9 +22,11 @@ import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { OfficerNoteCallout } from '@/components/ui/OfficerNoteCallout';
 import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
+import { Modal } from '@/components/ui/Modal';
 import { ROUTES } from '@/routes/paths';
 import {
   useClaimDetails,
+  claimService,
   CancelClaimModal,
   SubmitClaimModal,
   type ClaimEvidenceResponse,
@@ -40,6 +42,9 @@ export const ClaimDetailPage: React.FC = () => {
 
   const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [isResubmitOpen, setIsResubmitOpen] = useState(false);
+  const [isCollectionConfirmOpen, setIsCollectionConfirmOpen] = useState(false);
+  const [isConfirmingCollection, setIsConfirmingCollection] = useState(false);
+  const [collectionError, setCollectionError] = useState<string | null>(null);
   const [downloadingEvidenceId, setDownloadingEvidenceId] = useState<string | null>(null);
 
   const renderStatusBadge = (status: ClaimStatus) => {
@@ -48,7 +53,7 @@ export const ClaimDetailPage: React.FC = () => {
         return (
           <Badge variant="warning" className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            <span>Under Review</span>
+            <span>{claim?.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' ? 'Claim Submitted' : 'Under Review'}</span>
           </Badge>
         );
       case 'APPROVED':
@@ -63,6 +68,13 @@ export const ClaimDetailPage: React.FC = () => {
           <Badge variant="danger" className="flex items-center gap-1">
             <XCircle className="h-3 w-3" />
             <span>Rejected</span>
+          </Badge>
+        );
+      case 'NOT_FULFILLED':
+        return (
+          <Badge variant="outline" className="flex items-center gap-1 text-slate-600 dark:text-slate-300">
+            <XCircle className="h-3 w-3" />
+            <span>Not Fulfilled</span>
           </Badge>
         );
       case 'CANCELLED':
@@ -151,6 +163,24 @@ export const ClaimDetailPage: React.FC = () => {
 
   const isPending = claim.status === 'PENDING';
   const isRejected = claim.status === 'REJECTED';
+  const isMode2 = claim.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+  const canConfirmMode2Collection =
+    isMode2 && isPending && claim.foundItemHandoverStatus === 'SELF_CONFIRMED';
+
+  const handleConfirmMode2Collection = async () => {
+    if (!claim) return;
+    setIsConfirmingCollection(true);
+    setCollectionError(null);
+    try {
+      await claimService.confirmStudentCollection(claim.id);
+      setIsCollectionConfirmOpen(false);
+      await refetch();
+    } catch (err) {
+      setCollectionError(err instanceof Error ? err.message : 'Failed to confirm collection.');
+    } finally {
+      setIsConfirmingCollection(false);
+    }
+  };
 
   return (
     <PageContainer>
@@ -165,6 +195,19 @@ export const ClaimDetailPage: React.FC = () => {
         </Link>
 
         <div className="flex items-center gap-2">
+          {canConfirmMode2Collection && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setCollectionError(null);
+                setIsCollectionConfirmOpen(true);
+              }}
+            >
+              <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+              I Have Collected My Item
+            </Button>
+          )}
           {isPending && (
             <Button
               variant="outline"
@@ -210,7 +253,35 @@ export const ClaimDetailPage: React.FC = () => {
           </h1>
 
           {/* Status-specific Guidance */}
-          {claim.status === 'PENDING' && (
+          {claim.status === 'PENDING' && isMode2 && (
+            <div className="mt-5 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20 p-5 text-xs text-amber-950 dark:text-amber-200 space-y-2">
+              <p className="font-semibold text-sm">
+                {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
+                  ? 'Item Handed Over to Security Office — Ready for Offline Collection'
+                  : 'Item Currently Still with Finder — Handover Requested'}
+              </p>
+              <p className="leading-relaxed">
+                {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
+                  ? `Visit ${claim.designatedSecurityOfficeName} with your physical University Student ID card. The Security Team verifies ownership offline before releasing the item. Once collected, click "I Have Collected My Item" above.`
+                  : `The finder has been notified to physically deliver this item to ${claim.designatedSecurityOfficeName}. Once handed over, you can collect it at the Security Office and confirm collection here.`}
+              </p>
+              {canConfirmMode2Collection && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setCollectionError(null);
+                    setIsCollectionConfirmOpen(true);
+                  }}
+                >
+                  <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                  I Have Collected My Item
+                </Button>
+              )}
+            </div>
+          )}
+
+          {claim.status === 'PENDING' && !isMode2 && (
             <div className="mt-5 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20 p-5 text-xs text-amber-950 dark:text-amber-200">
               <div className="flex items-start gap-2.5">
                 <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -283,6 +354,15 @@ export const ClaimDetailPage: React.FC = () => {
             </div>
           )}
 
+          {claim.status === 'NOT_FULFILLED' && (
+            <div className="mt-5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 p-5 text-xs text-slate-700 dark:text-slate-300">
+              <p className="font-semibold text-sm text-slate-900 dark:text-slate-100">Claim Closed (Not Fulfilled)</p>
+              <p className="mt-1 leading-relaxed">
+                Another claimant completed physical collection for this item at the University Security Office. This claim has been closed as Not Fulfilled.
+              </p>
+            </div>
+          )}
+
           {claim.status === 'COMPLETED' && (
             <div className="mt-5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/20 p-5 text-xs text-blue-950 dark:text-blue-200">
               <div className="flex items-start gap-2.5">
@@ -340,6 +420,17 @@ export const ClaimDetailPage: React.FC = () => {
                 </code>
               </p>
             </div>
+
+            {claim.lostReportTitle && (
+              <div className="space-y-1 sm:col-span-2 pt-3 border-t border-slate-200/80 dark:border-slate-700/60">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  Linked Lost Report
+                </span>
+                <p className="text-slate-900 dark:text-slate-100 font-medium">
+                  {claim.lostReportTitle}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Ownership Description */}
@@ -413,6 +504,49 @@ export const ClaimDetailPage: React.FC = () => {
         onClose={() => setIsResubmitOpen(false)}
         onSuccess={() => refetch()}
       />
+
+      <Modal
+        isOpen={isCollectionConfirmOpen}
+        onClose={() => {
+          if (!isConfirmingCollection) setIsCollectionConfirmOpen(false);
+        }}
+        title="Confirm Physical Item Collection"
+        description="Only confirm after you have verified and physically collected your item from the University Security Office."
+        size="md"
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+            Confirming collection for <strong>{claim.foundItemTitle}</strong> marks this claim as{' '}
+            <strong>Completed</strong>, closes any competing claims as <strong>Not Fulfilled</strong>,
+            resolves your linked lost report (if any), and releases reserved reputation points to the finder.
+          </div>
+
+          {collectionError && (
+            <div className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs text-rose-800 dark:text-rose-200">
+              {collectionError}
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsCollectionConfirmOpen(false)}
+              disabled={isConfirmingCollection}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleConfirmMode2Collection}
+              isLoading={isConfirmingCollection}
+            >
+              Confirm Collected
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </PageContainer>
   );
 };

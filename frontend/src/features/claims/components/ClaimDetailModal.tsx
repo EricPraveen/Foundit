@@ -49,7 +49,11 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
         return (
           <Badge variant="warning" className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            <span>Under Review</span>
+            <span>
+              {claim?.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION'
+                ? 'Claim Submitted'
+                : 'Under Review'}
+            </span>
           </Badge>
         );
       case 'APPROVED':
@@ -66,6 +70,8 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
             <span>Rejected</span>
           </Badge>
         );
+      case 'NOT_FULFILLED':
+        return <Badge variant="outline" className="text-slate-600">Not Fulfilled</Badge>;
       case 'CANCELLED':
         return <Badge variant="outline" className="text-slate-500">Cancelled</Badge>;
       case 'COMPLETED':
@@ -141,7 +147,29 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
           </div>
 
           {/* Status-specific Guidance Callout */}
-          {claim.status === 'PENDING' && (
+          {claim.status === 'PENDING' &&
+            claim.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
+                <div className="flex items-start gap-2.5">
+                  <Clock className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">
+                      {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
+                        ? 'Handed Over to Security Office — Ready for Offline Collection'
+                        : 'Item Currently with Finder — Handover Requested'}
+                    </p>
+                    <p className="mt-1 text-amber-900 leading-relaxed">
+                      {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
+                        ? `Visit ${claim.designatedSecurityOfficeName} with your physical Student ID card to verify and collect this item, then confirm pickup in My Claims.`
+                        : `The finder has been notified to drop the item at ${claim.designatedSecurityOfficeName}. Once handed over, collect it there and confirm pickup in My Claims.`}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          {claim.status === 'PENDING' &&
+            claim.workflowMode !== 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
               <div className="flex items-start gap-2.5">
                 <Clock className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
@@ -216,6 +244,15 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                   )}
                 </div>
               </div>
+            </div>
+          )}
+
+          {claim.status === 'NOT_FULFILLED' && (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+              <p className="font-semibold">Claim Closed (Not Fulfilled)</p>
+              <p className="mt-1 leading-relaxed">
+                Another claimant completed physical collection for this item at the University Security Office.
+              </p>
             </div>
           )}
 

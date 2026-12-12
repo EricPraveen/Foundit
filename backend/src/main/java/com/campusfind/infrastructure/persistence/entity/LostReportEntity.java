@@ -1,6 +1,7 @@
 package com.campusfind.infrastructure.persistence.entity;
 
 import com.campusfind.domain.lostreport.LostReportStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -62,6 +63,19 @@ public class LostReportEntity {
     @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 30, nullable = false)
     private LostReportStatus status = LostReportStatus.ACTIVE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "workflow_mode", length = 50, nullable = false)
+    private WorkflowMode workflowMode = WorkflowMode.SECURITY_MANAGED;
+
+    @Column(name = "colour", length = 80)
+    private String colour;
+
+    @Column(name = "brand_model", length = 120)
+    private String brandModel;
+
+    @Column(name = "serial_number", length = 120)
+    private String serialNumber;
 
     @Column(name = "resolution_notes", columnDefinition = "TEXT")
     private String resolutionNotes;
@@ -293,5 +307,37 @@ public class LostReportEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public WorkflowMode getWorkflowMode() {
+        return workflowMode;
+    }
+
+    public void setWorkflowMode(WorkflowMode workflowMode) {
+        this.workflowMode = workflowMode != null ? workflowMode : WorkflowMode.SECURITY_MANAGED;
+    }
+
+    public String getColour() {
+        return colour;
+    }
+
+    public void setColour(String colour) {
+        this.colour = colour;
+    }
+
+    public String getBrandModel() {
+        return brandModel;
+    }
+
+    public void setBrandModel(String brandModel) {
+        this.brandModel = brandModel;
+    }
+
+    public String getSerialNumber() {
+        return serialNumber;
+    }
+
+    public void setSerialNumber(String serialNumber) {
+        this.serialNumber = serialNumber;
     }
 }

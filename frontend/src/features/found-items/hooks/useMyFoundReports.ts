@@ -16,6 +16,9 @@ export interface UseMyFoundReportsResult {
     ALL: number;
     PENDING: number;
     CONFIRMED: number;
+    WITH_FINDER: number;
+    SELF_CONFIRMED: number;
+    OVERDUE: number;
     CANCELLED: number;
   };
   isLoading: boolean;
@@ -23,6 +26,7 @@ export interface UseMyFoundReportsResult {
   actionLoadingId: string | null;
   refetch: () => Promise<void>;
   cancelReport: (id: string) => Promise<FoundItemResponse>;
+  confirmHandover: (id: string) => Promise<FoundItemResponse>;
   updateReport: (id: string, request: UpdateFoundItemRequest) => Promise<FoundItemResponse>;
   uploadImage: (id: string, file: File) => Promise<void>;
   deleteImage: (id: string, imageId: string) => Promise<void>;
@@ -55,7 +59,15 @@ export function useMyFoundReports(page = 0, size = 50): UseMyFoundReportsResult 
   const reports = useMemo(() => pageData?.content || [], [pageData]);
 
   const statusCounts = useMemo(() => {
-    const counts = { ALL: reports.length, PENDING: 0, CONFIRMED: 0, CANCELLED: 0 };
+    const counts = {
+      ALL: reports.length,
+      PENDING: 0,
+      CONFIRMED: 0,
+      WITH_FINDER: 0,
+      SELF_CONFIRMED: 0,
+      OVERDUE: 0,
+      CANCELLED: 0,
+    };
     for (const r of reports) {
       if (r.handoverStatus in counts) {
         counts[r.handoverStatus]++;
@@ -74,6 +86,26 @@ export function useMyFoundReports(page = 0, size = 50): UseMyFoundReportsResult 
       setActionLoadingId(id);
       try {
         const updated = await foundItemService.cancelFoundReport(id);
+        setPageData((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            content: prev.content.map((item) => (item.id === id ? updated : item)),
+          };
+        });
+        return updated;
+      } finally {
+        setActionLoadingId(null);
+      }
+    },
+    []
+  );
+
+  const confirmHandover = useCallback(
+    async (id: string): Promise<FoundItemResponse> => {
+      setActionLoadingId(id);
+      try {
+        const updated = await foundItemService.confirmStudentHandover(id);
         setPageData((prev) => {
           if (!prev) return prev;
           return {
@@ -171,6 +203,7 @@ export function useMyFoundReports(page = 0, size = 50): UseMyFoundReportsResult 
     actionLoadingId,
     refetch: fetchReports,
     cancelReport,
+    confirmHandover,
     updateReport,
     uploadImage,
     deleteImage,

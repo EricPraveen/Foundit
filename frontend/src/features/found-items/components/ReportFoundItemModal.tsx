@@ -18,6 +18,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { useCategories } from '@/features/categories';
 import { useLocations } from '@/features/locations';
+import { useWorkflowMode } from '@/features/workflow';
 import { lostReportService } from '@/features/lost-reports/services/lostReportService';
 import type { PublicLostItemResponse } from '@/features/lost-reports/types';
 import { useSecurityOffice } from '../hooks/useSecurityOffice';
@@ -45,7 +46,10 @@ interface FormState {
   categoryId: string;
   locationId: string;
   specificLocation: string;
+  colour: string;
+  brandModel: string;
   foundAt: string;
+  handedOver: '' | 'YES' | 'NO';
 }
 
 interface FormErrors {
@@ -54,7 +58,10 @@ interface FormErrors {
   categoryId?: string;
   locationId?: string;
   specificLocation?: string;
+  colour?: string;
+  brandModel?: string;
   foundAt?: string;
+  handedOver?: string;
   images?: string;
   general?: string;
 }
@@ -71,6 +78,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
   const { categories, isLoading: loadingCategories } = useCategories();
   const { locations, isLoading: loadingLocations } = useLocations();
   const { office, isLoading: loadingOffice } = useSecurityOffice();
+  const { isMode2 } = useWorkflowMode();
 
   // Initialize with current local time formatted for datetime-local input
   const getNowLocalString = () => {
@@ -85,7 +93,10 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
     categoryId: '',
     locationId: '',
     specificLocation: '',
+    colour: '',
+    brandModel: '',
     foundAt: getNowLocalString(),
+    handedOver: '',
   };
 
   const [formData, setFormData] = useState<FormState>(initialFormState);
@@ -219,6 +230,10 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
       newErrors.general = 'Designated Security Office is currently unavailable. Please reload.';
     }
 
+    if (isMode2 && !formData.handedOver) {
+      newErrors.handedOver = 'Please indicate whether you have already handed this item over to the University Security Office.';
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -242,8 +257,11 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
         categoryId: formData.categoryId,
         locationId: formData.locationId,
         specificLocation: formData.specificLocation.trim() || undefined,
+        colour: formData.colour.trim() || undefined,
+        brandModel: formData.brandModel.trim() || undefined,
         foundAt: new Date(formData.foundAt).toISOString(),
         designatedSecurityOfficeId: office.id,
+        ...(isMode2 ? { handedOver: formData.handedOver === 'YES' } : {}),
         ...(linkedLostReportId ? { linkedLostReportId } : {}),
       };
 
@@ -286,8 +304,14 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
 
   const modalTitle = submissionSuccessItem ? 'Report Submitted Successfully' : 'Report a Found Item';
   const modalDescription = submissionSuccessItem
-    ? 'Physical handover at Central Security Office is required to complete verification.'
-    : 'Submit details of property found on campus. You must hand over the item to the Central Security Office to earn points and make it public.';
+    ? submissionSuccessItem.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION'
+      ? submissionSuccessItem.handoverStatus === 'SELF_CONFIRMED'
+        ? 'Your report and self-confirmed handover are live in Browse Found Items.'
+        : 'Please hand the item over to the University Security Office within 7 days.'
+      : 'Physical handover at Central Security Office is required to complete verification.'
+    : isMode2
+      ? 'Submit safe, non-sensitive item details and confirm whether you have already handed it over to the University Security Office.'
+      : 'Submit details of property found on campus. You must hand over the item to the Central Security Office to earn points and make it public.';
 
   const content = (
     <>
@@ -303,51 +327,102 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             </h3>
             <p className="mt-1 text-xs text-emerald-800 dark:text-emerald-300">
               Current Status:{' '}
-              <Badge variant="warning" size="sm" className="ml-1 font-semibold">
-                PENDING HANDOVER
-              </Badge>
+              {submissionSuccessItem.handoverStatus === 'SELF_CONFIRMED' ? (
+                <Badge variant="success" size="sm" className="ml-1 font-semibold">
+                  HANDED OVER TO SECURITY OFFICE
+                </Badge>
+              ) : submissionSuccessItem.handoverStatus === 'WITH_FINDER' ? (
+                <Badge variant="warning" size="sm" className="ml-1 font-semibold">
+                  STILL WITH FINDER
+                </Badge>
+              ) : (
+                <Badge variant="warning" size="sm" className="ml-1 font-semibold">
+                  PENDING HANDOVER
+                </Badge>
+              )}
             </p>
           </div>
 
           {/* Manual Match Confirmation (if linked from Browse Lost Items) */}
           {submissionSuccessItem.linkedMatches && submissionSuccessItem.linkedMatches.length > 0 && (
-            <Alert variant="info" title="Potential Match Submitted (Awaiting Handover Verification)">
-              Linked to Lost Item report <strong>"{submissionSuccessItem.linkedMatches[0].lostReportTitle}"</strong>.
-              For security and accuracy, the Lost Report owner will only be notified after a Security Officer physically receives and confirms this item.
+            <Alert
+              variant="info"
+              title={
+                submissionSuccessItem.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION'
+                  ? 'Potential Match Notification Sent'
+                  : 'Potential Match Submitted (Awaiting Handover Verification)'
+              }
+            >
+              Linked to Lost Item report <strong>"{submissionSuccessItem.linkedMatches[0].lostReportTitle}"</strong>.{' '}
+              {submissionSuccessItem.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION'
+                ? 'The owner has been notified with a privacy-safe match alert.'
+                : 'For security and accuracy, the Lost Report owner will only be notified after a Security Officer physically receives and confirms this item.'}
             </Alert>
           )}
 
           {/* Important Handover Next Steps */}
           <div className="rounded-2xl border border-campus-200 dark:border-slate-800 bg-gradient-to-br from-campus-50/70 to-white dark:from-slate-800/60 dark:to-slate-900 p-5">
-            <div className="flex items-center gap-2 text-sm font-bold text-campus-950 dark:text-campus-200 mb-3">
-              <Shield className="h-4 w-4 text-campus-800 dark:text-campus-400" />
-              <span>Next Mandatory Step: Physical Handover</span>
-            </div>
+            {submissionSuccessItem.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' ? (
+              submissionSuccessItem.handoverStatus === 'SELF_CONFIRMED' ? (
+                <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-2">
+                    <CheckCircle2 className="h-4 w-4" />
+                    <span>Handover Recorded &amp; Points Reserved</span>
+                  </div>
+                  <p>
+                    Your item is now listed in <strong>Browse Found Items</strong> so the owner can submit an ownership claim.
+                  </p>
+                  <p>
+                    Applicable finder points are currently <strong>RESERVED</strong> and will be <strong>CREDITED</strong> to your balance once the rightful owner confirms physical collection from the University Security Office.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <div className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300 mb-2">
+                    <Clock className="h-4 w-4" />
+                    <span>Next Step: Hand Over Within 7 Days</span>
+                  </div>
+                  <p>
+                    Your report is saved as <strong>Still with Finder</strong> and is kept hidden from public Browse Found Items.
+                  </p>
+                  <p>
+                    Please bring it to <strong>{office?.name || submissionSuccessItem.designatedSecurityOfficeName}</strong> and click <strong>Confirm Handover</strong> on My Found Reports within 7 days. You will receive daily reminders until confirmed.
+                  </p>
+                </div>
+              )
+            ) : (
+              <>
+                <div className="flex items-center gap-2 text-sm font-bold text-campus-950 dark:text-campus-200 mb-3">
+                  <Shield className="h-4 w-4 text-campus-800 dark:text-campus-400" />
+                  <span>Next Mandatory Step: Physical Handover</span>
+                </div>
 
-            <ol className="list-decimal list-inside space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              <li>
-                Visit the{' '}
-                <strong className="text-slate-900 dark:text-slate-100">
-                  {office?.name || submissionSuccessItem.designatedSecurityOfficeName}
-                </strong>{' '}
-                at{' '}
-                <span className="font-semibold text-campus-900 dark:text-campus-300">
-                  {office?.campusLocation || 'Administration Building'}
-                </span>
-                .
-              </li>
-              <li>
-                Present the physical item to the duty Security Officer and quote report title{' '}
-                <span className="font-semibold text-slate-900 dark:text-slate-100">"{submissionSuccessItem.title}"</span>.
-              </li>
-              <li>
-                The officer will inspect the item and verify receipt in the system.
-              </li>
-              <li>
-                Once verified, the item will immediately be published to the catalog as{' '}
-                <strong className="text-emerald-700 dark:text-emerald-400">AVAILABLE</strong>, and your reputation points will be awarded!
-              </li>
-            </ol>
+                <ol className="list-decimal list-inside space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  <li>
+                    Visit the{' '}
+                    <strong className="text-slate-900 dark:text-slate-100">
+                      {office?.name || submissionSuccessItem.designatedSecurityOfficeName}
+                    </strong>{' '}
+                    at{' '}
+                    <span className="font-semibold text-campus-900 dark:text-campus-300">
+                      {office?.campusLocation || 'Administration Building'}
+                    </span>
+                    .
+                  </li>
+                  <li>
+                    Present the physical item to the duty Security Officer and quote report title{' '}
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">"{submissionSuccessItem.title}"</span>.
+                  </li>
+                  <li>
+                    The officer will inspect the item and verify receipt in the system.
+                  </li>
+                  <li>
+                    Once verified, the item will immediately be published to the catalog as{' '}
+                    <strong className="text-emerald-700 dark:text-emerald-400">AVAILABLE</strong>, and your reputation points will be awarded!
+                  </li>
+                </ol>
+              </>
+            )}
 
             {office && (
               <div className="mt-4 pt-3 border-t border-campus-100 dark:border-slate-700/60 flex flex-wrap gap-4 text-xs text-slate-600 dark:text-slate-400">
@@ -542,6 +617,24 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             </div>
           </div>
 
+          {/* Colour & Brand/Model optional row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              id="found-item-colour"
+              label="Primary Colour (Optional)"
+              placeholder="e.g. Black, Silver, Navy Blue"
+              value={formData.colour}
+              onChange={(e) => handleInputChange('colour', e.target.value)}
+            />
+            <Input
+              id="found-item-brand-model"
+              label="Brand / Model (Optional)"
+              placeholder="e.g. Casio fx-991EX, Sony"
+              value={formData.brandModel}
+              onChange={(e) => handleInputChange('brandModel', e.target.value)}
+            />
+          </div>
+
           {/* Description */}
           <div>
             <label htmlFor="found-item-description" className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
@@ -638,15 +731,82 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             )}
           </div>
 
-          {/* Handover Policy Acknowledgement */}
-          <div className="rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
-            <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p>
-              Submitting this report places it in <Badge variant="warning" size="sm">PENDING</Badge> status.
-              To make it visible in the public catalog and receive reputation points, you must physically deliver
-              the item to the <strong>{office?.name || 'Central Security Office'}</strong>.
-            </p>
-          </div>
+          {/* Handover Policy / Selection */}
+          {isMode2 ? (
+            <div className="rounded-2xl border border-[var(--accent-orange)]/40 bg-[var(--bg-secondary)]/60 p-4 space-y-3">
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-[var(--text-primary)]">
+                  Have you handed over this item to the University Security Office? *
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Do not enter serial numbers or hidden private marks so unrelated claimants cannot abuse them.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label
+                  className={`cursor-pointer rounded-xl border p-3.5 text-xs transition-all flex items-start gap-2.5 ${
+                    formData.handedOver === 'YES'
+                      ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/30 ring-1 ring-emerald-500/40'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-secondary)]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="handedOver"
+                    value="YES"
+                    checked={formData.handedOver === 'YES'}
+                    onChange={() => handleInputChange('handedOver', 'YES')}
+                    className="mt-0.5 accent-emerald-600"
+                  />
+                  <div>
+                    <span className="font-semibold text-[var(--text-primary)] block">
+                      Yes, I have handed it over
+                    </span>
+                    <span className="text-[11px] text-[var(--text-secondary)] mt-0.5 block">
+                      Listed in Browse Found Items right away and finder points are reserved.
+                    </span>
+                  </div>
+                </label>
+
+                <label
+                  className={`cursor-pointer rounded-xl border p-3.5 text-xs transition-all flex items-start gap-2.5 ${
+                    formData.handedOver === 'NO'
+                      ? 'border-amber-600 bg-amber-50/70 dark:bg-amber-950/30 ring-1 ring-amber-500/40'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-secondary)]'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="handedOver"
+                    value="NO"
+                    checked={formData.handedOver === 'NO'}
+                    onChange={() => handleInputChange('handedOver', 'NO')}
+                    className="mt-0.5 accent-amber-600"
+                  />
+                  <div>
+                    <span className="font-semibold text-[var(--text-primary)] block">
+                      No, I still have the item
+                    </span>
+                    <span className="text-[11px] text-[var(--text-secondary)] mt-0.5 block">
+                      Saved as Still with Finder (hidden from public). Must hand over within 7 days.
+                    </span>
+                  </div>
+                </label>
+              </div>
+              {errors.handedOver && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{errors.handedOver}</p>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+              <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <p>
+                Submitting this report places it in <Badge variant="warning" size="sm">PENDING</Badge> status.
+                To make it visible in the public catalog and receive reputation points, you must physically deliver
+                the item to the <strong>{office?.name || 'Central Security Office'}</strong>.
+              </p>
+            </div>
+          )}
 
           {/* Form Actions */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">

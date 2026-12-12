@@ -32,8 +32,8 @@ public class ItemCollectionLogEntity {
     @JoinColumn(name = "claimant_id", nullable = false)
     private UserEntity claimant;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "officer_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "officer_id", nullable = true)
     private UserEntity officer;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -48,6 +48,9 @@ public class ItemCollectionLogEntity {
 
     @Column(name = "officer_notes", columnDefinition = "TEXT")
     private String officerNotes;
+
+    @Column(name = "claimant_confirmed", nullable = false)
+    private boolean claimantConfirmed = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -71,6 +74,7 @@ public class ItemCollectionLogEntity {
         this.collectionStatus = "COMPLETED";
         this.collectedAt = collectedAt;
         this.officerNotes = officerNotes;
+        this.claimantConfirmed = officer == null;
     }
 
     @PrePersist
@@ -157,5 +161,13 @@ public class ItemCollectionLogEntity {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public boolean isClaimantConfirmed() {
+        return claimantConfirmed;
+    }
+
+    public void setClaimantConfirmed(boolean claimantConfirmed) {
+        this.claimantConfirmed = claimantConfirmed;
     }
 }

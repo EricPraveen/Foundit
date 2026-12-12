@@ -6,8 +6,12 @@ import com.campusfind.domain.claim.EvidenceType;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.lostreport.LostReportStatus;
+import com.campusfind.domain.notification.NotificationEntityType;
+import com.campusfind.domain.notification.NotificationType;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.matching.MatchingService;
+import com.campusfind.features.notification.NotificationService;
 import com.campusfind.features.claim.dto.ApproveClaimRequest;
 import com.campusfind.features.claim.dto.ClaimEvidenceResponse;
 import com.campusfind.features.claim.dto.ClaimResponse;
@@ -22,12 +26,14 @@ import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.ClaimEvidenceEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
 import com.campusfind.infrastructure.persistence.entity.ItemMatchEntity;
+import com.campusfind.infrastructure.persistence.entity.LostReportEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficerProfileEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
 import com.campusfind.infrastructure.persistence.repository.ClaimEvidenceRepository;
 import com.campusfind.infrastructure.persistence.repository.ClaimRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
 import com.campusfind.infrastructure.persistence.repository.ItemMatchRepository;
+import com.campusfind.infrastructure.persistence.repository.LostReportRepository;
 import com.campusfind.infrastructure.persistence.repository.SecurityOfficerProfileRepository;
 import com.campusfind.infrastructure.persistence.repository.UserRepository;
 import com.campusfind.infrastructure.storage.StorageService;
@@ -61,12 +67,14 @@ public class ClaimService {
     private final ClaimRepository claimRepository;
     private final ClaimEvidenceRepository claimEvidenceRepository;
     private final FoundItemRepository foundItemRepository;
+    private final LostReportRepository lostReportRepository;
     private final ItemMatchRepository itemMatchRepository;
     private final UserRepository userRepository;
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final StorageService storageService;
     private final String storageBucket;
     private final ApplicationEventPublisher eventPublisher;
+    private final NotificationService notificationService;
     private final AuditService auditService;
     private final MatchingService matchingService;
 
@@ -74,23 +82,27 @@ public class ClaimService {
             ClaimRepository claimRepository,
             ClaimEvidenceRepository claimEvidenceRepository,
             FoundItemRepository foundItemRepository,
+            LostReportRepository lostReportRepository,
             ItemMatchRepository itemMatchRepository,
             UserRepository userRepository,
             SecurityOfficerProfileRepository securityOfficerProfileRepository,
             StorageService storageService,
             @Value("${app.storage.bucket:campusfind-storage}") String storageBucket,
             ApplicationEventPublisher eventPublisher,
+            NotificationService notificationService,
             AuditService auditService,
             MatchingService matchingService) {
         this.claimRepository = claimRepository;
         this.claimEvidenceRepository = claimEvidenceRepository;
         this.foundItemRepository = foundItemRepository;
+        this.lostReportRepository = lostReportRepository;
         this.itemMatchRepository = itemMatchRepository;
         this.userRepository = userRepository;
         this.securityOfficerProfileRepository = securityOfficerProfileRepository;
         this.storageService = storageService;
         this.storageBucket = storageBucket;
         this.eventPublisher = eventPublisher;
+        this.notificationService = notificationService;
         this.auditService = auditService;
         this.matchingService = matchingService;
     }
@@ -101,6 +113,20 @@ public class ClaimService {
             String studentEmail,
             String indexNumber,
             String ownershipDescription,
+            MultipartFile studentIdCard,
+            MultipartFile ownershipProof,
+            MultipartFile additionalProof) {
+        return submitClaimForMatch(matchId, studentEmail, indexNumber, ownershipDescription, true,
+                studentIdCard, ownershipProof, additionalProof);
+    }
+
+    @Transactional
+    public ClaimResponse submitClaimForMatch(
+            UUID matchId,
+            String studentEmail,
+            String indexNumber,
+            String ownershipDescription,
+            boolean intendedCollection,
             MultipartFile studentIdCard,
             MultipartFile ownershipProof,
             MultipartFile additionalProof) {
@@ -117,6 +143,8 @@ public class ClaimService {
                 studentEmail,
                 indexNumber,
                 ownershipDescription,
+                match.getLostReport().getId(),
+                intendedCollection,
                 studentIdCard,
                 ownershipProof,
                 additionalProof
@@ -132,6 +160,21 @@ public class ClaimService {
             MultipartFile studentIdCard,
             MultipartFile ownershipProof,
             MultipartFile additionalProof) {
+        return submitClaim(foundItemId, studentEmail, indexNumber, ownershipDescription, null, true,
+                studentIdCard, ownershipProof, additionalProof);
+    }
+
+    @Transactional
+    public ClaimResponse submitClaim(
+            UUID foundItemId,
+            String studentEmail,
+            String indexNumber,
+            String ownershipDescription,
+            UUID lostReportId,
+            boolean intendedCollection,
+            MultipartFile studentIdCard,
+            MultipartFile ownershipProof,
+            MultipartFile additionalProof) {
 
         UserEntity student = getUserByEmail(studentEmail);
 
@@ -143,10 +186,32 @@ public class ClaimService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot submit a claim for an item you reported finding");
         }
 
-        // Found Item must be verified and in AVAILABLE status
-        if (foundItem.getHandoverStatus() != HandoverStatus.CONFIRMED ||
-                foundItem.getAvailabilityStatus() != ItemAvailabilityStatus.AVAILABLE) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
+        WorkflowMode itemMode = foundItem.getWorkflowMode();
+
+        if (itemMode == WorkflowMode.SECURITY_MANAGED) {
+            // Mode 1: Found Item must be officer-verified and in AVAILABLE status
+            if (foundItem.getHandoverStatus() != HandoverStatus.CONFIRMED ||
+                    foundItem.getAvailabilityStatus() != ItemAvailabilityStatus.AVAILABLE) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
+            }
+        } else {
+            // Mode 2: Allowed when SELF_CONFIRMED (AVAILABLE or CLAIMED) OR WITH_FINDER via matched report
+            if (foundItem.getHandoverStatus() == HandoverStatus.CANCELLED
+                    || foundItem.getHandoverStatus() == HandoverStatus.OVERDUE
+                    || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.COMPLETED
+                    || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.RETURNED
+                    || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.DISPOSED) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
+            }
+            if (foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER) {
+                List<ItemMatchEntity> matched = itemMatchRepository
+                        .findVisibleByLostReportStudentIdAndFoundItemId(student.getId(), foundItemId);
+                if (matched.isEmpty()) {
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + foundItemId);
+                }
+            } else if (foundItem.getHandoverStatus() != HandoverStatus.SELF_CONFIRMED) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
+            }
         }
 
         // Check for existing active or approved claim by this student on this item
@@ -155,17 +220,47 @@ public class ClaimService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already have an active or approved claim for this item");
         }
 
+        LostReportEntity linkedLostReport = null;
+        if (lostReportId != null) {
+            linkedLostReport = lostReportRepository.findById(lostReportId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lost report not found: " + lostReportId));
+            if (!linkedLostReport.getStudent().getId().equals(student.getId())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only link your own lost report to a claim");
+            }
+            if (linkedLostReport.getStatus() != LostReportStatus.ACTIVE) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Linked lost report is not active");
+            }
+            if (linkedLostReport.getWorkflowMode() != itemMode) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Incompatible workflow modes between the lost report and found item");
+            }
+        }
+
         // Validate text fields
-        if (indexNumber == null || indexNumber.trim().isEmpty()) {
+        String resolvedIndexNumber = indexNumber != null && !indexNumber.trim().isEmpty()
+                ? indexNumber.trim()
+                : (itemMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                        ? (student.getIndexNumber() != null && !student.getIndexNumber().isBlank() ? student.getIndexNumber().trim() : "N/A")
+                        : null);
+        if (resolvedIndexNumber == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Index number is required");
         }
         if (ownershipDescription == null || ownershipDescription.trim().length() < 10) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ownership description must be at least 10 characters");
         }
 
-        // Validate required evidence files
-        validateEvidenceFile(studentIdCard, "Student ID card image is required");
-        validateEvidenceFile(ownershipProof, "Ownership proof document/image is required");
+        // Validate required evidence files (strictly mandatory in Mode 1; optional in Mode 2)
+        if (itemMode == WorkflowMode.SECURITY_MANAGED) {
+            validateEvidenceFile(studentIdCard, "Student ID card image is required");
+            validateEvidenceFile(ownershipProof, "Ownership proof document/image is required");
+        } else {
+            if (studentIdCard != null && !studentIdCard.isEmpty()) {
+                validateEvidenceFile(studentIdCard, "Student ID card");
+            }
+            if (ownershipProof != null && !ownershipProof.isEmpty()) {
+                validateEvidenceFile(ownershipProof, "Ownership proof");
+            }
+        }
         if (additionalProof != null && !additionalProof.isEmpty()) {
             validateEvidenceFile(additionalProof, "Additional proof");
         }
@@ -173,26 +268,66 @@ public class ClaimService {
         ClaimEntity claim = new ClaimEntity(
                 foundItem,
                 student,
-                indexNumber.trim(),
+                resolvedIndexNumber,
                 ownershipDescription.trim()
         );
+        claim.setWorkflowMode(itemMode);
+        claim.setLostReport(linkedLostReport);
+        claim.setIntendedCollection(intendedCollection);
 
         ClaimEntity savedClaim = claimRepository.save(claim);
+
+        // In Mode 2, transition SELF_CONFIRMED item to CLAIMED while keeping it visible for additional claimants
+        if (itemMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                && foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE) {
+            foundItem.setAvailabilityStatus(ItemAvailabilityStatus.CLAIMED);
+            foundItemRepository.save(foundItem);
+        }
+
         matchingService.syncMatchStatusForClaimChange(foundItem.getId(), student.getId(), ClaimStatus.PENDING);
 
-        // Store Student ID Card evidence
-        storeEvidence(savedClaim, EvidenceType.STUDENT_ID_CARD, studentIdCard);
-
-        // Store Ownership Proof evidence
-        storeEvidence(savedClaim, EvidenceType.OWNERSHIP_PROOF, ownershipProof);
-
-        // Store Additional Proof evidence (if provided)
+        if (studentIdCard != null && !studentIdCard.isEmpty()) {
+            storeEvidence(savedClaim, EvidenceType.STUDENT_ID_CARD, studentIdCard);
+        }
+        if (ownershipProof != null && !ownershipProof.isEmpty()) {
+            storeEvidence(savedClaim, EvidenceType.OWNERSHIP_PROOF, ownershipProof);
+        }
         if (additionalProof != null && !additionalProof.isEmpty()) {
             storeEvidence(savedClaim, EvidenceType.ADDITIONAL_PROOF, additionalProof);
         }
 
-        // Publish claim submitted event
-        eventPublisher.publishEvent(new ClaimSubmittedEvent(savedClaim));
+        if (itemMode == WorkflowMode.SECURITY_MANAGED) {
+            eventPublisher.publishEvent(new ClaimSubmittedEvent(savedClaim));
+        } else {
+            String claimantMsg = foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER
+                    ? "Your claim for '" + foundItem.getTitle() + "' has been submitted. The finder still has the item and has been notified to hand it over to the University Security Office."
+                    : "Your claim for '" + foundItem.getTitle() + "' has been submitted. Please visit "
+                            + foundItem.getDesignatedSecurityOffice().getName()
+                            + " for offline ownership verification and collection, then confirm collection on CampusFind.";
+            notificationService.createInAppNotification(
+                    student,
+                    NotificationType.CLAIM_SUBMITTED,
+                    "Ownership Claim Submitted",
+                    claimantMsg,
+                    NotificationEntityType.CLAIM,
+                    savedClaim.getId()
+            );
+
+            if (foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER) {
+                notificationService.createInAppNotification(
+                        foundItem.getFinder(),
+                        NotificationType.HANDOVER_REQUESTED,
+                        "Handover Requested for Claimed Item",
+                        "A student has submitted a claim for '" + foundItem.getTitle()
+                                + "' and intends to collect it. Please hand the item over to "
+                                + foundItem.getDesignatedSecurityOffice().getName()
+                                + " and confirm handover on CampusFind.",
+                        NotificationEntityType.FOUND_ITEM,
+                        foundItem.getId()
+                );
+            }
+        }
 
         auditService.recordSuccess(
                 student.getId(),
@@ -201,7 +336,7 @@ public class ClaimService {
                 "CLAIM_SUBMITTED",
                 "CLAIM",
                 savedClaim.getId().toString(),
-                "Ownership claim submitted for item " + foundItem.getId());
+                "Ownership claim submitted for item " + foundItem.getId() + " (mode=" + itemMode + ")");
 
         return mapToResponse(savedClaim);
     }
@@ -251,6 +386,14 @@ public class ClaimService {
         claim.setCancelledAt(Instant.now());
 
         ClaimEntity saved = claimRepository.save(claim);
+        FoundItemEntity foundItem = saved.getFoundItem();
+        if (saved.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                && foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.CLAIMED
+                && !claimRepository.existsByFoundItemIdAndStatus(foundItem.getId(), ClaimStatus.PENDING)) {
+            foundItem.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
+            foundItemRepository.save(foundItem);
+        }
         matchingService.syncMatchStatusForClaimChange(saved.getFoundItem().getId(), saved.getClaimant().getId(), ClaimStatus.CANCELLED);
         return mapToResponse(saved);
     }
@@ -300,6 +443,10 @@ public class ClaimService {
         Specification<ClaimEntity> spec = (root, cq, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
+            if (officer.getRole() == UserRole.SECURITY_OFFICER) {
+                predicates.add(cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED));
+            }
+
             if (finalOfficeId != null) {
                 predicates.add(cb.equal(root.get("foundItem").get("designatedSecurityOffice").get("id"), finalOfficeId));
             }
@@ -346,6 +493,11 @@ public class ClaimService {
             if (!claim.getFoundItem().getDesignatedSecurityOffice().getId().equals(officeId)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer is not assigned to the security office for this item");
             }
+        }
+
+        if (claim.getWorkflowMode() != WorkflowMode.SECURITY_MANAGED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Claims under Mode 2 are handled directly at the University Security Office without officer website approval");
         }
 
         if (claim.getStatus() != ClaimStatus.PENDING) {
@@ -405,6 +557,11 @@ public class ClaimService {
             if (!claim.getFoundItem().getDesignatedSecurityOffice().getId().equals(officeId)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer is not assigned to the security office for this item");
             }
+        }
+
+        if (claim.getWorkflowMode() != WorkflowMode.SECURITY_MANAGED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Claims under Mode 2 are handled directly at the University Security Office without officer website rejection");
         }
 
         if (claim.getStatus() != ClaimStatus.PENDING) {
@@ -519,7 +676,14 @@ public class ClaimService {
                 entity.getCancelledAt(),
                 evidenceResponses,
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getWorkflowMode(),
+                entity.getFoundItem().getHandoverStatus(),
+                entity.getFoundItem().getAvailabilityStatus(),
+                entity.getLostReport() != null ? entity.getLostReport().getId() : null,
+                entity.getLostReport() != null ? entity.getLostReport().getTitle() : null,
+                entity.getClaimantCollectedAt(),
+                entity.isIntendedCollection()
         );
     }
 
@@ -530,7 +694,13 @@ public class ClaimService {
                 entity.getFoundItem().getTitle(),
                 entity.getStatus(),
                 entity.getSubmittedAt(),
-                entity.getReviewedAt()
+                entity.getReviewedAt(),
+                entity.getWorkflowMode(),
+                entity.getFoundItem().getHandoverStatus(),
+                entity.getFoundItem().getAvailabilityStatus(),
+                entity.getLostReport() != null ? entity.getLostReport().getId() : null,
+                entity.getLostReport() != null ? entity.getLostReport().getTitle() : null,
+                entity.getClaimantCollectedAt()
         );
     }
 

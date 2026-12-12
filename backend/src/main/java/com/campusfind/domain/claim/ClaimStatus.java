@@ -5,5 +5,6 @@ public enum ClaimStatus {
     APPROVED,
     REJECTED,
     CANCELLED,
-    COMPLETED
+    COMPLETED,
+    NOT_FULFILLED
 }

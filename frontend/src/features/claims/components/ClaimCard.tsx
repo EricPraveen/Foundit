@@ -18,6 +18,7 @@ export interface ClaimCardProps {
   onView: (claim: ClaimSummaryResponse) => void;
   onCancel?: (claim: ClaimSummaryResponse) => void;
   onResubmit?: (claim: ClaimSummaryResponse) => void;
+  onConfirmCollection?: (claim: ClaimSummaryResponse) => void;
 }
 
 export const ClaimCard: React.FC<ClaimCardProps> = ({
@@ -25,14 +26,19 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
   onView,
   onCancel,
   onResubmit,
+  onConfirmCollection,
 }) => {
+  const isMode2 = claim.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+  const canConfirmMode2Collection =
+    isMode2 && claim.status === 'PENDING' && claim.foundItemHandoverStatus === 'SELF_CONFIRMED';
+
   const renderStatusBadge = (status: ClaimStatus) => {
     switch (status) {
       case 'PENDING':
         return (
           <Badge variant="warning" className="flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            <span>Under Review</span>
+            <span>{isMode2 ? 'Claim Submitted' : 'Under Review'}</span>
           </Badge>
         );
       case 'APPROVED':
@@ -49,6 +55,13 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
             <span>Claim Rejected</span>
           </Badge>
         );
+      case 'NOT_FULFILLED':
+        return (
+          <Badge variant="outline" className="flex items-center gap-1 text-slate-600 dark:text-slate-300">
+            <XCircle className="h-3 w-3" />
+            <span>Not Fulfilled</span>
+          </Badge>
+        );
       case 'CANCELLED':
         return (
           <Badge variant="outline" className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
@@ -59,7 +72,7 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
         return (
           <Badge variant="info" className="flex items-center gap-1">
             <CheckCircle2 className="h-3 w-3" />
-            <span>Collected</span>
+            <span>{isMode2 ? 'Collection Confirmed' : 'Collected'}</span>
           </Badge>
         );
       default:
@@ -102,10 +115,33 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
           >
             {claim.foundItemTitle}
           </h3>
-          <div className="mt-1">
+          <div className="mt-1 flex flex-wrap items-center gap-2">
             <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim Ref" variant="inline" />
+            {claim.lostReportTitle && (
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                Lost Report: <strong>{claim.lostReportTitle}</strong>
+              </span>
+            )}
           </div>
         </div>
+
+        {isMode2 && claim.status === 'PENDING' && (
+          <div className={`mt-4 rounded-xl border p-3 text-xs ${
+            claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
+              ? 'border-emerald-200/80 dark:border-emerald-800/40 bg-emerald-50/70 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-200'
+              : 'border-amber-200/80 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200'
+          }`}>
+            {claim.foundItemHandoverStatus === 'SELF_CONFIRMED' ? (
+              <p className="text-[11px] leading-relaxed">
+                <strong>Handed Over to Security Office.</strong> Visit the Security Office with your Student ID to verify &amp; collect, then click <strong>I Have Collected My Item</strong>.
+              </p>
+            ) : (
+              <p className="text-[11px] leading-relaxed">
+                <strong>Still with Finder.</strong> The finder has been notified to drop this item at the Security Office. Collection can be confirmed once handover is recorded.
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Notice for Approved Claims: Pickup Callout */}
         {isApproved && (
@@ -150,7 +186,17 @@ export const ClaimCard: React.FC<ClaimCardProps> = ({
           View Details
         </Button>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {canConfirmMode2Collection && onConfirmCollection && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onConfirmCollection(claim)}
+              className="h-7 text-xs px-2.5"
+            >
+              I Have Collected My Item
+            </Button>
+          )}
           {isRejected && onResubmit && (
             <Button
               variant="outline"

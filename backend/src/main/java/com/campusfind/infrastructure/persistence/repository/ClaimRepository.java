@@ -1,6 +1,7 @@
 package com.campusfind.infrastructure.persistence.repository;
 
 import com.campusfind.domain.claim.ClaimStatus;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import java.util.Collection;
 import java.util.List;
@@ -30,4 +31,8 @@ public interface ClaimRepository extends JpaRepository<ClaimEntity, UUID>, JpaSp
     long countByStatus(ClaimStatus status);
 
     long countByFoundItemDesignatedSecurityOfficeIdAndStatus(UUID officeId, ClaimStatus status);
+
+    long countByWorkflowModeAndStatus(WorkflowMode workflowMode, ClaimStatus status);
+
+    long countByFoundItemDesignatedSecurityOfficeIdAndWorkflowModeAndStatus(UUID officeId, WorkflowMode workflowMode, ClaimStatus status);
 }

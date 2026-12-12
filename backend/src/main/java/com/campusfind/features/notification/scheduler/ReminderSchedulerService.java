@@ -6,7 +6,9 @@ import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.notification.EmailDeliveryStatus;
 import com.campusfind.domain.notification.NotificationEntityType;
 import com.campusfind.domain.notification.NotificationType;
+import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.audit.AuditService;
+import com.campusfind.features.matching.MatchingService;
 import com.campusfind.features.notification.NotificationProperties;
 import com.campusfind.features.notification.NotificationService;
 import com.campusfind.infrastructure.email.EmailService;
@@ -48,6 +50,36 @@ public class ReminderSchedulerService {
     private final EmailService emailService;
     private final NotificationProperties notificationProperties;
     private final AuditService auditService;
+    private final MatchingService matchingService;
+
+    @org.springframework.beans.factory.annotation.Value("${app.notification.mode2-handover-overdue-days:7}")
+    private int mode2HandoverOverdueDays = 7;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ReminderSchedulerService(
+            FoundItemRepository foundItemRepository,
+            HandoverReminderLogRepository handoverReminderLogRepository,
+            UnclaimedEscalationLogRepository unclaimedEscalationLogRepository,
+            NotificationEmailDeliveryRepository emailDeliveryRepository,
+            SecurityOfficerProfileRepository officerProfileRepository,
+            UserRepository userRepository,
+            NotificationService notificationService,
+            EmailService emailService,
+            NotificationProperties notificationProperties,
+            AuditService auditService,
+            MatchingService matchingService) {
+        this.foundItemRepository = foundItemRepository;
+        this.handoverReminderLogRepository = handoverReminderLogRepository;
+        this.unclaimedEscalationLogRepository = unclaimedEscalationLogRepository;
+        this.emailDeliveryRepository = emailDeliveryRepository;
+        this.officerProfileRepository = officerProfileRepository;
+        this.userRepository = userRepository;
+        this.notificationService = notificationService;
+        this.emailService = emailService;
+        this.notificationProperties = notificationProperties;
+        this.auditService = auditService;
+        this.matchingService = matchingService;
+    }
 
     public ReminderSchedulerService(
             FoundItemRepository foundItemRepository,
@@ -60,16 +92,9 @@ public class ReminderSchedulerService {
             EmailService emailService,
             NotificationProperties notificationProperties,
             AuditService auditService) {
-        this.foundItemRepository = foundItemRepository;
-        this.handoverReminderLogRepository = handoverReminderLogRepository;
-        this.unclaimedEscalationLogRepository = unclaimedEscalationLogRepository;
-        this.emailDeliveryRepository = emailDeliveryRepository;
-        this.officerProfileRepository = officerProfileRepository;
-        this.userRepository = userRepository;
-        this.notificationService = notificationService;
-        this.emailService = emailService;
-        this.notificationProperties = notificationProperties;
-        this.auditService = auditService;
+        this(foundItemRepository, handoverReminderLogRepository, unclaimedEscalationLogRepository,
+                emailDeliveryRepository, officerProfileRepository, userRepository, notificationService,
+                emailService, notificationProperties, auditService, null);
     }
 
     @Scheduled(cron = "${app.scheduling.handover-reminder-cron:0 0 * * * *}")
@@ -121,7 +146,117 @@ public class ReminderSchedulerService {
             log.info("Sent handover reminder cycle {} for item [{}] to finder [{}]", cycleNumber, item.getId(), finder.getId());
         }
 
+        // Process Mode 2 WITH_FINDER daily reminders and 7-day OVERDUE policy
+        sentCount += processMode2WithFinderRemindersAndOverdue(now);
+
         return sentCount;
+    }
+
+    @Transactional
+    public int processMode2WithFinderRemindersAndOverdue() {
+        return processMode2WithFinderRemindersAndOverdue(Instant.now());
+    }
+
+    private int processMode2WithFinderRemindersAndOverdue(Instant now) {
+        List<FoundItemEntity> withFinderItems = foundItemRepository.findByHandoverStatusAndWorkflowMode(
+                HandoverStatus.WITH_FINDER, WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION);
+        int processedCount = 0;
+        long overdueHours = Math.max(24L, mode2HandoverOverdueDays * 24L);
+
+        for (FoundItemEntity item : withFinderItems) {
+            long hoursElapsed = Duration.between(item.getCreatedAt(), now).toHours();
+            UserEntity finder = item.getFinder();
+
+            if (hoursElapsed >= overdueHours) {
+                item.setHandoverStatus(HandoverStatus.OVERDUE);
+                item.setAvailabilityStatus(ItemAvailabilityStatus.UNAVAILABLE);
+                item.setOverdueAt(now);
+                foundItemRepository.save(item);
+
+                if (matchingService != null) {
+                    matchingService.cancelPendingMatchesForFoundItem(item.getId());
+                }
+
+                NotificationEntity finderNotif = notificationService.createInAppNotification(
+                        finder,
+                        NotificationType.HANDOVER_OVERDUE,
+                        "Handover Overdue (7-Day Policy): " + item.getTitle(),
+                        "Your found item report '" + item.getTitle()
+                                + "' exceeded the " + mode2HandoverOverdueDays
+                                + "-day window without confirmed handover to the University Security Office and has been marked OVERDUE for administrative review.",
+                        NotificationEntityType.FOUND_ITEM,
+                        item.getId()
+                );
+
+                notificationService.queueEmailNotification(
+                        finderNotif,
+                        finder.getEmail(),
+                        "CampusFind: Found Item Handover Overdue - " + item.getTitle(),
+                        "Hello " + finder.getFullName() + ",\n\nYour found item report '" + item.getTitle()
+                                + "' has exceeded the " + mode2HandoverOverdueDays
+                                + "-day handover window and is now marked OVERDUE for Super Admin review."
+                );
+
+                List<UserEntity> superAdmins = userRepository.findByRole(UserRole.SUPER_ADMIN);
+                for (UserEntity admin : superAdmins) {
+                    notificationService.createInAppNotification(
+                            admin,
+                            NotificationType.HANDOVER_OVERDUE,
+                            "Admin Review Required: Overdue Handover - " + item.getTitle(),
+                            "Mode 2 found item report '" + item.getTitle()
+                                    + "' has remained WITH_FINDER for over " + mode2HandoverOverdueDays
+                                    + " days and was marked OVERDUE.",
+                            NotificationEntityType.FOUND_ITEM,
+                            item.getId()
+                    );
+                }
+
+                auditService.recordSuccess(
+                        null,
+                        "SYSTEM",
+                        "SYSTEM",
+                        "HANDOVER_MARKED_OVERDUE",
+                        "FOUND_ITEM",
+                        item.getId().toString(),
+                        "Mode 2 found item marked OVERDUE after " + mode2HandoverOverdueDays + " days without handover confirmation"
+                );
+                processedCount++;
+                continue;
+            }
+
+            int cycleNumber = (int) (hoursElapsed / 24);
+            if (cycleNumber < 1) {
+                continue;
+            }
+            if (handoverReminderLogRepository.existsByFoundItemIdAndCycleNumber(item.getId(), cycleNumber)) {
+                continue;
+            }
+
+            NotificationEntity notif = notificationService.createInAppNotification(
+                    finder,
+                    NotificationType.HANDOVER_REMINDER,
+                    "Daily Handover Reminder: " + item.getTitle(),
+                    "Reminder (Day " + cycleNumber + " of " + mode2HandoverOverdueDays
+                            + "): Please hand over '" + item.getTitle()
+                            + "' to the University Security Office and confirm handover on CampusFind.",
+                    NotificationEntityType.FOUND_ITEM,
+                    item.getId()
+            );
+
+            notificationService.queueEmailNotification(
+                    notif,
+                    finder.getEmail(),
+                    "CampusFind: Daily Handover Reminder - " + item.getTitle(),
+                    "Hello " + finder.getFullName() + ",\n\nDay " + cycleNumber + " reminder: Please hand over '"
+                            + item.getTitle() + "' to the University Security Office within "
+                            + mode2HandoverOverdueDays + " days and confirm handover on CampusFind."
+            );
+
+            handoverReminderLogRepository.save(new HandoverReminderLogEntity(item, finder, cycleNumber));
+            processedCount++;
+        }
+
+        return processedCount;
     }
 
     @Scheduled(cron = "${app.scheduling.unclaimed-escalation-cron:0 0 2 * * *}")

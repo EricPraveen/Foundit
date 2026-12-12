@@ -155,6 +155,13 @@ export const foundItemService = {
   },
 
   /**
+   * Mode 2 finder action: self-confirms physical handover of the item to the Security Office.
+   */
+  async confirmStudentHandover(id: string): Promise<FoundItemResponse> {
+    return apiClient.post<FoundItemResponse>(`/found-items/${id}/confirm-handover`);
+  },
+
+  /**
    * Uploads an image attachment to a found item report.
    * Max 5 images per item, max 5 MB each.
    */

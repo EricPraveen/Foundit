@@ -36,7 +36,10 @@ public interface ItemMatchRepository extends JpaRepository<ItemMatchEntity, UUID
                   com.campusfind.domain.matching.MatchStatus.AWAITING_HANDOVER,
                   com.campusfind.domain.matching.MatchStatus.CANCELLED
               )
-              AND m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+              AND (
+                  m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+                  OR m.workflowMode = com.campusfind.domain.workflow.WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+              )
             """)
     Optional<ItemMatchEntity> findVisibleByIdAndLostReportStudentId(
             @Param("id") UUID id,
@@ -49,7 +52,10 @@ public interface ItemMatchRepository extends JpaRepository<ItemMatchEntity, UUID
                   com.campusfind.domain.matching.MatchStatus.AWAITING_HANDOVER,
                   com.campusfind.domain.matching.MatchStatus.CANCELLED
               )
-              AND m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+              AND (
+                  m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+                  OR m.workflowMode = com.campusfind.domain.workflow.WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+              )
             ORDER BY m.matchScore DESC, m.createdAt DESC
             """)
     Page<ItemMatchEntity> findVisibleByLostReportStudentId(
@@ -64,7 +70,10 @@ public interface ItemMatchRepository extends JpaRepository<ItemMatchEntity, UUID
                   com.campusfind.domain.matching.MatchStatus.AWAITING_HANDOVER,
                   com.campusfind.domain.matching.MatchStatus.CANCELLED
               )
-              AND m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+              AND (
+                  m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+                  OR m.workflowMode = com.campusfind.domain.workflow.WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+              )
             ORDER BY m.matchScore DESC, m.createdAt DESC
             """)
     Page<ItemMatchEntity> findVisibleByLostReportStudentIdAndLostReportId(
@@ -80,7 +89,10 @@ public interface ItemMatchRepository extends JpaRepository<ItemMatchEntity, UUID
                   com.campusfind.domain.matching.MatchStatus.AWAITING_HANDOVER,
                   com.campusfind.domain.matching.MatchStatus.CANCELLED
               )
-              AND m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+              AND (
+                  m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+                  OR m.workflowMode = com.campusfind.domain.workflow.WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+              )
             """)
     List<ItemMatchEntity> findVisibleByLostReportStudentIdAndFoundItemId(
             @Param("studentId") UUID studentId,
@@ -95,7 +107,10 @@ public interface ItemMatchRepository extends JpaRepository<ItemMatchEntity, UUID
                   com.campusfind.domain.matching.MatchStatus.AWAITING_HANDOVER,
                   com.campusfind.domain.matching.MatchStatus.CANCELLED
               )
-              AND m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+              AND (
+                  m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+                  OR m.workflowMode = com.campusfind.domain.workflow.WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+              )
             """)
     long countVisibleByLostReportId(@Param("lostReportId") UUID lostReportId);
 
@@ -106,7 +121,10 @@ public interface ItemMatchRepository extends JpaRepository<ItemMatchEntity, UUID
                   com.campusfind.domain.matching.MatchStatus.AWAITING_HANDOVER,
                   com.campusfind.domain.matching.MatchStatus.CANCELLED
               )
-              AND m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+              AND (
+                  m.foundItem.handoverStatus = com.campusfind.domain.item.HandoverStatus.CONFIRMED
+                  OR m.workflowMode = com.campusfind.domain.workflow.WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+              )
             GROUP BY m.lostReport.id
             """)
     List<Object[]> countVisibleMatchesByLostReportIds(@Param("lostReportIds") Collection<UUID> lostReportIds);

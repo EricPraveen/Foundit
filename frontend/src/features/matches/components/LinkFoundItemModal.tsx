@@ -36,8 +36,25 @@ const isAlreadyLinked = (report: FoundItemResponse, targetLostId: string): boole
     )
   );
 
-const isEligibleForManualLink = (report: FoundItemResponse, targetLostId: string): boolean => {
+const isEligibleForManualLink = (
+  report: FoundItemResponse,
+  targetLostId: string,
+  targetLostWorkflowMode?: string
+): boolean => {
   if (isAlreadyLinked(report, targetLostId)) return false;
+  const reportMode = report.workflowMode || 'SECURITY_MANAGED';
+  const lostMode = targetLostWorkflowMode || 'SECURITY_MANAGED';
+  if (reportMode !== lostMode) return false;
+
+  if (reportMode === 'STUDENT_REPORTED_SECURITY_COLLECTION') {
+    const withFinder =
+      report.handoverStatus === 'WITH_FINDER' && report.availabilityStatus === 'UNAVAILABLE';
+    const selfConfirmed =
+      report.handoverStatus === 'SELF_CONFIRMED' &&
+      (report.availabilityStatus === 'AVAILABLE' || report.availabilityStatus === 'CLAIMED');
+    return withFinder || selfConfirmed;
+  }
+
   const pendingHandover =
     report.handoverStatus === 'PENDING' && report.availabilityStatus === 'UNAVAILABLE';
   const verifiedAvailable =
@@ -78,7 +95,9 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
         if (cancelled) return;
         const reports = page.content || [];
         setMyReports(reports);
-        const firstEligible = reports.find((r) => isEligibleForManualLink(r, lostItem.id));
+        const firstEligible = reports.find((r) =>
+          isEligibleForManualLink(r, lostItem.id, lostItem.workflowMode)
+        );
         if (firstEligible) {
           setSelectedFoundId(firstEligible.id);
         }
@@ -101,7 +120,10 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
 
   if (!lostItem) return null;
 
-  const eligibleReports = myReports.filter((r) => isEligibleForManualLink(r, lostItem.id));
+  const isMode2Lost = lostItem.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+  const eligibleReports = myReports.filter((r) =>
+    isEligibleForManualLink(r, lostItem.id, lostItem.workflowMode)
+  );
   const alreadyLinkedReports = myReports.filter((r) => isAlreadyLinked(r, lostItem.id));
 
   const handleLinkSubmit = async () => {
@@ -170,9 +192,11 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
                 Potential Match Submitted
               </h4>
               <p className="mt-1.5 text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed max-w-md mx-auto">
-                {createdMatch.matchStatus === 'AWAITING_HANDOVER'
-                  ? 'Your manual match is saved with Awaiting Handover Verification status. The Lost Report owner will only be notified after you physically hand over the item and a Security Officer confirms receipt.'
-                  : 'Your Found Item is already verified in Security Custody, so the Lost Report owner has been notified to review the potential match and submit ownership proof.'}
+                {isMode2Lost
+                  ? 'Your manual match is active and the Lost Report owner has been notified. If the item is still with you, please hand it over to the University Security Office promptly.'
+                  : createdMatch.matchStatus === 'AWAITING_HANDOVER'
+                    ? 'Your manual match is saved with Awaiting Handover Verification status. The Lost Report owner will only be notified after you physically hand over the item and a Security Officer confirms receipt.'
+                    : 'Your Found Item is already verified in Security Custody, so the Lost Report owner has been notified to review the potential match and submit ownership proof.'}
               </p>
               <div className="mt-3 flex justify-center">
                 <Badge variant={createdMatch.matchStatus === 'AWAITING_HANDOVER' ? 'warning' : 'success'}>
@@ -195,8 +219,17 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
           </div>
         ) : (
           <>
-            <Alert variant="info" title="Handover Verification Required Before Notification">
-              Matching a report never reveals personal identities or grants automatic ownership. If your Found Item is not yet verified in custody, the Lost Report owner is notified only after the Security Officer confirms physical handover.
+            <Alert
+              variant="info"
+              title={
+                isMode2Lost
+                  ? 'Security Office Offline Collection Notice'
+                  : 'Handover Verification Required Before Notification'
+              }
+            >
+              {isMode2Lost
+                ? 'Matching a report never reveals personal identities. The Lost Report owner will be notified so they can submit a claim and collect the item from the University Security Office.'
+                : 'Matching a report never reveals personal identities or grants automatic ownership. If your Found Item is not yet verified in custody, the Lost Report owner is notified only after the Security Officer confirms physical handover.'}
             </Alert>
 
             {loadError && <Alert variant="danger">{loadError}</Alert>}
@@ -238,12 +271,21 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
                               {report.title}
                             </span>
                             <Badge
-                              variant={report.handoverStatus === 'CONFIRMED' ? 'success' : 'warning'}
+                              variant={
+                                report.handoverStatus === 'CONFIRMED' ||
+                                report.handoverStatus === 'SELF_CONFIRMED'
+                                  ? 'success'
+                                  : 'warning'
+                              }
                               size="sm"
                             >
                               {report.handoverStatus === 'CONFIRMED'
                                 ? 'In Custody (Available)'
-                                : 'Pending Handover'}
+                                : report.handoverStatus === 'SELF_CONFIRMED'
+                                  ? 'Handed Over to Security'
+                                  : report.handoverStatus === 'WITH_FINDER'
+                                    ? 'Still with Finder'
+                                    : 'Pending Handover'}
                             </Badge>
                           </div>
                           <p className="mt-0.5 text-xs text-[var(--text-secondary)] line-clamp-1">
@@ -302,7 +344,9 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
                   <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
                     {alreadyLinkedReports.length > 0
                       ? `Already linked: ${alreadyLinkedReports.map((r) => r.title).join(', ')}. If you found another item, submit a new Found Item report below.`
-                      : 'You do not have an unlinked Pending Handover or Available Found Item report yet. Create one now — we will keep this Lost Item selected and automatically link them.'}
+                      : isMode2Lost
+                        ? 'You do not have an unlinked Found Item report in Student-Reported Collection mode yet. Create one now — we will keep this Lost Item selected and link them.'
+                        : 'You do not have an unlinked Pending Handover or Available Found Item report yet. Create one now — we will keep this Lost Item selected and automatically link them.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">

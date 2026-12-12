@@ -103,6 +103,23 @@ public class RuleBasedMatchScorer {
             }
         }
 
+        if (lost.getColour() != null && !lost.getColour().isBlank()
+                && found.getColour() != null && !found.getColour().isBlank()
+                && normalize(lost.getColour()).equals(normalize(found.getColour()))) {
+            score += 5;
+            reasons.add("Matching item colour");
+        }
+
+        if (lost.getBrandModel() != null && !lost.getBrandModel().isBlank()
+                && found.getBrandModel() != null && !found.getBrandModel().isBlank()) {
+            String lb = normalize(lost.getBrandModel());
+            String fb = normalize(found.getBrandModel());
+            if (!lb.isBlank() && (lb.equals(fb) || lb.contains(fb) || fb.contains(lb))) {
+                score += 8;
+                reasons.add("Matching brand/model");
+            }
+        }
+
         // Require at least one positive text/feature signal so unrelated same-category items don't match
         if (titleScore == 0 && keywordScore == 0 && featureScore == 0) {
             return Optional.empty();

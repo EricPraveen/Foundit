@@ -4,6 +4,7 @@
 import type { CategoryResponse } from '@/features/categories/types';
 import type { LocationResponse } from '@/features/locations/types';
 import type { SecurityOfficeResponse } from '@/features/found-items/types';
+import type { WorkflowMode } from '@/features/workflow/types';
 
 export type LostReportStatus = 'ACTIVE' | 'RESOLVED' | 'CANCELLED' | 'RECOVERED';
 
@@ -44,6 +45,10 @@ export interface LostReportResponse {
   matchCount?: number;
   createdAt: string;
   updatedAt: string;
+  workflowMode?: WorkflowMode;
+  colour?: string | null;
+  brandModel?: string | null;
+  serialNumber?: string | null;
 }
 
 export interface PublicLostItemResponse {
@@ -58,6 +63,9 @@ export interface PublicLostItemResponse {
   status: LostReportStatus;
   imageUrls: string[];
   createdAt: string;
+  workflowMode?: WorkflowMode;
+  colour?: string | null;
+  brandModel?: string | null;
 }
 
 export interface PublicLostItemFilters {
@@ -81,6 +89,9 @@ export interface CreateLostReportRequest {
   specificLocation?: string;
   lostAt: string; // ISO 8601
   designatedSecurityOfficeId: string;
+  colour?: string;
+  brandModel?: string;
+  serialNumber?: string;
 }
 
 export interface UpdateLostReportRequest {
@@ -91,6 +102,9 @@ export interface UpdateLostReportRequest {
   locationId?: string;
   specificLocation?: string;
   lostAt?: string;
+  colour?: string;
+  brandModel?: string;
+  serialNumber?: string;
 }
 
 export interface CancelLostReportRequest {

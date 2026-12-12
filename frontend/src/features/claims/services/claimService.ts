@@ -3,6 +3,7 @@ import type { Page } from '@/types/api';
 import type {
   ClaimResponse,
   ClaimSummaryResponse,
+  Mode2CollectionConfirmationResponse,
   SubmitClaimPayload,
 } from '../types';
 
@@ -56,18 +57,32 @@ export const claimService = {
    * Builds validated multipart FormData for claim submission.
    */
   buildClaimFormData(payload: SubmitClaimPayload): FormData {
-    validateEvidenceFile(payload.studentIdCard, 'Student ID Card');
-    validateEvidenceFile(payload.ownershipProof, 'Ownership Proof');
+    if (payload.studentIdCard) {
+      validateEvidenceFile(payload.studentIdCard, 'Student ID Card');
+    }
+    if (payload.ownershipProof) {
+      validateEvidenceFile(payload.ownershipProof, 'Ownership Proof');
+    }
 
     if (payload.additionalProof) {
       validateEvidenceFile(payload.additionalProof, 'Additional Proof');
     }
 
     const formData = new FormData();
-    formData.append('indexNumber', payload.indexNumber.trim());
+    if (payload.indexNumber?.trim()) {
+      formData.append('indexNumber', payload.indexNumber.trim());
+    }
     formData.append('ownershipDescription', payload.ownershipDescription.trim());
-    formData.append('studentIdCard', payload.studentIdCard);
-    formData.append('ownershipProof', payload.ownershipProof);
+    if (payload.lostReportId) {
+      formData.append('lostReportId', payload.lostReportId);
+    }
+    formData.append('intendedCollection', String(payload.intendedCollection ?? true));
+    if (payload.studentIdCard) {
+      formData.append('studentIdCard', payload.studentIdCard);
+    }
+    if (payload.ownershipProof) {
+      formData.append('ownershipProof', payload.ownershipProof);
+    }
 
     if (payload.additionalProof) {
       formData.append('additionalProof', payload.additionalProof);
@@ -97,6 +112,19 @@ export const claimService = {
    */
   async cancelClaim(claimId: string): Promise<ClaimResponse> {
     return apiClient.post<ClaimResponse>(`/claims/${claimId}/cancel`);
+  },
+
+  /**
+   * Mode 2 owner action: confirms physical item collection from University Security Office.
+   */
+  async confirmStudentCollection(
+    claimId: string,
+    linkedLostReportId?: string
+  ): Promise<Mode2CollectionConfirmationResponse> {
+    return apiClient.post<Mode2CollectionConfirmationResponse>(
+      `/claims/${claimId}/confirm-collection`,
+      linkedLostReportId ? { linkedLostReportId } : {}
+    );
   },
 
   /**

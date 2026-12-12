@@ -59,6 +59,7 @@ export function useMyClaims(initialPage = 0, size = 20): UseMyClaimsResult {
       REJECTED: 0,
       CANCELLED: 0,
       COMPLETED: 0,
+      NOT_FULFILLED: 0,
     };
     for (const c of claims) {
       if (c.status in counts) {

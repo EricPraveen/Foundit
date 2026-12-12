@@ -26,6 +26,7 @@ import {
   type PublicFoundItemResponse,
 } from '@/features/found-items';
 import { SubmitClaimModal, type ClaimResponse } from '@/features/claims';
+import { useWorkflowMode } from '@/features/workflow';
 import { ROUTES } from '@/routes/paths';
 
 export const PublicFoundItemsPage: React.FC = () => {
@@ -43,6 +44,7 @@ export const PublicFoundItemsPage: React.FC = () => {
 
   const { categories } = useCategories();
   const { locations } = useLocations();
+  const { isMode2 } = useWorkflowMode();
   const [selectedItem, setSelectedItem] = useState<PublicFoundItemResponse | null>(null);
   const [claimTargetItem, setClaimTargetItem] = useState<PublicFoundItemResponse | null>(null);
   const [submittedClaim, setSubmittedClaim] = useState<ClaimResponse | null>(null);
@@ -70,7 +72,9 @@ export const PublicFoundItemsPage: React.FC = () => {
             Browse Found Items
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Explore items physically verified at the Central Security Office. Finder identities, confidential storage locations, and identifying clues stay protected.
+            {isMode2
+              ? 'Explore found items confirmed handed over to the University Security Office. Visit the Security Office for offline ownership verification, and confirm collection after pickup.'
+              : 'Explore items physically verified at the Central Security Office. Finder identities, confidential storage locations, and identifying clues stay protected.'}
           </p>
         </div>
 
@@ -194,15 +198,21 @@ export const PublicFoundItemsPage: React.FC = () => {
               onChange={(e) =>
                 updateFilter(
                   'status',
-                  (e.target.value || undefined) as 'AVAILABLE' | 'CLAIM_PENDING' | 'RETURNED' | undefined
+                  (e.target.value || undefined) as 'AVAILABLE' | 'CLAIM_PENDING' | 'CLAIMED' | 'RETURNED' | undefined
                 )
               }
               className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
             >
-              <option value="">All Verified</option>
-              <option value="AVAILABLE">Available to Claim</option>
-              <option value="CLAIM_PENDING">Claim Pending Review</option>
-              <option value="RETURNED">Returned to Owner</option>
+              <option value="">All Eligible</option>
+              <option value="AVAILABLE">{isMode2 ? 'Handed Over to Security' : 'Available to Claim'}</option>
+              {isMode2 ? (
+                <option value="CLAIMED">Claimed (Awaiting Collection)</option>
+              ) : (
+                <>
+                  <option value="CLAIM_PENDING">Claim Pending Review</option>
+                  <option value="RETURNED">Returned to Owner</option>
+                </>
+              )}
             </select>
           </div>
         </div>
@@ -350,6 +360,8 @@ export const PublicFoundItemsPage: React.FC = () => {
       <SubmitClaimModal
         itemId={claimTargetItem?.id}
         itemTitle={claimTargetItem?.title || ''}
+        itemWorkflowMode={claimTargetItem?.workflowMode}
+        itemHandoverStatus={claimTargetItem?.handoverStatus}
         isOpen={Boolean(claimTargetItem)}
         onClose={() => setClaimTargetItem(null)}
         onSuccess={handleClaimSuccess}

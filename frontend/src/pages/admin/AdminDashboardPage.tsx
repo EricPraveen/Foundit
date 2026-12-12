@@ -16,26 +16,94 @@ import {
   AlertTriangle,
   ArrowRight,
   RefreshCw,
+  GitBranch,
+  CheckCircle2,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
-import { useAdminDashboard } from '@/features/admin';
+import { Modal } from '@/components/ui/Modal';
+import { useAdminDashboard, adminService, type AdminOversightSummaryResponse } from '@/features/admin';
+import type { FoundItemResponse } from '@/features/found-items';
+import { useWorkflowMode } from '@/features/workflow';
 import { ROUTES } from '@/routes/paths';
 
 export const AdminDashboardPage: React.FC = () => {
   const { data: metrics, isLoading, isError, error, refetch, isFetching } =
     useAdminDashboard();
+  const { isMode2 } = useWorkflowMode();
+
+  const [oversightSummary, setOversightSummary] = React.useState<AdminOversightSummaryResponse | null>(null);
+  const [attentionReports, setAttentionReports] = React.useState<FoundItemResponse[]>([]);
+  const [overrideTarget, setOverrideTarget] = React.useState<{
+    item: FoundItemResponse;
+    action: 'complete' | 'resolve_overdue_handed' | 'resolve_overdue_close';
+  } | null>(null);
+  const [overrideReason, setOverrideReason] = React.useState('');
+  const [isOverriding, setIsOverriding] = React.useState(false);
+  const [oversightFeedback, setOversightFeedback] = React.useState<string | null>(null);
+
+  const loadOversight = React.useCallback(async () => {
+    if (typeof adminService.getOversightSummary === 'function') {
+      try {
+        const sum = await adminService.getOversightSummary();
+        setOversightSummary(sum);
+      } catch {
+        // Optional oversight stats
+      }
+    }
+    if (typeof adminService.listOversightReports === 'function') {
+      try {
+        const rep = await adminService.listOversightReports({ attentionOnly: true, page: 0, size: 10 });
+        setAttentionReports(rep.content || []);
+      } catch {
+        // Optional attention list
+      }
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void loadOversight();
+  }, [loadOversight]);
+
+  const handleOverrideSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!overrideTarget || overrideReason.trim().length < 5) return;
+    setIsOverriding(true);
+    try {
+      if (overrideTarget.action === 'complete') {
+        await adminService.overrideCompleteFoundItem(overrideTarget.item.id, {
+          creditReservedPoints: true,
+          reason: overrideReason.trim(),
+        });
+      } else {
+        await adminService.resolveOverdueFoundItem(overrideTarget.item.id, {
+          markHandedOver: overrideTarget.action === 'resolve_overdue_handed',
+          reason: overrideReason.trim(),
+        });
+      }
+      setOversightFeedback(`Administrative action recorded for "${overrideTarget.item.title}".`);
+      setOverrideTarget(null);
+      setOverrideReason('');
+      await Promise.all([refetch(), loadOversight()]);
+    } finally {
+      setIsOverriding(false);
+    }
+  };
 
   return (
     <PageContainer>
       {/* Editorial Header */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between p-7 sm:p-8 rounded-[26px] bg-[var(--bg-dark)] text-[#F7F2EA] border border-[#2D3944]">
         <div>
-          <div className="flex items-center gap-2.5 mb-2">
+          <div className="flex flex-wrap items-center gap-2.5 mb-2">
             <Badge variant="brand" size="sm" dot>Super Admin</Badge>
+            <Badge variant={isMode2 ? 'warning' : 'info'} size="sm">
+              <GitBranch className="mr-1 h-3 w-3" />
+              {isMode2 ? 'Mode 2: Student-Reported / Security Collection' : 'Mode 1: Security-Managed'}
+            </Badge>
             <span className="text-[11px] uppercase tracking-[0.16em] text-[#B4ADA4] font-medium">
               Platform Governance
             </span>
@@ -48,16 +116,26 @@ export const AdminDashboardPage: React.FC = () => {
           </p>
         </div>
 
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="self-start sm:self-auto"
-        >
-          <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-          Refresh Stats
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <Link to={ROUTES.ADMIN.SYSTEM_CONFIG}>
+            <Button variant="primary" size="sm">
+              <Settings className="mr-1.5 h-4 w-4" />
+              Switch Mode
+            </Button>
+          </Link>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              void refetch();
+              void loadOversight();
+            }}
+            disabled={isFetching}
+          >
+            <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
+            Refresh Stats
+          </Button>
+        </div>
       </div>
 
       {isError && (
@@ -229,6 +307,129 @@ export const AdminDashboardPage: React.FC = () => {
               </Card>
             </div>
           </div>
+
+          {oversightSummary && (
+            <div>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-3.5 flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-[var(--accent-orange)]" />
+                Mode 2 &amp; Cross-Mode Oversight
+              </h2>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <CardContent className="p-4">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">With Finders</span>
+                    <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{oversightSummary.itemsWithFinder}</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">Pending drop-off</p>
+                  </CardContent>
+                </Card>
+                <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <CardContent className="p-4">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Handed Over (M2)</span>
+                    <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{oversightSummary.itemsHandedOverMode2}</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">Self-attested</p>
+                  </CardContent>
+                </Card>
+                <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <CardContent className="p-4">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Overdue (7-Day)</span>
+                    <p className="mt-2 text-xl font-bold text-rose-600 dark:text-rose-400">{oversightSummary.overdueHandovers}</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">Admin attention</p>
+                  </CardContent>
+                </Card>
+                <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <CardContent className="p-4">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Active Claims</span>
+                    <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{oversightSummary.activeClaims}</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">{oversightSummary.completedClaims} completed</p>
+                  </CardContent>
+                </Card>
+                <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <CardContent className="p-4">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Reserved Points</span>
+                    <p className="mt-2 text-xl font-bold text-amber-600 dark:text-amber-400">{oversightSummary.reservedPointsTotal}</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">Awaiting collection</p>
+                  </CardContent>
+                </Card>
+                <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
+                  <CardContent className="p-4">
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">Credited Points</span>
+                    <p className="mt-2 text-xl font-bold text-emerald-600 dark:text-emerald-400">{oversightSummary.creditedPointsTotal}</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">Verified ledger</p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+
+          {oversightFeedback && (
+            <Alert variant="success" title="Action Recorded" onClose={() => setOversightFeedback(null)}>
+              <div className="flex items-center gap-2 text-xs">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>{oversightFeedback}</span>
+              </div>
+            </Alert>
+          )}
+
+          {attentionReports.length > 0 && (
+            <Card className="border-rose-300/60 dark:border-rose-900/50">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <AlertTriangle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                  Reports Requiring Administrative Attention ({attentionReports.length})
+                </CardTitle>
+                <CardDescription>
+                  Overdue Mode 2 handovers and escalated unclaimed items requiring audited administrative resolution.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {attentionReports.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-sm text-[var(--text-primary)]">{item.title}</span>
+                        <Badge variant="danger" size="sm">{item.handoverStatus}</Badge>
+                        <Badge variant="outline" size="sm">{item.availabilityStatus}</Badge>
+                      </div>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {item.categoryName} &bull; {item.locationName} &bull; Finder: {item.finderName || 'Student'}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2 shrink-0">
+                      {item.handoverStatus === 'OVERDUE' ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setOverrideTarget({ item, action: 'resolve_overdue_handed' })}
+                          >
+                            Confirm Received
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            onClick={() => setOverrideTarget({ item, action: 'resolve_overdue_close' })}
+                          >
+                            Close Report
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          onClick={() => setOverrideTarget({ item, action: 'complete' })}
+                        >
+                          Override Complete
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
         </div>
       ) : null}
 
@@ -374,6 +575,42 @@ export const AdminDashboardPage: React.FC = () => {
           </CardContent>
         </Card>
       </div>
+
+      <Modal
+        isOpen={overrideTarget !== null}
+        onClose={() => !isOverriding && setOverrideTarget(null)}
+        title="Audited Administrative Override"
+        description="Super Admin action recorded in immutable audit logs without fabricating officer physical verification."
+        size="md"
+      >
+        <form onSubmit={handleOverrideSubmit} className="space-y-4">
+          <div className="text-xs text-[var(--text-secondary)]">
+            Target Report: <strong className="text-[var(--text-primary)]">{overrideTarget?.item.title}</strong>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">
+              Mandatory Audit Reason *
+            </label>
+            <textarea
+              rows={3}
+              value={overrideReason}
+              onChange={(e) => setOverrideReason(e.target.value)}
+              placeholder="Document why this manual administrative override is required..."
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)]"
+              required
+              minLength={5}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+            <Button type="button" variant="outline" size="sm" onClick={() => setOverrideTarget(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" size="sm" isLoading={isOverriding} disabled={overrideReason.trim().length < 5}>
+              Confirm Override
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </PageContainer>
   );
 };

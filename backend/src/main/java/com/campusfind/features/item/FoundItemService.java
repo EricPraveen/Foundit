@@ -1,8 +1,13 @@
 package com.campusfind.features.item;
 
 import com.campusfind.domain.auth.UserRole;
+import com.campusfind.domain.claim.ClaimStatus;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
+import com.campusfind.domain.notification.NotificationEntityType;
+import com.campusfind.domain.notification.NotificationType;
+import com.campusfind.domain.workflow.WorkflowMode;
+import com.campusfind.features.admin.WorkflowConfigService;
 import com.campusfind.features.audit.AuditService;
 import com.campusfind.features.item.dto.ConfirmHandoverRequest;
 import com.campusfind.features.item.dto.CreateFoundItemRequest;
@@ -16,8 +21,10 @@ import com.campusfind.features.matching.dto.LinkedMatchInfo;
 import com.campusfind.common.event.FoundItemHandoverConfirmedEvent;
 import com.campusfind.common.event.FoundItemReportedEvent;
 import com.campusfind.features.matching.MatchingService;
+import com.campusfind.features.notification.NotificationService;
 import com.campusfind.features.reputation.ReputationService;
 import com.campusfind.infrastructure.persistence.entity.CategoryEntity;
+import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemHandoverLogEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemImageEntity;
@@ -26,6 +33,7 @@ import com.campusfind.infrastructure.persistence.entity.SecurityOfficeEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficerProfileEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
 import com.campusfind.infrastructure.persistence.repository.CategoryRepository;
+import com.campusfind.infrastructure.persistence.repository.ClaimRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemHandoverLogRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemImageRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
@@ -61,15 +69,20 @@ public class FoundItemService {
     private static final List<String> ALLOWED_IMAGE_TYPES = List.of("image/jpeg", "image/png", "image/webp");
     private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
     private static final int MAX_IMAGES_PER_ITEM = 5;
-    private static final List<ItemAvailabilityStatus> PUBLIC_VISIBLE_STATUSES = List.of(
+    private static final List<ItemAvailabilityStatus> MODE1_PUBLIC_STATUSES = List.of(
             ItemAvailabilityStatus.AVAILABLE,
             ItemAvailabilityStatus.CLAIM_PENDING,
             ItemAvailabilityStatus.RETURNED
+    );
+    private static final List<ItemAvailabilityStatus> MODE2_PUBLIC_STATUSES = List.of(
+            ItemAvailabilityStatus.AVAILABLE,
+            ItemAvailabilityStatus.CLAIMED
     );
 
     private final FoundItemRepository foundItemRepository;
     private final FoundItemImageRepository foundItemImageRepository;
     private final FoundItemHandoverLogRepository foundItemHandoverLogRepository;
+    private final ClaimRepository claimRepository;
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;
     private final LocationRepository locationRepository;
@@ -78,6 +91,8 @@ public class FoundItemService {
     private final StorageService storageService;
     private final ReputationService reputationService;
     private final MatchingService matchingService;
+    private final WorkflowConfigService workflowConfigService;
+    private final NotificationService notificationService;
     private final ApplicationEventPublisher eventPublisher;
     private final AuditService auditService;
 
@@ -88,6 +103,7 @@ public class FoundItemService {
             FoundItemRepository foundItemRepository,
             FoundItemImageRepository foundItemImageRepository,
             FoundItemHandoverLogRepository foundItemHandoverLogRepository,
+            ClaimRepository claimRepository,
             UserRepository userRepository,
             CategoryRepository categoryRepository,
             LocationRepository locationRepository,
@@ -96,11 +112,14 @@ public class FoundItemService {
             StorageService storageService,
             ReputationService reputationService,
             MatchingService matchingService,
+            WorkflowConfigService workflowConfigService,
+            NotificationService notificationService,
             ApplicationEventPublisher eventPublisher,
             AuditService auditService) {
         this.foundItemRepository = foundItemRepository;
         this.foundItemImageRepository = foundItemImageRepository;
         this.foundItemHandoverLogRepository = foundItemHandoverLogRepository;
+        this.claimRepository = claimRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.locationRepository = locationRepository;
@@ -109,6 +128,8 @@ public class FoundItemService {
         this.storageService = storageService;
         this.reputationService = reputationService;
         this.matchingService = matchingService;
+        this.workflowConfigService = workflowConfigService;
+        this.notificationService = notificationService;
         this.eventPublisher = eventPublisher;
         this.auditService = auditService;
     }
@@ -135,6 +156,8 @@ public class FoundItemService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot designate an inactive security office");
         }
 
+        WorkflowMode activeMode = workflowConfigService.getActiveWorkflowMode();
+
         FoundItemEntity entity = new FoundItemEntity(
                 request.title(),
                 request.description(),
@@ -145,12 +168,51 @@ public class FoundItemService {
                 finder,
                 office
         );
+        entity.setWorkflowMode(activeMode);
+        entity.setColour(trimToNull(request.colour()));
+        entity.setBrandModel(trimToNull(request.brandModel()));
+
+        int reservedPoints = 0;
+        if (activeMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+            if (Boolean.TRUE.equals(request.handedOver())) {
+                entity.setHandoverStatus(HandoverStatus.SELF_CONFIRMED);
+                entity.setSelfConfirmedHandoverAt(Instant.now());
+                entity.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
+            } else {
+                entity.setHandoverStatus(HandoverStatus.WITH_FINDER);
+                entity.setAvailabilityStatus(ItemAvailabilityStatus.UNAVAILABLE);
+            }
+        }
 
         FoundItemEntity saved = foundItemRepository.save(entity);
+        if (activeMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                && saved.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
+            reservedPoints = reputationService.reserveHandoverPoints(saved, finder);
+        }
+
         if (request.linkedLostReportId() != null) {
             matchingService.createManualMatchForEntity(finder, saved, request.linkedLostReportId());
         }
+
+        if (activeMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
+                && saved.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
+            matchingService.matchForFoundItem(saved);
+        }
+
         eventPublisher.publishEvent(new FoundItemReportedEvent(saved));
+
+        if (reservedPoints > 0) {
+            notificationService.createInAppNotification(
+                    finder,
+                    NotificationType.REPUTATION_RESERVED,
+                    "Points Reserved: +" + reservedPoints + " pts",
+                    reservedPoints + " reputation points have been reserved for '" + saved.getTitle()
+                            + "'. They will be credited to your balance once the rightful owner confirms collection.",
+                    NotificationEntityType.REPUTATION,
+                    saved.getId()
+            );
+        }
+
         auditService.recordSuccess(
                 finder.getId(),
                 finder.getEmail(),
@@ -158,7 +220,7 @@ public class FoundItemService {
                 "FOUND_ITEM_REPORTED",
                 "FOUND_ITEM",
                 saved.getId().toString(),
-                "Found item reported: " + saved.getTitle());
+                "Found item reported (mode=" + activeMode + ", handoverStatus=" + saved.getHandoverStatus() + "): " + saved.getTitle());
         return mapToResponse(saved, true);
     }
 
@@ -224,16 +286,25 @@ public class FoundItemService {
         Specification<FoundItemEntity> spec = (root, cq, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            // Strictly enforce Security Officer physical handover verification gate
-            predicates.add(cb.equal(root.get("handoverStatus"), HandoverStatus.CONFIRMED));
+            // Mode 1: Officer-verified items in AVAILABLE / CLAIM_PENDING / RETURNED
+            Predicate mode1Visible = cb.and(
+                    cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED),
+                    cb.equal(root.get("handoverStatus"), HandoverStatus.CONFIRMED),
+                    root.get("availabilityStatus").in(MODE1_PUBLIC_STATUSES)
+            );
+            // Mode 2: Finder-confirmed handed over items in AVAILABLE / CLAIMED (COMPLETED hidden)
+            Predicate mode2Visible = cb.and(
+                    cb.equal(root.get("workflowMode"), WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION),
+                    cb.equal(root.get("handoverStatus"), HandoverStatus.SELF_CONFIRMED),
+                    root.get("availabilityStatus").in(MODE2_PUBLIC_STATUSES)
+            );
+            predicates.add(cb.or(mode1Visible, mode2Visible));
 
             if (status != null) {
-                if (!PUBLIC_VISIBLE_STATUSES.contains(status)) {
+                if (!MODE1_PUBLIC_STATUSES.contains(status) && !MODE2_PUBLIC_STATUSES.contains(status)) {
                     return cb.disjunction();
                 }
                 predicates.add(cb.equal(root.get("availabilityStatus"), status));
-            } else {
-                predicates.add(root.get("availabilityStatus").in(PUBLIC_VISIBLE_STATUSES));
             }
 
             if (query != null && !query.trim().isEmpty()) {
@@ -271,8 +342,7 @@ public class FoundItemService {
         FoundItemEntity item = foundItemRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + id));
 
-        if (item.getHandoverStatus() != HandoverStatus.CONFIRMED
-                || !PUBLIC_VISIBLE_STATUSES.contains(item.getAvailabilityStatus())) {
+        if (!isPubliclyEligible(item)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + id);
         }
 
@@ -325,7 +395,7 @@ public class FoundItemService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: You can only edit your own found item report");
         }
 
-        if (item.getHandoverStatus() != HandoverStatus.PENDING) {
+        if (item.getHandoverStatus() != HandoverStatus.PENDING && item.getHandoverStatus() != HandoverStatus.WITH_FINDER) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot modify a report after handover confirmation or cancellation");
         }
 
@@ -348,6 +418,12 @@ public class FoundItemService {
         if (request.specificLocation() != null) {
             item.setSpecificLocation(request.specificLocation().trim());
         }
+        if (request.colour() != null) {
+            item.setColour(trimToNull(request.colour()));
+        }
+        if (request.brandModel() != null) {
+            item.setBrandModel(trimToNull(request.brandModel()));
+        }
 
         FoundItemEntity updated = foundItemRepository.save(item);
         return mapToResponse(updated, true);
@@ -363,8 +439,14 @@ public class FoundItemService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: You can only cancel your own report");
         }
 
-        if (item.getHandoverStatus() != HandoverStatus.PENDING) {
+        if (item.getHandoverStatus() != HandoverStatus.PENDING && item.getHandoverStatus() != HandoverStatus.WITH_FINDER) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot cancel report. Current status: " + item.getHandoverStatus());
+        }
+
+        if (claimRepository.existsByFoundItemIdAndStatus(id, ClaimStatus.PENDING)
+                || claimRepository.existsByFoundItemIdAndStatus(id, ClaimStatus.APPROVED)
+                || claimRepository.existsByFoundItemIdAndStatus(id, ClaimStatus.COMPLETED)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot cancel a found report with active or completed claims");
         }
 
         item.setHandoverStatus(HandoverStatus.CANCELLED);
@@ -380,6 +462,89 @@ public class FoundItemService {
                 "FOUND_ITEM",
                 saved.getId().toString(),
                 "Found item report cancelled by finder");
+        return mapToResponse(saved, true);
+    }
+
+    @Transactional
+    public FoundItemResponse confirmStudentHandover(UUID foundItemId, String userEmail) {
+        FoundItemEntity item = foundItemRepository.findByIdForUpdate(foundItemId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + foundItemId));
+
+        UserEntity finder = getUserByEmail(userEmail);
+        if (!item.getFinder().getId().equals(finder.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied: You can only confirm handover for your own found report");
+        }
+
+        if (item.getWorkflowMode() != WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This found item belongs to Mode 1 (Security-Managed) and must be verified by a Security Officer");
+        }
+
+        if (item.getHandoverStatus() != HandoverStatus.WITH_FINDER) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Only items currently marked WITH_FINDER can be confirmed for handover (current status: " + item.getHandoverStatus() + ")");
+        }
+
+        Instant now = Instant.now();
+        item.setHandoverStatus(HandoverStatus.SELF_CONFIRMED);
+        item.setSelfConfirmedHandoverAt(now);
+
+        List<ClaimEntity> activeClaims = claimRepository.findByFoundItemIdAndStatus(item.getId(), ClaimStatus.PENDING);
+        item.setAvailabilityStatus(activeClaims.isEmpty()
+                ? ItemAvailabilityStatus.AVAILABLE
+                : ItemAvailabilityStatus.CLAIMED);
+
+        FoundItemEntity saved = foundItemRepository.save(item);
+
+        int reservedPoints = reputationService.reserveHandoverPoints(saved, finder);
+
+        matchingService.matchForFoundItem(saved);
+
+        notificationService.createInAppNotification(
+                finder,
+                NotificationType.FOUND_ITEM_HANDOVER_CONFIRMED,
+                "Handover Confirmed to Security Office",
+                "You confirmed physical handover of '" + saved.getTitle()
+                        + "' to " + saved.getDesignatedSecurityOffice().getName()
+                        + ". It is now listed for eligible student claims.",
+                NotificationEntityType.FOUND_ITEM,
+                saved.getId()
+        );
+
+        if (reservedPoints > 0) {
+            notificationService.createInAppNotification(
+                    finder,
+                    NotificationType.REPUTATION_RESERVED,
+                    "Points Reserved: +" + reservedPoints + " pts",
+                    reservedPoints + " reputation points have been reserved for '" + saved.getTitle()
+                            + "'. They will be credited to your balance after the owner confirms physical collection.",
+                    NotificationEntityType.REPUTATION,
+                    saved.getId()
+            );
+        }
+
+        for (ClaimEntity claim : activeClaims) {
+            notificationService.createInAppNotification(
+                    claim.getClaimant(),
+                    NotificationType.FOUND_ITEM_HANDOVER_CONFIRMED,
+                    "Claimed Item Handed Over to Security Office",
+                    "The finder has handed over '" + saved.getTitle() + "' to "
+                            + saved.getDesignatedSecurityOffice().getName()
+                            + ". Visit the Security Office for offline verification and confirm collection once received.",
+                    NotificationEntityType.CLAIM,
+                    claim.getId()
+            );
+        }
+
+        auditService.recordSuccess(
+                finder.getId(),
+                finder.getEmail(),
+                finder.getRole().name(),
+                "MODE2_HANDOVER_SELF_CONFIRMED",
+                "FOUND_ITEM",
+                saved.getId().toString(),
+                "Finder self-confirmed handover to Security Office (pointsReserved=" + reservedPoints + ")");
+
         return mapToResponse(saved, true);
     }
 
@@ -476,6 +641,11 @@ public class FoundItemService {
             }
         }
 
+        if (item.getWorkflowMode() != WorkflowMode.SECURITY_MANAGED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This found item uses Mode 2 (Student-Reported, Security-Office Collection) and does not require officer website handover verification.");
+        }
+
         if (item.getHandoverStatus() != HandoverStatus.PENDING) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Found item is not pending handover. Current status: " + item.getHandoverStatus());
         }
@@ -528,7 +698,10 @@ public class FoundItemService {
         UserEntity officer = getUserByEmail(officerEmail);
 
         if (officer.getRole() == UserRole.SUPER_ADMIN) {
-            Specification<FoundItemEntity> spec = (root, cq, cb) -> cb.equal(root.get("handoverStatus"), HandoverStatus.PENDING);
+            Specification<FoundItemEntity> spec = (root, cq, cb) -> cb.and(
+                    cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED),
+                    cb.equal(root.get("handoverStatus"), HandoverStatus.PENDING)
+            );
             return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable));
         }
 
@@ -536,9 +709,12 @@ public class FoundItemService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer profile not configured"));
 
         UUID officeId = profile.getSecurityOffice().getId();
-        return mapPageWithLinkedMatches(
-                foundItemRepository.findByDesignatedSecurityOfficeIdAndHandoverStatusOrderByCreatedAtAsc(
-                        officeId, HandoverStatus.PENDING, pageable));
+        Specification<FoundItemEntity> spec = (root, cq, cb) -> cb.and(
+                cb.equal(root.get("designatedSecurityOffice").get("id"), officeId),
+                cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED),
+                cb.equal(root.get("handoverStatus"), HandoverStatus.PENDING)
+        );
+        return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable));
     }
 
     @Transactional(readOnly = true)
@@ -584,6 +760,9 @@ public class FoundItemService {
         Specification<FoundItemEntity> spec = (root, cq, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
+            if (officer.getRole() == UserRole.SECURITY_OFFICER) {
+                predicates.add(cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED));
+            }
             if (finalOfficeId != null) {
                 predicates.add(cb.equal(root.get("designatedSecurityOffice").get("id"), finalOfficeId));
             }
@@ -610,6 +789,25 @@ public class FoundItemService {
         };
 
         return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable));
+    }
+
+    public Page<FoundItemResponse> mapAdminPage(Page<FoundItemEntity> page) {
+        return mapPageWithLinkedMatches(page);
+    }
+
+    private boolean isPubliclyEligible(FoundItemEntity item) {
+        if (item.getWorkflowMode() == WorkflowMode.SECURITY_MANAGED) {
+            return item.getHandoverStatus() == HandoverStatus.CONFIRMED
+                    && MODE1_PUBLIC_STATUSES.contains(item.getAvailabilityStatus());
+        }
+        return item.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && MODE2_PUBLIC_STATUSES.contains(item.getAvailabilityStatus());
+    }
+
+    private String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private Page<FoundItemResponse> mapPageWithLinkedMatches(Page<FoundItemEntity> page) {
@@ -660,7 +858,13 @@ public class FoundItemService {
                 imageResponses,
                 includeSensitive && linkedMatches != null ? linkedMatches : List.of(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                entity.getWorkflowMode(),
+                entity.getColour(),
+                entity.getBrandModel(),
+                entity.getSelfConfirmedHandoverAt(),
+                entity.getOverdueAt(),
+                entity.getHandoverStatus() == HandoverStatus.CONFIRMED
         );
     }
 
@@ -703,7 +907,12 @@ public class FoundItemService {
                 entity.getAvailabilityStatus(),
                 imageUrls,
                 isFinder,
-                entity.getCreatedAt()
+                entity.getCreatedAt(),
+                entity.getWorkflowMode(),
+                entity.getHandoverStatus(),
+                entity.getColour(),
+                entity.getBrandModel(),
+                entity.getHandoverStatus() == HandoverStatus.CONFIRMED
         );
     }
 

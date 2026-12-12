@@ -7,8 +7,10 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { Alert } from '@/components/ui/Alert';
 import { ROUTES } from '@/routes/paths';
+import { Modal } from '@/components/ui/Modal';
 import {
   useMyClaims,
+  claimService,
   ClaimCard,
   ClaimDetailModal,
   CancelClaimModal,
@@ -38,6 +40,10 @@ export const ClaimsPage: React.FC = () => {
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [claimToCancel, setClaimToCancel] = useState<ClaimSummaryResponse | ClaimResponse | null>(null);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [collectionTarget, setCollectionTarget] = useState<ClaimSummaryResponse | ClaimResponse | null>(null);
+  const [isConfirmingCollection, setIsConfirmingCollection] = useState(false);
+  const [collectionMessage, setCollectionMessage] = useState<string | null>(null);
+  const [collectionError, setCollectionError] = useState<string | null>(null);
 
   // Resubmission modal state
   const [resubmitTarget, setResubmitTarget] = useState<{
@@ -48,9 +54,12 @@ export const ClaimsPage: React.FC = () => {
 
   const filterTabs: { label: string; value: ClaimStatusFilter; count: number }[] = [
     { label: 'All Claims', value: 'ALL', count: statusCounts.ALL },
-    { label: 'Under Review', value: 'PENDING', count: statusCounts.PENDING },
+    { label: 'Under Review / Submitted', value: 'PENDING', count: statusCounts.PENDING },
     { label: 'Approved', value: 'APPROVED', count: statusCounts.APPROVED },
     { label: 'Rejected', value: 'REJECTED', count: statusCounts.REJECTED },
+    ...(statusCounts.NOT_FULFILLED > 0
+      ? [{ label: 'Not Fulfilled', value: 'NOT_FULFILLED' as ClaimStatusFilter, count: statusCounts.NOT_FULFILLED }]
+      : []),
     { label: 'Collected', value: 'COMPLETED', count: statusCounts.COMPLETED },
     { label: 'Cancelled', value: 'CANCELLED', count: statusCounts.CANCELLED },
   ];
@@ -73,8 +82,40 @@ export const ClaimsPage: React.FC = () => {
     setIsResubmitOpen(true);
   };
 
+  const handleConfirmCollection = async () => {
+    if (!collectionTarget) return;
+    setIsConfirmingCollection(true);
+    setCollectionError(null);
+    try {
+      const res = await claimService.confirmStudentCollection(collectionTarget.id);
+      setCollectionMessage(
+        `Collection confirmed for "${collectionTarget.foundItemTitle}". ${
+          res.pointsAwarded > 0
+            ? `${res.pointsAwarded} reserved reputation points have been credited to the finder.`
+            : ''
+        }`
+      );
+      setCollectionTarget(null);
+      await refetch();
+    } catch (err) {
+      setCollectionError(err instanceof Error ? err.message : 'Failed to confirm collection.');
+    } finally {
+      setIsConfirmingCollection(false);
+    }
+  };
+
   return (
     <PageContainer>
+      {collectionMessage && (
+        <Alert
+          variant="success"
+          title="Collection Confirmed"
+          onClose={() => setCollectionMessage(null)}
+          className="mb-6"
+        >
+          {collectionMessage}
+        </Alert>
+      )}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
           <div className="flex items-center gap-2.5 mb-2">
@@ -177,6 +218,10 @@ export const ClaimsPage: React.FC = () => {
                 onView={handleView}
                 onCancel={handleCancel}
                 onResubmit={handleResubmit}
+                onConfirmCollection={(c) => {
+                  setCollectionError(null);
+                  setCollectionTarget(c);
+                }}
               />
             ))}
           </div>
@@ -251,6 +296,29 @@ export const ClaimsPage: React.FC = () => {
           onSuccess={() => refetch()}
         />
       )}
+
+      <Modal
+        isOpen={Boolean(collectionTarget)}
+        onClose={() => !isConfirmingCollection && setCollectionTarget(null)}
+        title="Confirm Physical Collection"
+        description="Confirm only after you have physically collected the item from the University Security Office."
+        size="md"
+      >
+        <div className="space-y-4">
+          {collectionError && <Alert variant="danger">{collectionError}</Alert>}
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Confirming physical collection for <strong className="text-[var(--text-primary)]">{collectionTarget?.foundItemTitle}</strong> will mark your claim as <strong>Completed</strong>, close competing claims as <strong>Not Fulfilled</strong>, hide the public listing, and release any reserved finder points.
+          </p>
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+            <Button variant="outline" size="sm" onClick={() => setCollectionTarget(null)} disabled={isConfirmingCollection}>
+              Not Yet
+            </Button>
+            <Button variant="primary" size="sm" onClick={handleConfirmCollection} isLoading={isConfirmingCollection}>
+              I Have Collected My Item
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </PageContainer>
   );
 };

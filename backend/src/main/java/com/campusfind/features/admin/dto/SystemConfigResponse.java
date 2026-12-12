@@ -1,5 +1,6 @@
 package com.campusfind.features.admin.dto;
 
+import com.campusfind.domain.workflow.WorkflowMode;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "System operational policies and infrastructure configuration values")
@@ -35,5 +36,36 @@ public record SystemConfigResponse(
         String appBaseUrl,
 
         @Schema(description = "Operational governance guidance")
-        String notice
-) {}
+        String notice,
+
+        @Schema(description = "Active Lost & Found workflow operating mode")
+        WorkflowMode activeWorkflowMode
+) {
+    public SystemConfigResponse(
+            boolean unclaimedEscalationEnabled,
+            int unclaimedThresholdDays,
+            int handoverReminderIntervalHours,
+            boolean emailNotificationsEnabled,
+            int maxEmailRetries,
+            int emailRetryDelaySeconds,
+            int defaultHandoverPoints,
+            int defaultCollectionPoints,
+            String storageProvider,
+            String appBaseUrl,
+            String notice) {
+        this(
+                unclaimedEscalationEnabled,
+                unclaimedThresholdDays,
+                handoverReminderIntervalHours,
+                emailNotificationsEnabled,
+                maxEmailRetries,
+                emailRetryDelaySeconds,
+                defaultHandoverPoints,
+                defaultCollectionPoints,
+                storageProvider,
+                appBaseUrl,
+                notice,
+                WorkflowMode.SECURITY_MANAGED
+        );
+    }
+}
