@@ -180,11 +180,11 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Contrast Charcoal Reputation & Custody Panel */}
-        <div className="lg:col-span-4 rounded-2xl sm:rounded-[26px] bg-[var(--bg-dark)] text-[#F7F2EA] p-5 sm:p-8 border border-[#2D3944] flex flex-col justify-between gap-5 sm:gap-6">
+        {/* Contrast Obsidian Reputation & Custody Panel */}
+        <div className="lg:col-span-4 rounded-2xl sm:rounded-[20px] bg-[var(--bg-dark-surface)] text-[#F5F7F2] p-5 sm:p-8 border border-white/10 shadow-bento flex flex-col justify-between gap-5 sm:gap-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="text-[11px] uppercase tracking-[0.16em] text-[#B4ADA4] font-semibold">
+              <span className="text-[11px] uppercase tracking-[0.16em] text-[#9CA396] font-semibold">
                 Reputation Standing
               </span>
               {isLoading && stats.reputationBalance === null ? (
@@ -195,17 +195,17 @@ export const DashboardPage: React.FC = () => {
                   <span>Unavailable</span>
                   <button
                     onClick={() => refetchSection('reputation')}
-                    className="underline text-[#F07B3F] font-medium"
+                    className="underline text-[#D4E759] font-medium"
                   >
                     Retry
                   </button>
                 </div>
               ) : (
                 <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
-                  <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[#FFFCF7] tabular-nums">
+                  <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[#F5F7F2] tabular-nums">
                     {stats.reputationBalance ?? 0}
                   </span>
-                  <span className="text-xs font-medium text-[#F07B3F] bg-white/10 px-2.5 py-1 rounded-full">
+                  <span className="text-xs font-semibold text-[#D4E759] bg-[#D4E759]/15 border border-[#D4E759]/30 px-2.5 py-1 rounded-full">
                     ({stats.reputationTotalEarned ?? 0} earned)
                   </span>
                   {(stats.reputationReservedBalance ?? 0) > 0 && (
@@ -216,14 +216,14 @@ export const DashboardPage: React.FC = () => {
                 </div>
               )}
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--bg-dark-surface)] border border-white/10 text-[var(--accent-orange)]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D4E759] text-[#0A0D09] shadow-fern-sm">
               <Award className="h-5 w-5" />
             </div>
           </div>
 
           <div className="border-t border-white/10 pt-4 space-y-3">
-            <div className="flex items-start gap-2.5 text-xs text-[#B4ADA4] leading-relaxed">
-              <ShieldCheck className="h-4 w-4 text-[var(--accent-orange)] shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2.5 text-xs text-[#9CA396] leading-relaxed">
+              <ShieldCheck className="h-4 w-4 text-[#D4E759] shrink-0 mt-0.5" />
               <span>
                 {isMode2
                   ? 'Points are reserved after Security Office handover and credited once the owner confirms collection.'
@@ -232,7 +232,7 @@ export const DashboardPage: React.FC = () => {
             </div>
             <Link
               to={ROUTES.APP.PROFILE}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F07B3F] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#D4E759] hover:underline"
             >
               View standing &amp; profile <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -281,7 +281,7 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-xs text-[var(--text-secondary)]">filed</span>
               </div>
             )}
-            <Link to={ROUTES.APP.LOST_REPORTS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+            <Link to={ROUTES.APP.LOST_REPORTS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline">
               Manage private reports <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -299,7 +299,7 @@ export const DashboardPage: React.FC = () => {
             ) : errors.foundReports ? (
               <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
                 <span>Unavailable</span>
-                <button onClick={() => refetchSection('foundReports')} className="underline font-semibold text-[var(--accent-orange)]">
+                <button onClick={() => refetchSection('foundReports')} className="underline font-semibold text-[var(--accent-text)]">
                   Retry
                 </button>
               </div>
@@ -311,7 +311,7 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-xs text-[var(--text-secondary)]">submitted</span>
               </div>
             )}
-            <Link to={ROUTES.APP.MY_FOUND_REPORTS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+            <Link to={ROUTES.APP.MY_FOUND_REPORTS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline">
               Track handovers <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -322,26 +322,26 @@ export const DashboardPage: React.FC = () => {
               <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
                 Potential Matches
               </span>
-              <Sparkles className="h-4 w-4 text-[var(--accent-orange)]" />
+              <Sparkles className="h-4 w-4 text-[var(--accent-text)]" />
             </div>
             {isLoading && stats.matchesCount === null ? (
               <Skeleton className="h-10 w-16" />
             ) : errors.matches ? (
               <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
                 <span>Unavailable</span>
-                <button onClick={() => refetchSection('matches')} className="underline font-semibold text-[var(--accent-orange)]">
+                <button onClick={() => refetchSection('matches')} className="underline font-semibold text-[var(--accent-text)]">
                   Retry
                 </button>
               </div>
             ) : (
               <div className="flex items-baseline gap-2">
-                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--accent-orange)] tabular-nums">
+                <span className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--accent-text)] tabular-nums">
                   {stats.matchesCount ?? 0}
                 </span>
                 <span className="text-xs text-[var(--text-secondary)]">matched</span>
               </div>
             )}
-            <Link to={ROUTES.APP.MATCHES} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+            <Link to={ROUTES.APP.MATCHES} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline">
               Inspect matches <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -359,7 +359,7 @@ export const DashboardPage: React.FC = () => {
             ) : errors.claims ? (
               <div className="flex items-center gap-2 text-xs text-rose-600 dark:text-rose-400">
                 <span>Unavailable</span>
-                <button onClick={() => refetchSection('claims')} className="underline font-semibold text-[var(--accent-orange)]">
+                <button onClick={() => refetchSection('claims')} className="underline font-semibold text-[var(--accent-text)]">
                   Retry
                 </button>
               </div>
@@ -371,7 +371,7 @@ export const DashboardPage: React.FC = () => {
                 <span className="text-xs text-[var(--text-secondary)]">claims</span>
               </div>
             )}
-            <Link to={ROUTES.APP.CLAIMS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-orange)] hover:underline">
+            <Link to={ROUTES.APP.CLAIMS} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:underline">
               Review claim status <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -501,7 +501,7 @@ export const DashboardPage: React.FC = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
                   activeTab === tab
-                    ? 'bg-[var(--bg-dark)] text-[#FFFCF7] font-semibold'
+                    ? 'bg-[#090B09] text-[#F5F7F2] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] font-semibold'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >

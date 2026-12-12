@@ -68,4 +68,7 @@ public interface FoundItemRepository extends JpaRepository<FoundItemEntity, UUID
 
     List<FoundItemEntity> findByWorkflowModeAndHandoverStatusAndAvailabilityStatusIn(
             WorkflowMode workflowMode, HandoverStatus handoverStatus, List<ItemAvailabilityStatus> statuses);
+
+    List<FoundItemEntity> findByWorkflowModeAndHandoverStatusInAndAvailabilityStatusIn(
+            WorkflowMode workflowMode, List<HandoverStatus> handoverStatuses, List<ItemAvailabilityStatus> statuses);
 }

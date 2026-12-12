@@ -22,6 +22,8 @@ export interface UseOfficerClaimsResult {
   setStatusFilter: (status: OfficerClaimStatusFilter) => void;
   itemIdFilter?: string;
   setItemIdFilter: (itemId?: string) => void;
+  query: string;
+  setQuery: (q: string) => void;
   page: number;
   totalPages: number;
   totalElements: number;
@@ -40,6 +42,7 @@ export function useOfficerClaims(
   const [itemIdFilter, setItemIdFilterState] = useState<string | undefined>(
     initialParams.itemId
   );
+  const [query, setQueryState] = useState<string>(initialParams.query || '');
   const [page, setPage] = useState<number>(initialParams.page || 0);
   const [size] = useState<number>(initialParams.size || 20);
   const [pageData, setPageData] = useState<Page<ClaimResponse> | null>(null);
@@ -54,6 +57,7 @@ export function useOfficerClaims(
       const data = await officerService.listClaims({
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         itemId: itemIdFilter,
+        query: query.trim() || undefined,
         page,
         size,
         sort: initialParams.sort || 'submittedAt,desc',
@@ -64,7 +68,7 @@ export function useOfficerClaims(
     } finally {
       setIsLoading(false);
     }
-  }, [statusFilter, itemIdFilter, page, size, initialParams.sort]);
+  }, [statusFilter, itemIdFilter, query, page, size, initialParams.sort]);
 
   useEffect(() => {
     fetchClaims();
@@ -77,6 +81,11 @@ export function useOfficerClaims(
 
   const setItemIdFilter = (itemId?: string) => {
     setItemIdFilterState(itemId || undefined);
+    setPage(0);
+  };
+
+  const setQuery = (q: string) => {
+    setQueryState(q);
     setPage(0);
   };
 
@@ -118,6 +127,8 @@ export function useOfficerClaims(
     setStatusFilter,
     itemIdFilter,
     setItemIdFilter,
+    query,
+    setQuery,
     page,
     totalPages: pageData?.totalPages || 0,
     totalElements: pageData?.totalElements || 0,

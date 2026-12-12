@@ -37,7 +37,17 @@ public record FoundItemResponse(
         String brandModel,
         Instant selfConfirmedHandoverAt,
         Instant overdueAt,
-        boolean handoverVerifiedByOfficer
+        boolean handoverVerifiedByOfficer,
+        long activeClaimsCount,
+        int reservedPoints,
+        int creditedPoints,
+        String finderEmail,
+        String finderIndexNumber,
+        UUID completedClaimId,
+        String claimantName,
+        String claimantEmail,
+        String claimantIndexNumber,
+        Instant collectedAt
 ) {
     public FoundItemResponse(
             UUID id,
@@ -66,7 +76,8 @@ public record FoundItemResponse(
                 foundAt, designatedSecurityOfficeId, designatedSecurityOfficeName, handoverStatus,
                 availabilityStatus, discoveredByUserId, finderName, receivedByOfficerId, receivingOfficerName,
                 handoverConfirmedAt, officerNotes, images, List.of(), createdAt, updatedAt,
-                WorkflowMode.SECURITY_MANAGED, null, null, null, null, handoverStatus == HandoverStatus.CONFIRMED);
+                WorkflowMode.SECURITY_MANAGED, null, null, null, null, handoverStatus == HandoverStatus.CONFIRMED,
+                0L, 0, 0, null, null, null, null, null, null, null);
     }
 
     public FoundItemResponse(
@@ -92,11 +103,60 @@ public record FoundItemResponse(
             List<FoundItemImageResponse> images,
             List<LinkedMatchInfo> linkedMatches,
             Instant createdAt,
-            Instant updatedAt) {
+            Instant updatedAt,
+            WorkflowMode workflowMode,
+            String colour,
+            String brandModel,
+            Instant selfConfirmedHandoverAt,
+            Instant overdueAt,
+            boolean handoverVerifiedByOfficer) {
         this(id, title, description, categoryId, categoryName, locationId, locationName, specificLocation,
                 foundAt, designatedSecurityOfficeId, designatedSecurityOfficeName, handoverStatus,
                 availabilityStatus, discoveredByUserId, finderName, receivedByOfficerId, receivingOfficerName,
                 handoverConfirmedAt, officerNotes, images, linkedMatches, createdAt, updatedAt,
-                WorkflowMode.SECURITY_MANAGED, null, null, null, null, handoverStatus == HandoverStatus.CONFIRMED);
+                workflowMode, colour, brandModel, selfConfirmedHandoverAt, overdueAt,
+                handoverVerifiedByOfficer, 0L, 0, 0, null, null, null, null, null, null, null);
+    }
+
+    public FoundItemResponse(
+            UUID id,
+            String title,
+            String description,
+            UUID categoryId,
+            String categoryName,
+            UUID locationId,
+            String locationName,
+            String specificLocation,
+            Instant foundAt,
+            UUID designatedSecurityOfficeId,
+            String designatedSecurityOfficeName,
+            HandoverStatus handoverStatus,
+            ItemAvailabilityStatus availabilityStatus,
+            UUID discoveredByUserId,
+            String finderName,
+            UUID receivedByOfficerId,
+            String receivingOfficerName,
+            Instant handoverConfirmedAt,
+            String officerNotes,
+            List<FoundItemImageResponse> images,
+            List<LinkedMatchInfo> linkedMatches,
+            Instant createdAt,
+            Instant updatedAt,
+            WorkflowMode workflowMode,
+            String colour,
+            String brandModel,
+            Instant selfConfirmedHandoverAt,
+            Instant overdueAt,
+            boolean handoverVerifiedByOfficer,
+            long activeClaimsCount,
+            int reservedPoints,
+            int creditedPoints) {
+        this(id, title, description, categoryId, categoryName, locationId, locationName, specificLocation,
+                foundAt, designatedSecurityOfficeId, designatedSecurityOfficeName, handoverStatus,
+                availabilityStatus, discoveredByUserId, finderName, receivedByOfficerId, receivingOfficerName,
+                handoverConfirmedAt, officerNotes, images, linkedMatches, createdAt, updatedAt,
+                workflowMode, colour, brandModel, selfConfirmedHandoverAt, overdueAt,
+                handoverVerifiedByOfficer, activeClaimsCount, reservedPoints, creditedPoints,
+                null, null, null, null, null, null, null);
     }
 }

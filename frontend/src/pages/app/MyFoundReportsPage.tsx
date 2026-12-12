@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { PlusCircle, PackageSearch, RefreshCw, Shield } from 'lucide-react';
+import { PlusCircle, PackageSearch, RefreshCw, Shield, Search, X } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -38,6 +38,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
   const [editingReport, setEditingReport] = useState<FoundItemResponse | null>(null);
   const [selectedDetailItemId, setSelectedDetailItemId] = useState<string | null>(null);
   const [showGuidance, setShowGuidance] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     setActiveView(initialOpenCreate || Boolean(urlLostReportId) ? 'report' : 'list');
@@ -78,6 +79,16 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
     deleteImage,
     refetch,
   } = useMyFoundReports();
+
+  const visibleReports = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return filteredReports;
+    return filteredReports.filter((r) =>
+      [r.title, r.description, r.categoryName, r.locationName, r.specificLocation]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(q))
+    );
+  }, [filteredReports, searchQuery]);
 
   const { office } = useSecurityOffice();
   const { isMode2 } = useWorkflowMode();
@@ -145,7 +156,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
           onClick={handleReturnToList}
           className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all border ${
             activeView === 'list'
-              ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+              ? 'bg-[#090B09] text-[#F5F7F2] border-[#090B09] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] dark:border-[var(--accent-orange)] shadow-fern-sm'
               : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
@@ -154,7 +165,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
               activeView === 'list'
-                ? 'bg-white/20 text-white'
+                ? 'bg-white/20 text-[#F5F7F2] dark:bg-[#0A0D09]/15 dark:text-[#0A0D09]'
                 : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
             }`}
           >
@@ -166,7 +177,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
           onClick={handleOpenReport}
           className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all border ${
             activeView === 'report'
-              ? 'bg-[var(--accent-orange)] text-white border-[var(--accent-orange)]'
+              ? 'bg-[var(--accent-orange)] text-[#0A0D09] border-[var(--accent-orange)] shadow-fern-sm'
               : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
@@ -194,6 +205,29 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
         />
       ) : (
         <>
+          {/* Search Box */}
+          <div className="relative mb-4 max-w-xl">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search my found reports by item, category or location..."
+              aria-label="Search my found reports"
+              className="h-11 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] pl-10 pr-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
           {/* Status Filter Pills */}
           <div className="mb-8 flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
             {tabs.map((tab) => {
@@ -205,7 +239,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
                   onClick={() => setActiveStatusTab(tab.value)}
                   className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
                     isActive
-                      ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+                      ? 'bg-[#090B09] text-[#F5F7F2] border-[#090B09] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] dark:border-[var(--accent-orange)] shadow-fern-sm'
                       : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
                   }`}
                 >
@@ -213,7 +247,7 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       isActive
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-white/20 text-[#F5F7F2] dark:bg-[#0A0D09]/15 dark:text-[#0A0D09]'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
                     }`}
                   >
@@ -225,8 +259,8 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
           </div>
 
           {isLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[...Array(3)].map((_, i) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {[...Array(2)].map((_, i) => (
                 <div
                   key={i}
                   className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3"
@@ -246,11 +280,13 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
                 </Button>
               </div>
             </Alert>
-          ) : filteredReports.length === 0 ? (
+          ) : visibleReports.length === 0 ? (
             <EmptyState
               icon={<PackageSearch className="h-10 w-10 text-slate-400" />}
               title={
-                activeStatusTab === 'ALL'
+                searchQuery.trim()
+                  ? `No found reports match "${searchQuery.trim()}"`
+                  : activeStatusTab === 'ALL'
                   ? 'No found item reports submitted yet'
                   : `No ${activeStatusTab.toLowerCase()} found reports`
               }
@@ -265,8 +301,8 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
               }
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredReports.map((report) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {visibleReports.map((report) => (
                 <MyFoundReportCard
                   key={report.id}
                   report={report}

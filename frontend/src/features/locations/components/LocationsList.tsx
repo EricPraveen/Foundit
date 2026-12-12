@@ -83,14 +83,14 @@ export const LocationsList: React.FC<LocationsListProps> = ({ className, onSelec
 
         {campusZones.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-2">
-            <span className="text-xs font-medium text-slate-500 mr-1">Zone:</span>
+            <span className="text-xs font-medium text-[var(--text-secondary)] mr-1">Zone:</span>
             <button
               type="button"
               onClick={() => setSelectedZone('ALL')}
-              className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                 selectedZone === 'ALL'
-                  ? 'bg-campus-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  ? 'bg-[#090B09] text-[#F5F7F2] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09]'
+                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               All Zones ({locations.length})
@@ -100,10 +100,10 @@ export const LocationsList: React.FC<LocationsListProps> = ({ className, onSelec
                 key={zone}
                 type="button"
                 onClick={() => setSelectedZone(zone)}
-                className={`px-2 py-0.5 rounded text-xs font-medium transition-colors ${
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
                   selectedZone === zone
-                    ? 'bg-campus-900 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-[#090B09] text-[#F5F7F2] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09]'
+                    : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {zone}
@@ -157,12 +157,12 @@ export const LocationsList: React.FC<LocationsListProps> = ({ className, onSelec
               <div
                 key={location.id}
                 onClick={() => onSelectLocation?.(location.id)}
-                className={`p-3 rounded-lg border border-slate-200 bg-white hover:border-campus-300 hover:bg-slate-50 transition-all ${
+                className={`p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent-orange)]/40 hover:bg-[var(--bg-secondary)]/50 transition-all ${
                   onSelectLocation ? 'cursor-pointer hover:shadow-xs' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1">
-                  <span className="font-semibold text-sm text-slate-900 leading-snug">
+                  <span className="font-semibold text-sm text-[var(--text-primary)] leading-snug break-words">
                     {location.name}
                   </span>
                   {location.campusZone && (
@@ -172,9 +172,9 @@ export const LocationsList: React.FC<LocationsListProps> = ({ className, onSelec
                   )}
                 </div>
                 {location.description ? (
-                  <p className="text-xs text-slate-500 line-clamp-2">{location.description}</p>
+                  <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{location.description}</p>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">No description provided</p>
+                  <p className="text-xs text-[var(--text-secondary)]/70 italic">No description provided</p>
                 )}
               </div>
             ))}

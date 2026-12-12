@@ -97,6 +97,7 @@ export const foundItemService = {
       queryParams.toDate = end.toISOString();
     }
     if (params.status) queryParams.status = params.status;
+    if (params.handoverStatus) queryParams.handoverStatus = params.handoverStatus;
     if (typeof params.page === 'number') queryParams.page = params.page;
     if (typeof params.size === 'number') queryParams.size = params.size;
     if (params.sort) queryParams.sort = params.sort;

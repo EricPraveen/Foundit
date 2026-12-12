@@ -101,18 +101,32 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
     }
   };
 
+  const isMode2 = report.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+
   const renderAvailabilityBadge = (status: ItemAvailabilityStatus) => {
     switch (status) {
       case 'AVAILABLE':
-        return <Badge variant="success">Catalog Available</Badge>;
+        return (
+          <Badge variant="success">
+            {isMode2 ? 'Publicly Listed' : 'Catalog Available'}
+          </Badge>
+        );
       case 'UNAVAILABLE':
-        return <Badge variant="outline">Hidden from Public</Badge>;
+        return (
+          <Badge variant={report.handoverStatus === 'WITH_FINDER' ? 'info' : 'outline'}>
+            {report.handoverStatus === 'WITH_FINDER' ? 'Publicly Listed' : 'Hidden from Public'}
+          </Badge>
+        );
       case 'CLAIM_PENDING':
         return <Badge variant="info">Claim Pending Review</Badge>;
       case 'CLAIMED':
-        return <Badge variant="warning">Claimed</Badge>;
+        return (
+          <Badge variant="warning">
+            Claimed{report.activeClaimsCount && report.activeClaimsCount > 0 ? ` (${report.activeClaimsCount})` : ''}
+          </Badge>
+        );
       case 'COMPLETED':
-        return <Badge variant="default">Completed</Badge>;
+        return null;
       case 'COLLECTED':
       case 'RETURNED':
         return <Badge variant="default">Returned to Owner</Badge>;
@@ -216,17 +230,34 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
           </div>
         </div>
 
-        {/* Handover Guidance Alert for Pending Items */}
+        {/* Handover Guidance Alert for Pending / WITH_FINDER Items */}
         {isPending && (
           <div className="mt-3.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 text-xs text-amber-900 dark:text-amber-200">
             <div className="flex items-start gap-2.5">
               <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-amber-950 dark:text-amber-100">Next Step: Physical Handover Required</p>
+                <p className="font-semibold text-amber-950 dark:text-amber-100">
+                  {report.handoverStatus === 'WITH_FINDER'
+                    ? 'Next Step: Physical Handover to University Security Office'
+                    : 'Next Step: Physical Handover Required'}
+                </p>
                 <p className="mt-0.5 text-amber-800 dark:text-amber-300 leading-relaxed">
-                  This report is currently unconfirmed and hidden from the public catalog. Please hand over
-                  the item to an officer at the <strong>{report.designatedSecurityOfficeName}</strong>. Once
-                  verified, it becomes available and your reputation points will be awarded.
+                  {report.handoverStatus === 'WITH_FINDER' ? (
+                    <>
+                      This report is publicly visible in <strong>Browse Found Items</strong>. Please hand
+                      the item over to <strong>{report.designatedSecurityOfficeName}</strong> within 7
+                      days and click <strong>Confirm Handover</strong> below so your points can be reserved.
+                      {report.activeClaimsCount && report.activeClaimsCount > 0 ? (
+                        <> ({report.activeClaimsCount} active claim(s) waiting for handover.)</>
+                      ) : null}
+                    </>
+                  ) : (
+                    <>
+                      This report is currently unconfirmed and hidden from the public catalog. Please hand
+                      over the item to an officer at the <strong>{report.designatedSecurityOfficeName}</strong>.
+                      Once verified, it becomes available and your reputation points will be awarded.
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -358,9 +389,11 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
         {/* Confirm Handover (Mode 2 WITH_FINDER) Prompt */}
         {showHandoverConfirm && (
           <div className="mt-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-3.5 text-xs text-emerald-950 dark:text-emerald-200">
-            <p className="font-semibold">Confirm physical handover to {report.designatedSecurityOfficeName}?</p>
+            <p className="font-semibold">
+              Please confirm that you have physically handed this item over to the University Security Office.
+            </p>
             <p className="mt-0.5 opacity-90">
-              Confirm only after physically dropping off the item. Your post will become visible in Browse Found Items and your points will be reserved until owner collection.
+              Your status will update to Handed Over to Security Office and eligible finder points will be reserved until the rightful owner confirms collection.
             </p>
             <div className="mt-3 flex items-center gap-2">
               <Button

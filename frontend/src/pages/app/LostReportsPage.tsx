@@ -129,7 +129,7 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
           onClick={handleReturnToList}
           className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all border ${
             activeView === 'list'
-              ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+              ? 'bg-[#090B09] text-[#F5F7F2] border-[#090B09] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] dark:border-[var(--accent-orange)] shadow-fern-sm'
               : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
@@ -138,7 +138,7 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
           <span
             className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
               activeView === 'list'
-                ? 'bg-white/20 text-white'
+                ? 'bg-white/20 text-[#F5F7F2] dark:bg-[#0A0D09]/15 dark:text-[#0A0D09]'
                 : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
             }`}
           >
@@ -150,7 +150,7 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
           onClick={handleOpenReport}
           className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all border ${
             activeView === 'report'
-              ? 'bg-[var(--accent-orange)] text-white border-[var(--accent-orange)]'
+              ? 'bg-[var(--accent-orange)] text-[#0A0D09] border-[var(--accent-orange)] shadow-fern-sm'
               : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
@@ -182,7 +182,7 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
                   onClick={() => setStatusFilter(tab.value)}
                   className={`flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
                     isActive
-                      ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+                      ? 'bg-[#090B09] text-[#F5F7F2] border-[#090B09] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] dark:border-[var(--accent-orange)] shadow-fern-sm'
                       : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]'
                   }`}
                 >
@@ -190,7 +190,7 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       isActive
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-white/20 text-[#F5F7F2] dark:bg-[#0A0D09]/15 dark:text-[#0A0D09]'
                         : 'bg-[var(--bg-secondary)] text-[var(--text-primary)]'
                     }`}
                   >

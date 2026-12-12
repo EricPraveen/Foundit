@@ -26,7 +26,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {label}
           </label>
         )}
-        <div className="relative rounded-xl">
+        <div className="relative rounded-lg">
           {leftIcon && (
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[var(--text-secondary)]">
               {leftIcon}
@@ -38,8 +38,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={cn(
-              'block w-full rounded-xl border text-sm transition-all duration-150',
-              'placeholder:text-[var(--text-secondary)]/75 focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-[#141D24]',
+              'block w-full rounded-lg border text-sm transition-all duration-150',
+              'placeholder:text-[var(--text-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-offset-1 dark:focus:ring-offset-[#090B09]',
               leftIcon ? 'pl-10' : 'pl-3.5',
               rightIcon ? 'pr-10' : 'pr-3.5',
               'py-2.5',

@@ -65,6 +65,16 @@ export interface FoundItemResponse {
   selfConfirmedHandoverAt?: string | null;
   overdueAt?: string | null;
   handoverVerifiedByOfficer?: boolean;
+  activeClaimsCount?: number;
+  reservedPoints?: number;
+  creditedPoints?: number;
+  finderEmail?: string | null;
+  finderIndexNumber?: string | null;
+  completedClaimId?: string | null;
+  claimantName?: string | null;
+  claimantEmail?: string | null;
+  claimantIndexNumber?: string | null;
+  collectedAt?: string | null;
 }
 
 export interface FoundItemSummaryResponse {
@@ -135,6 +145,7 @@ export interface PublicFoundItemResponse {
   colour?: string | null;
   brandModel?: string | null;
   handoverVerifiedByOfficer?: boolean;
+  activeClaimsCount?: number;
 }
 
 export interface PublicFoundItemFilters {
@@ -144,6 +155,7 @@ export interface PublicFoundItemFilters {
   fromDate?: string;
   toDate?: string;
   status?: 'AVAILABLE' | 'CLAIM_PENDING' | 'CLAIMED' | 'RETURNED';
+  handoverStatus?: 'WITH_FINDER' | 'SELF_CONFIRMED';
   page?: number;
   size?: number;
   sort?: string;

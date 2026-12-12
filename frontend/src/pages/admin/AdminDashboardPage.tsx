@@ -96,7 +96,7 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <PageContainer>
       {/* Editorial Header */}
-      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between p-7 sm:p-8 rounded-[26px] bg-[var(--bg-dark)] text-[#F7F2EA] border border-[#2D3944]">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between p-7 sm:p-8 rounded-[22px] bg-[var(--bg-dark)] text-[#F5F7F2] border border-white/10">
         <div>
           <div className="flex flex-wrap items-center gap-2.5 mb-2">
             <Badge variant="brand" size="sm" dot>Super Admin</Badge>
@@ -104,14 +104,14 @@ export const AdminDashboardPage: React.FC = () => {
               <GitBranch className="mr-1 h-3 w-3" />
               {isMode2 ? 'Mode 2: Student-Reported / Security Collection' : 'Mode 1: Security-Managed'}
             </Badge>
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[#B4ADA4] font-medium">
+            <span className="text-[11px] uppercase tracking-[0.16em] text-[#9CA396] font-medium">
               Platform Governance
             </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#FFFCF7] leading-tight">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#F5F7F2] leading-tight">
             System Administration
           </h1>
-          <p className="mt-1.5 text-sm text-[#B4ADA4]">
+          <p className="mt-1.5 text-sm text-[#9CA396]">
             CampusFind platform governance, security officer provisioning, taxonomies, and audit trail
           </p>
         </div>
@@ -340,7 +340,12 @@ export const AdminDashboardPage: React.FC = () => {
                   <CardContent className="p-4">
                     <span className="text-xs font-medium text-[var(--text-secondary)]">Active Claims</span>
                     <p className="mt-2 text-xl font-bold text-[var(--text-primary)]">{oversightSummary.activeClaims}</p>
-                    <p className="text-[10px] text-[var(--text-secondary)]">{oversightSummary.completedClaims} completed</p>
+                    <p className="text-[10px] text-[var(--text-secondary)]">
+                      {oversightSummary.completedClaims} completed
+                      {typeof oversightSummary.multipleClaimCases === 'number' && oversightSummary.multipleClaimCases > 0
+                        ? ` · ${oversightSummary.multipleClaimCases} multi-claim`
+                        : ''}
+                    </p>
                   </CardContent>
                 </Card>
                 <Card className="rounded-2xl border-[var(--border-subtle)] bg-[var(--bg-elevated)]">

@@ -39,7 +39,26 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
 
   if (!isOpen) return null;
 
+  const isMode2Item = item?.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+
   const renderAvailabilityBadge = (status: ItemAvailabilityStatus) => {
+    if (isMode2Item && item) {
+      if (item.handoverStatus === 'WITH_FINDER') {
+        return <Badge variant="warning">Still with Finder</Badge>;
+      }
+      if (item.handoverStatus === 'OVERDUE') {
+        return <Badge variant="danger">Overdue (7-Day Policy)</Badge>;
+      }
+      if (status === 'CLAIMED') {
+        return <Badge variant="warning">Claimed</Badge>;
+      }
+      if (status === 'COMPLETED') {
+        return <Badge variant="default">Completed</Badge>;
+      }
+      if (item.handoverStatus === 'SELF_CONFIRMED') {
+        return <Badge variant="success">Handed Over to Security Office</Badge>;
+      }
+    }
     switch (status) {
       case 'AVAILABLE':
         return (
@@ -52,6 +71,10 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
         return <Badge variant="warning">Unavailable / Pending Verification</Badge>;
       case 'CLAIM_PENDING':
         return <Badge variant="info">Claim Pending Review</Badge>;
+      case 'CLAIMED':
+        return <Badge variant="warning">Claimed</Badge>;
+      case 'COMPLETED':
+        return <Badge variant="default">Completed</Badge>;
       case 'COLLECTED':
       case 'RETURNED':
         return <Badge variant="default">Returned to Owner</Badge>;
@@ -250,6 +273,20 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
                     This item is unconfirmed and hidden from the public catalog. Please hand it over to
                     the <strong>{item.designatedSecurityOfficeName}</strong> to verify physical custody and
                     earn your reputation points.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {isOwner && item.handoverStatus === 'WITH_FINDER' && (
+            <div className="rounded-2xl border border-amber-200/80 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20 p-4">
+              <div className="flex items-start gap-2.5">
+                <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-xs text-amber-950 dark:text-amber-200">
+                  <p className="font-semibold">Still with You — Publicly Listed</p>
+                  <p className="mt-1 text-amber-900 dark:text-amber-300 leading-relaxed">
+                    This report is visible in Browse Found Items so owners can claim it. After you physically hand it over to <strong>{item.designatedSecurityOfficeName}</strong>, click Confirm Handover on My Found Reports within 7 days.
                   </p>
                 </div>
               </div>

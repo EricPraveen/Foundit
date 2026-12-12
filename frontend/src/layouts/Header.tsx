@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
           onClick={toggleTheme}
           aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
           title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-          className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-orange)]"
+          className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-orange)]"
         >
           {isDark ? <Sun className="h-[18px] w-[18px] text-[var(--accent-orange)]" /> : <Moon className="h-[18px] w-[18px]" />}
         </button>
@@ -108,10 +108,10 @@ export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
         <div className="flex items-center gap-1 sm:gap-2.5 border-l border-[var(--border-subtle)] pl-2 sm:pl-3">
           <Link
             to={ROUTES.APP.PROFILE}
-            className="flex items-center gap-2.5 rounded-full p-0.5 sm:pr-1 hover:bg-[var(--bg-secondary)]/70 transition-colors"
+            className="flex items-center gap-2.5 rounded-lg p-0.5 sm:pr-1 hover:bg-[var(--bg-secondary)]/70 transition-colors"
             aria-label="Open user profile"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--bg-dark)] text-[#FFFCF7] font-semibold text-xs">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#090B09] border border-white/15 text-[#D4E759] font-semibold text-xs">
               {getUserInitials(user?.fullName)}
             </div>
             <div className="hidden sm:flex flex-col text-left">

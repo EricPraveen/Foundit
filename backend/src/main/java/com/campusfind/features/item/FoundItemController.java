@@ -1,5 +1,6 @@
 package com.campusfind.features.item;
 
+import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.features.item.dto.CreateFoundItemRequest;
 import com.campusfind.features.item.dto.FoundItemImageResponse;
@@ -96,6 +97,7 @@ public class FoundItemController {
             @RequestParam(required = false) Instant fromDate,
             @RequestParam(required = false) Instant toDate,
             @RequestParam(required = false) ItemAvailabilityStatus status,
+            @RequestParam(required = false) HandoverStatus handoverStatus,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "foundAt,desc") String sort) {
@@ -111,7 +113,7 @@ public class FoundItemController {
         Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, property));
         return ResponseEntity.ok(
                 foundItemService.getPublicFoundItems(
-                        query, categoryId, locationId, fromDate, toDate, status, pageable,
+                        query, categoryId, locationId, fromDate, toDate, status, handoverStatus, pageable,
                         principal != null ? principal.getName() : null));
     }
 

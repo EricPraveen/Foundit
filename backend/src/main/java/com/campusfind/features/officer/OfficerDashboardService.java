@@ -53,7 +53,9 @@ public class OfficerDashboardService {
             long pendingHandovers = foundItemRepository.countByHandoverStatus(HandoverStatus.PENDING);
             long pendingClaims = claimRepository.countByStatus(ClaimStatus.PENDING);
             long pendingCollection = claimRepository.countByStatus(ClaimStatus.APPROVED);
-            long returned = foundItemRepository.countByAvailabilityStatus(ItemAvailabilityStatus.RETURNED);
+            long returned = foundItemRepository.countByAvailabilityStatus(ItemAvailabilityStatus.RETURNED)
+                    + foundItemRepository.countByAvailabilityStatus(ItemAvailabilityStatus.COMPLETED)
+                    + foundItemRepository.countByAvailabilityStatus(ItemAvailabilityStatus.COLLECTED);
             long unclaimed = foundItemRepository.countByAvailabilityStatus(ItemAvailabilityStatus.UNCLAIMED);
             long activeLost = lostReportRepository.countByStatus(LostReportStatus.ACTIVE);
 
@@ -94,6 +96,8 @@ public class OfficerDashboardService {
                 : 0L;
         long returned = officeId != null
                 ? foundItemRepository.countByDesignatedSecurityOfficeIdAndAvailabilityStatus(officeId, ItemAvailabilityStatus.RETURNED)
+                        + foundItemRepository.countByDesignatedSecurityOfficeIdAndAvailabilityStatus(officeId, ItemAvailabilityStatus.COMPLETED)
+                        + foundItemRepository.countByDesignatedSecurityOfficeIdAndAvailabilityStatus(officeId, ItemAvailabilityStatus.COLLECTED)
                 : 0L;
         long unclaimed = officeId != null
                 ? foundItemRepository.countByDesignatedSecurityOfficeIdAndAvailabilityStatus(officeId, ItemAvailabilityStatus.UNCLAIMED)

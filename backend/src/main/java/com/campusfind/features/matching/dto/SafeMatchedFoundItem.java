@@ -4,6 +4,7 @@ import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.workflow.WorkflowMode;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -11,6 +12,7 @@ import java.util.UUID;
  * Omits finder identity, specific sub-location, officer notes, serial numbers, and custody metadata.
  */
 public record SafeMatchedFoundItem(
+        UUID foundItemId,
         String title,
         String description,
         UUID categoryId,
@@ -22,7 +24,8 @@ public record SafeMatchedFoundItem(
         WorkflowMode workflowMode,
         HandoverStatus handoverStatus,
         String colour,
-        String brandModel
+        String brandModel,
+        List<String> imageUrls
 ) {
     public SafeMatchedFoundItem(
             String title,
@@ -33,7 +36,7 @@ public record SafeMatchedFoundItem(
             String locationName,
             Instant foundAt,
             ItemAvailabilityStatus availabilityStatus) {
-        this(title, description, categoryId, categoryName, locationId, locationName, foundAt,
-                availabilityStatus, WorkflowMode.SECURITY_MANAGED, HandoverStatus.CONFIRMED, null, null);
+        this(null, title, description, categoryId, categoryName, locationId, locationName, foundAt,
+                availabilityStatus, WorkflowMode.SECURITY_MANAGED, HandoverStatus.CONFIRMED, null, null, List.of());
     }
 }

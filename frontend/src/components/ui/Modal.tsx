@@ -63,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#19242C]/65 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={closeOnOutsideClick ? onClose : undefined}
         aria-hidden="true"
       />
@@ -72,7 +72,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         ref={modalRef}
         className={cn(
-          'relative w-full rounded-2xl sm:rounded-[24px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl transition-all my-2 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col z-10 overflow-hidden',
+          'relative w-full rounded-2xl sm:rounded-[20px] bg-[var(--bg-elevated)] border border-[var(--border-subtle)] shadow-2xl transition-all my-2 sm:my-8 max-h-[92dvh] sm:max-h-[90dvh] flex flex-col z-10 overflow-hidden',
           sizeClasses[size],
           className
         )}
@@ -91,7 +91,7 @@ export const Modal: React.FC<ModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)] transition-colors"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)] transition-colors"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" />

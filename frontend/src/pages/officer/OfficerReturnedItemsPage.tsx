@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Archive,
   PackageCheck,
   History,
   RefreshCw,
+  UserCheck,
+  User,
+  ExternalLink,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
@@ -93,7 +97,12 @@ export const OfficerReturnedItemsPage: React.FC = () => {
                     <span className="font-semibold text-[var(--text-primary)] text-base">
                       {item.title}
                     </span>
-                    <Badge variant="success">RETURNED</Badge>
+                    <Badge variant="success">
+                      {item.availabilityStatus === 'COMPLETED' ? 'COMPLETED' : 'RETURNED'}
+                    </Badge>
+                    {item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
+                      <Badge variant="info" size="sm">Student-Confirmed</Badge>
+                    )}
                     <Badge variant="outline">{item.categoryName}</Badge>
                   </div>
 
@@ -107,15 +116,13 @@ export const OfficerReturnedItemsPage: React.FC = () => {
                       <span>{item.locationName}</span>
                     </div>
                     <div>
-                      <span className="font-medium text-[var(--text-primary)]">Returned Date: </span>
-                      <span>{new Date(item.updatedAt).toLocaleDateString()}</span>
+                      <span className="font-medium text-[var(--text-primary)]">Found Date: </span>
+                      <span>{new Date(item.foundAt).toLocaleDateString()}</span>
                     </div>
-                    {item.finderName && (
-                      <div>
-                        <span className="font-medium text-[var(--text-primary)]">Reported By: </span>
-                        <span>{item.finderName}</span>
-                      </div>
-                    )}
+                    <div>
+                      <span className="font-medium text-[var(--text-primary)]">Returned Date: </span>
+                      <span>{new Date(item.collectedAt || item.updatedAt).toLocaleString()}</span>
+                    </div>
                     {item.receivingOfficerName && (
                       <div>
                         <span className="font-medium text-[var(--text-primary)]">Receiving Officer: </span>
@@ -123,9 +130,73 @@ export const OfficerReturnedItemsPage: React.FC = () => {
                       </div>
                     )}
                   </div>
+
+                  {/* Structured Finder & Claimant Details */}
+                  <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 p-3 text-xs space-y-1 min-w-0">
+                      <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                        <User className="h-3.5 w-3.5 text-[var(--accent-text)] shrink-0" />
+                        <span>Found &amp; Reported By (Finder)</span>
+                      </div>
+                      <div className="text-[var(--text-primary)] font-medium break-words">
+                        {item.finderName || 'Not recorded'}
+                      </div>
+                      {item.finderEmail && (
+                        <div className="text-[var(--text-secondary)] break-all">
+                          {item.finderEmail}
+                        </div>
+                      )}
+                      {item.finderIndexNumber && (
+                        <div className="text-[var(--text-secondary)]">
+                          Index No: <span className="font-mono text-[var(--text-primary)]">{item.finderIndexNumber}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 p-3 text-xs space-y-1 min-w-0">
+                      <div className="flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
+                        <UserCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>Claimed &amp; Collected By (Owner)</span>
+                      </div>
+                      {item.claimantName ? (
+                        <>
+                          <div className="text-[var(--text-primary)] font-medium break-words">
+                            {item.claimantName}
+                          </div>
+                          {item.claimantEmail && (
+                            <div className="text-[var(--text-secondary)] break-all">
+                              {item.claimantEmail}
+                            </div>
+                          )}
+                          {item.claimantIndexNumber && (
+                            <div className="text-[var(--text-secondary)]">
+                              Index No: <span className="font-mono text-[var(--text-primary)]">{item.claimantIndexNumber}</span>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div className="text-[var(--text-secondary)] italic">
+                          No completed claim record linked
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {item.completedClaimId && (
+                    <Link to={`/officer/claims/${item.completedClaimId}`}>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        rightIcon={<ExternalLink className="h-3.5 w-3.5" />}
+                      >
+                        View Claim
+                      </Button>
+                    </Link>
+                  )}
+
                   <Button
                     type="button"
                     variant="outline"
@@ -136,15 +207,17 @@ export const OfficerReturnedItemsPage: React.FC = () => {
                     Custody Log
                   </Button>
 
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => setSelectedForReceipt(item)}
-                    leftIcon={<PackageCheck className="h-4 w-4" />}
-                  >
-                    Collection Receipt
-                  </Button>
+                  {item.workflowMode !== 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
+                    <Button
+                      type="button"
+                      variant="primary"
+                      size="sm"
+                      onClick={() => setSelectedForReceipt(item)}
+                      leftIcon={<PackageCheck className="h-4 w-4" />}
+                    >
+                      Collection Receipt
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}

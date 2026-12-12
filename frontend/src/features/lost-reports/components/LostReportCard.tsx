@@ -116,10 +116,10 @@ export const LostReportCard: React.FC<LostReportCardProps> = ({
         {(report.matchCount ?? 0) > 0 && (
           <Link
             to={`${ROUTES.APP.MATCHES}?lostReportId=${report.id}`}
-            className="mt-3 flex items-center justify-between rounded-xl bg-[var(--accent-orange)]/10 px-3.5 py-2.5 text-xs font-semibold text-[#B84A14] dark:text-[#F6A37A] border border-[var(--accent-orange)]/30 hover:bg-[var(--accent-orange)]/15 transition-colors"
+            className="mt-3 flex items-center justify-between rounded-xl bg-[var(--accent-orange)]/15 px-3.5 py-2.5 text-xs font-semibold text-[var(--accent-text)] border border-[var(--accent-orange)]/35 hover:bg-[var(--accent-orange)]/20 transition-colors"
           >
             <span className="inline-flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-orange)]" />
+              <Sparkles className="h-3.5 w-3.5 text-[var(--accent-text)]" />
               {report.matchCount} Potential {report.matchCount === 1 ? 'Match' : 'Matches'}
             </span>
             <span>Review &rarr;</span>

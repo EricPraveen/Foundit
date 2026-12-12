@@ -29,7 +29,8 @@ public record PublicFoundItemResponse(
         HandoverStatus handoverStatus,
         String colour,
         String brandModel,
-        boolean handoverVerifiedByOfficer
+        boolean handoverVerifiedByOfficer,
+        long activeClaimsCount
 ) {
     public PublicFoundItemResponse(
             UUID id,
@@ -46,6 +47,6 @@ public record PublicFoundItemResponse(
             Instant createdAt) {
         this(id, title, description, categoryId, categoryName, locationId, locationName,
                 foundAt, availabilityStatus, imageUrls, reportedByCurrentUser, createdAt,
-                WorkflowMode.SECURITY_MANAGED, HandoverStatus.CONFIRMED, null, null, true);
+                WorkflowMode.SECURITY_MANAGED, HandoverStatus.CONFIRMED, null, null, true, 0L);
     }
 }

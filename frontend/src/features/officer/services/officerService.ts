@@ -103,6 +103,7 @@ export const officerService = {
     const cleanParams: Record<string, unknown> = {};
     if (params.status) cleanParams.status = params.status;
     if (params.itemId) cleanParams.itemId = params.itemId;
+    if (params.query?.trim()) cleanParams.query = params.query.trim();
     cleanParams.page = params.page ?? 0;
     cleanParams.size = params.size ?? 20;
     if (params.sort) cleanParams.sort = params.sort;

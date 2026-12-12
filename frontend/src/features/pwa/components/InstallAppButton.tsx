@@ -56,25 +56,25 @@ export const InstallAppButton: React.FC<InstallAppButtonProps> = ({
       >
         <div className="space-y-3 text-sm text-[var(--text-primary)]">
           <div className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--bg-dark)] text-xs font-bold text-[#FFFCF7]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-orange)] text-xs font-bold text-[#0A0D09]">
               1
             </span>
             <div className="text-xs leading-relaxed">
-              Tap the <strong className="inline-flex items-center gap-1"><Share className="h-3.5 w-3.5 text-[var(--accent-orange)]" /> Share</strong> button in Safari&apos;s toolbar.
+              Tap the <strong className="inline-flex items-center gap-1"><Share className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Share</strong> button in Safari&apos;s toolbar.
             </div>
           </div>
 
           <div className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--bg-dark)] text-xs font-bold text-[#FFFCF7]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-orange)] text-xs font-bold text-[#0A0D09]">
               2
             </span>
             <div className="text-xs leading-relaxed">
-              Scroll down and choose <strong className="inline-flex items-center gap-1"><PlusSquare className="h-3.5 w-3.5 text-[var(--accent-orange)]" /> Add to Home Screen</strong>.
+              Scroll down and choose <strong className="inline-flex items-center gap-1"><PlusSquare className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Add to Home Screen</strong>.
             </div>
           </div>
 
           <div className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--bg-dark)] text-xs font-bold text-[#FFFCF7]">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-orange)] text-xs font-bold text-[#0A0D09]">
               3
             </span>
             <div className="text-xs leading-relaxed">

@@ -343,7 +343,7 @@ export const AdminSystemConfigPage: React.FC = () => {
                 </div>
                 <Link
                   to={ROUTES.ADMIN.REPUTATION_RULES}
-                  className="text-xs font-semibold text-[var(--accent-orange)] hover:underline flex items-center gap-1"
+                  className="text-xs font-semibold text-[var(--accent-text)] hover:underline flex items-center gap-1"
                 >
                   Configure Rules <ArrowRight className="h-3 w-3" />
                 </Link>

@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, Sparkles, ShieldAlert, FileText, ArrowRight } from 'lucide-react';
+import { MapPin, Calendar, Sparkles, ShieldAlert, FileText, ArrowRight, ExternalLink } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
+import { ROUTES } from '@/routes/paths';
 import type { MatchResponse } from '../types';
 
 export interface MatchDetailModalProps {
@@ -40,7 +41,29 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
           A rule-based potential match is only a suggestion and does not grant ownership or approve a claim automatically. A Security Officer will review your ownership evidence before authorizing collection.
         </Alert>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-3">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-4 space-y-3">
+          {match.matchedItem.imageUrls && match.matchedItem.imageUrls.length > 0 && (
+            <div className={match.matchedItem.imageUrls.length === 1 ? 'flex justify-center' : 'grid grid-cols-2 sm:grid-cols-3 gap-2.5'}>
+              {match.matchedItem.imageUrls.map((url, idx) => (
+                <a
+                  key={`${url}-${idx}`}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`block overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] ${
+                    match.matchedItem.imageUrls!.length === 1 ? 'w-full max-w-sm h-52' : 'h-36 w-full'
+                  }`}
+                >
+                  <img
+                    src={url}
+                    alt={`${match.matchedItem.title} photo ${idx + 1}`}
+                    className="h-full w-full object-contain bg-black/5 dark:bg-black/25 hover:scale-[1.02] transition-transform"
+                  />
+                </a>
+              ))}
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={match.relevance === 'HIGH' ? 'success' : match.relevance === 'MEDIUM' ? 'warning' : 'default'}>
@@ -122,21 +145,35 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800 pt-4">
-          <Button variant="outline" onClick={onClose}>
-            Close
-          </Button>
-          {match.canClaim && (
-            <Button
-              variant="primary"
-              onClick={() => {
-                onClose();
-                onSubmitClaim(match);
-              }}
-            >
-              Proceed to Submit Claim
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-4">
+          <div>
+            {match.matchedItem.foundItemId && (
+              <Link
+                to={`${ROUTES.APP.BROWSE_FOUND_ITEMS}?itemId=${match.matchedItem.foundItemId}`}
+                onClick={onClose}
+              >
+                <Button variant="secondary" size="sm" rightIcon={<ExternalLink className="h-3.5 w-3.5" />}>
+                  View Found Item Post
+                </Button>
+              </Link>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5">
+            <Button variant="outline" onClick={onClose}>
+              Close
             </Button>
-          )}
+            {match.canClaim && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  onClose();
+                  onSubmitClaim(match);
+                }}
+              >
+                Proceed to Submit Claim
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </Modal>

@@ -180,19 +180,19 @@ export const ProfilePage: React.FC = () => {
         <Card>
           <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-fern-500 to-fern-700 text-white font-bold text-lg shadow-fern-md">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-orange)] text-[#0A0D09] font-bold text-lg shadow-fern-sm">
                   {profile?.fullName ? profile.fullName.charAt(0).toUpperCase() : <UserIcon className="h-6 w-6" />}
                 </div>
-                <div>
-                  <CardTitle className="text-lg">
+                <div className="min-w-0">
+                  <CardTitle className="text-lg truncate">
                     {isLoadingProfile ? (
                       <Skeleton className="h-6 w-40" />
                     ) : (
                       profile?.fullName || user?.fullName || 'Student User'
                     )}
                   </CardTitle>
-                  <CardDescription className="flex items-center gap-2 mt-0.5">
+                  <CardDescription className="flex items-center gap-2 mt-0.5 break-all">
                     <span>{profile?.email || user?.email}</span>
                   </CardDescription>
                 </div>

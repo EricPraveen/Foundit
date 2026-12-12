@@ -23,7 +23,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // In SSR or restricted environments
     }
-    return 'light';
+    return 'dark';
   });
 
   const [systemIsDark, setSystemIsDark] = useState<boolean>(() => {

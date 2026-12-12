@@ -1,25 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, MapPin, Calendar, Building2, ShieldCheck, PackageSearch } from 'lucide-react';
+import { ArrowLeft, MapPin, Calendar, Building2, ShieldCheck, PackageSearch, CheckCircle2, Clock } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
+import { Modal } from '@/components/ui/Modal';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { Card, CardContent } from '@/components/ui/Card';
 import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
 import { useAuth } from '@/features/auth';
 import { useFoundItemDetails } from '@/features/found-items/hooks/useFoundItemDetails';
-import { resolveImageUrl } from '@/features/found-items/services/foundItemService';
+import { foundItemService, resolveImageUrl } from '@/features/found-items/services/foundItemService';
 import { ROUTES } from '@/routes/paths';
 
 export const FoundItemDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { item, isLoading, error, isOwner } = useFoundItemDetails(id);
-  const [selectedImageIndex, setSelectedImageIndex] = React.useState<number>(0);
+  const { item, isLoading, error, isOwner, refetch } = useFoundItemDetails(id);
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
+  const [showHandoverModal, setShowHandoverModal] = useState(false);
+  const [isConfirmingHandover, setIsConfirmingHandover] = useState(false);
+  const [handoverError, setHandoverError] = useState<string | null>(null);
   const backRoute = user?.role === 'SECURITY_OFFICER' ? ROUTES.OFFICER.FOUND_ITEMS : ROUTES.APP.MY_FOUND_REPORTS;
+
+  const handleConfirmHandover = async () => {
+    if (!item || isConfirmingHandover) return;
+    setIsConfirmingHandover(true);
+    setHandoverError(null);
+    try {
+      await foundItemService.confirmStudentHandover(item.id);
+      setShowHandoverModal(false);
+      await refetch();
+    } catch (err) {
+      setHandoverError(err instanceof Error ? err.message : 'Failed to confirm handover.');
+    } finally {
+      setIsConfirmingHandover(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -56,7 +75,7 @@ export const FoundItemDetailPage: React.FC = () => {
   return (
     <PageContainer>
       {/* Back navigation */}
-      <div className="mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Button
           variant="ghost"
           size="sm"
@@ -65,6 +84,20 @@ export const FoundItemDetailPage: React.FC = () => {
         >
           Back to Found Reports
         </Button>
+
+        {isOwner && item.handoverStatus === 'WITH_FINDER' && (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setHandoverError(null);
+              setShowHandoverModal(true);
+            }}
+            leftIcon={<CheckCircle2 className="h-4 w-4" />}
+          >
+            Confirm Handover
+          </Button>
+        )}
       </div>
 
       <div className="max-w-4xl mx-auto space-y-6">
@@ -102,6 +135,15 @@ export const FoundItemDetailPage: React.FC = () => {
                   })()}
                   <Badge variant="brand">{item.categoryName}</Badge>
                   {isOwner && <Badge variant="info">Your Submission</Badge>}
+                  {(item.activeClaimsCount ?? 0) > 0 && (
+                    <Badge variant="warning">Active Claims: {item.activeClaimsCount}</Badge>
+                  )}
+                  {(item.reservedPoints ?? 0) > 0 && (
+                    <Badge variant="warning">Reserved: +{item.reservedPoints} pts</Badge>
+                  )}
+                  {(item.creditedPoints ?? 0) > 0 && (
+                    <Badge variant="success">Credited: +{item.creditedPoints} pts</Badge>
+                  )}
                 </div>
                 <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                   {item.title}
@@ -215,9 +257,54 @@ export const FoundItemDetailPage: React.FC = () => {
               </div>
             </div>
 
+            {isOwner && item.handoverStatus === 'WITH_FINDER' && (
+              <div className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
+                <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold">Still with You — Publicly Listed for Claims</p>
+                  <p className="mt-1 leading-relaxed">
+                    Once you physically deliver this item to {item.designatedSecurityOfficeName}, click <strong>Confirm Handover</strong> above to update the status and reserve your reputation points.
+                  </p>
+                </div>
+              </div>
+            )}
+
           </CardContent>
         </Card>
       </div>
+
+      <Modal
+        isOpen={showHandoverModal}
+        onClose={() => !isConfirmingHandover && setShowHandoverModal(false)}
+        title="Confirm Handover to Security Office"
+        description="Please confirm that you have physically handed this item over to the University Security Office."
+        size="md"
+      >
+        <div className="space-y-4">
+          {handoverError && <Alert variant="danger">{handoverError}</Alert>}
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Once confirmed, <strong>{item.title}</strong> will show as <strong>Handed Over to Security Office</strong>, eligible finder points will be <strong>RESERVED</strong>, and waiting claimants will be notified.
+          </p>
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHandoverModal(false)}
+              disabled={isConfirmingHandover}
+            >
+              Not Yet
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleConfirmHandover}
+              isLoading={isConfirmingHandover}
+            >
+              Confirm Handover
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </PageContainer>
   );
 };

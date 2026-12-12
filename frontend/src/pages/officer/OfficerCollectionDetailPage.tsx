@@ -247,8 +247,8 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                   )}
 
                   {/* Physical Checklist */}
-                  <div className="rounded-lg border border-campus-200 bg-campus-50/50 p-4 space-y-3">
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-campus-900">
+                  <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-4 space-y-3">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                       Step-by-Step Security Protocol
                     </h4>
 
@@ -260,7 +260,7 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                         className="sr-only"
                       />
                       {idVerified ? (
-                        <CheckSquare className="h-5 w-5 text-campus-900 shrink-0 mt-0.5" />
+                        <CheckSquare className="h-5 w-5 text-[var(--accent-text)] shrink-0 mt-0.5" />
                       ) : (
                         <Square className="h-5 w-5 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                       )}
@@ -277,7 +277,7 @@ export const OfficerCollectionDetailPage: React.FC = () => {
                         className="sr-only"
                       />
                       {itemHandedOver ? (
-                        <CheckSquare className="h-5 w-5 text-campus-900 shrink-0 mt-0.5" />
+                        <CheckSquare className="h-5 w-5 text-[var(--accent-text)] shrink-0 mt-0.5" />
                       ) : (
                         <Square className="h-5 w-5 text-[var(--text-secondary)] shrink-0 mt-0.5" />
                       )}

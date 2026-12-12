@@ -144,7 +144,7 @@ export const OfficerClaimDetailPage: React.FC = () => {
             </Button>
           )}
 
-          {isPending && (
+          {isPending && claim.workflowMode !== 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
             <>
               <Button
                 type="button"
@@ -167,7 +167,7 @@ export const OfficerClaimDetailPage: React.FC = () => {
             </>
           )}
 
-          {isApproved && (
+          {isApproved && claim.workflowMode !== 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
             <Link to={`/officer/collections/${claim.id}`}>
               <Button
                 type="button"
@@ -180,7 +180,7 @@ export const OfficerClaimDetailPage: React.FC = () => {
             </Link>
           )}
 
-          {isCompleted && (
+          {isCompleted && claim.workflowMode !== 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
             <Button
               type="button"
               variant="secondary"
@@ -193,6 +193,12 @@ export const OfficerClaimDetailPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {claim.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
+        <Alert variant="info" title="Student-Reported Mode (Read-Only Oversight)" className="mb-6">
+          This claim was submitted under Mode 2 (Student-Reported, Security-Office Collection). You can review claimant details and status here for desk oversight; physical verification and collection confirmation are handled offline.
+        </Alert>
+      )}
 
       {/* Approved Notice Banner */}
       {isApproved && (

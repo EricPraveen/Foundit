@@ -90,6 +90,7 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
   };
 
   const [formData, setFormData] = useState<FormState>(initialFormState);
+  const [showOptionalSerial, setShowOptionalSerial] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -433,34 +434,61 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
           </div>
         </div>
 
-        {/* Optional Colour, Brand/Model, and Private Serial Number */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Input
-            label="Colour (Optional)"
-            name="colour"
-            placeholder="e.g. Black, Silver"
-            value={formData.colour}
-            onChange={(e) => handleInputChange('colour', e.target.value)}
-            maxLength={80}
-          />
-          <Input
-            label="Brand / Model (Optional)"
-            name="brandModel"
-            placeholder="e.g. Dell XPS 15"
-            value={formData.brandModel}
-            onChange={(e) => handleInputChange('brandModel', e.target.value)}
-            maxLength={120}
-          />
-          <Input
-            label="Serial Number (Private)"
-            name="serialNumber"
-            placeholder="Kept confidential"
-            value={formData.serialNumber}
-            onChange={(e) => handleInputChange('serialNumber', e.target.value)}
-            helperText="Never shown publicly"
-            maxLength={120}
-          />
-        </div>
+        {/* Optional Colour, Brand/Model, and Category-Relevant Private Serial Number */}
+        {(() => {
+          const selectedCategory = categories.find((c) => c.id === formData.categoryId);
+          const categorySupportsSerial = Boolean(
+            selectedCategory &&
+              /electronic|device|gadget|laptop|phone|watch|camera|calculator|identity|card|document/i.test(
+                selectedCategory.name
+              )
+          );
+          const showSerialField =
+            categorySupportsSerial || showOptionalSerial || Boolean(formData.serialNumber.trim());
+
+          return (
+            <div className="space-y-2">
+              <div className={`grid grid-cols-1 gap-4 ${showSerialField ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+                <Input
+                  label="Colour (Optional)"
+                  name="colour"
+                  placeholder="e.g. Black, Silver"
+                  value={formData.colour}
+                  onChange={(e) => handleInputChange('colour', e.target.value)}
+                  maxLength={80}
+                />
+                <Input
+                  label="Brand / Model (Optional)"
+                  name="brandModel"
+                  placeholder="e.g. Dell XPS 15"
+                  value={formData.brandModel}
+                  onChange={(e) => handleInputChange('brandModel', e.target.value)}
+                  maxLength={120}
+                />
+                {showSerialField && (
+                  <Input
+                    label="Serial Number (Optional, Private)"
+                    name="serialNumber"
+                    placeholder="Optional — kept confidential"
+                    value={formData.serialNumber}
+                    onChange={(e) => handleInputChange('serialNumber', e.target.value)}
+                    helperText="Optional & never shown publicly"
+                    maxLength={120}
+                  />
+                )}
+              </div>
+              {!showSerialField && (
+                <button
+                  type="button"
+                  onClick={() => setShowOptionalSerial(true)}
+                  className="text-xs font-medium text-[var(--accent-text)] hover:underline"
+                >
+                  + Add Serial Number (Optional)
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Distinctive Features */}
         <div>

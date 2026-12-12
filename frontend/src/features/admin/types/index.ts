@@ -189,6 +189,7 @@ export interface AdminOversightSummaryResponse {
   reservedPointsTotal: number;
   creditedPointsTotal: number;
   reportsRequiringAttention: number;
+  multipleClaimCases?: number;
 }
 
 export interface AdminOverrideCompleteRequest {

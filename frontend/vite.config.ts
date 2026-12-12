@@ -19,6 +19,7 @@ export default defineConfig({
         'campusfind-icon.svg',
         'apple-touch-icon.png',
         'offline.html',
+        'images/campusfind-hero.jpg',
       ],
       manifest: {
         id: '/',
@@ -26,8 +27,8 @@ export default defineConfig({
         short_name: 'CampusFind',
         description:
           'University of Moratuwa Lost & Found Management Platform with central security custody verification.',
-        theme_color: '#19242C',
-        background_color: '#F7F2EA',
+        theme_color: '#090B09',
+        background_color: '#090B09',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -28,6 +30,8 @@ public interface ClaimRepository extends JpaRepository<ClaimEntity, UUID>, JpaSp
 
     List<ClaimEntity> findByFoundItemIdAndStatus(UUID foundItemId, ClaimStatus status);
 
+    List<ClaimEntity> findByFoundItemIdInAndStatus(Collection<UUID> foundItemIds, ClaimStatus status);
+
     long countByStatus(ClaimStatus status);
 
     long countByFoundItemDesignatedSecurityOfficeIdAndStatus(UUID officeId, ClaimStatus status);
@@ -35,4 +39,10 @@ public interface ClaimRepository extends JpaRepository<ClaimEntity, UUID>, JpaSp
     long countByWorkflowModeAndStatus(WorkflowMode workflowMode, ClaimStatus status);
 
     long countByFoundItemDesignatedSecurityOfficeIdAndWorkflowModeAndStatus(UUID officeId, WorkflowMode workflowMode, ClaimStatus status);
+
+    @Query("SELECT c.foundItem.id, COUNT(c) FROM ClaimEntity c WHERE c.foundItem.id IN :itemIds AND c.status = com.campusfind.domain.claim.ClaimStatus.PENDING GROUP BY c.foundItem.id")
+    List<Object[]> countPendingClaimsByFoundItemIds(@Param("itemIds") Collection<UUID> itemIds);
+
+    @Query("SELECT c.foundItem.id FROM ClaimEntity c WHERE c.status = com.campusfind.domain.claim.ClaimStatus.PENDING GROUP BY c.foundItem.id HAVING COUNT(c) > 1")
+    List<UUID> findFoundItemIdsWithMultiplePendingClaims();
 }

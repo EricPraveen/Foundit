@@ -69,7 +69,7 @@ export const CancelLostReportModal: React.FC<CancelLostReportModalProps> = ({
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1">
             Reason for Cancellation (Optional)
           </label>
           <textarea
@@ -78,15 +78,15 @@ export const CancelLostReportModal: React.FC<CancelLostReportModalProps> = ({
             onChange={(e) => setCancellationReason(e.target.value)}
             placeholder="e.g. Reported by mistake, no longer looking for this item."
             maxLength={1000}
-            className="w-full rounded-lg border border-slate-300 p-3 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
           />
-          <div className="flex justify-between items-center mt-1 text-[11px] text-slate-400">
+          <div className="flex justify-between items-center mt-1 text-[11px] text-[var(--text-secondary)]">
             <span>Optional explanation for the Security Office</span>
             <span>{cancellationReason.length}/1000</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"

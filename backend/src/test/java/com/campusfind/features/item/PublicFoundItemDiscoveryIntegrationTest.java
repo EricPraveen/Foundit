@@ -274,13 +274,29 @@ class PublicFoundItemDiscoveryIntegrationTest {
     @Test
     @DisplayName("Public browse filters cleanly by query, category, location, and availability status")
     void publicBrowse_FilteringAndHandoverGateTransition() throws Exception {
-        // Search by query
+        // Search by item title query
         mockMvc.perform(get("/api/v1/found-items/public")
-                        .param("query", "wallet")
+                        .param("query", "Black Wallet")
                         .header("Authorization", "Bearer " + studentToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].title").value("Black Wallet"));
+
+        // Search by location name (multi-field public search)
+        mockMvc.perform(get("/api/v1/found-items/public")
+                        .param("query", "University Library")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Black Wallet"));
+
+        // Search by category name (multi-field public search)
+        mockMvc.perform(get("/api/v1/found-items/public")
+                        .param("query", "Electronics")
+                        .header("Authorization", "Bearer " + studentToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title").value("Scientific Calculator"));
 
         // Filter by category and status=AVAILABLE
         mockMvc.perform(get("/api/v1/found-items/public")

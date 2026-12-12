@@ -152,37 +152,37 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
         </div>
 
         {/* Core Metadata Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 border border-slate-200 text-xs">
-          <div className="space-y-1">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              <MapPin className="h-4 w-4 text-campus-700" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-[var(--bg-secondary)]/60 p-4 border border-[var(--border-subtle)] text-xs">
+          <div className="space-y-1 min-w-0">
+            <span className="font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-[var(--accent-text)] shrink-0" />
               Estimated Location Lost
             </span>
-            <p className="text-slate-900 font-medium pl-5.5">{report.location?.name}</p>
+            <p className="text-[var(--text-primary)] font-medium pl-5.5 break-words">{report.location?.name}</p>
             {report.specificLocation && (
-              <p className="text-slate-600 pl-5.5 text-[11px]">{report.specificLocation}</p>
+              <p className="text-[var(--text-secondary)] pl-5.5 text-[11px] break-words">{report.specificLocation}</p>
             )}
           </div>
 
-          <div className="space-y-1">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-campus-700" />
+          <div className="space-y-1 min-w-0">
+            <span className="font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-[var(--accent-text)] shrink-0" />
               Time Lost
             </span>
-            <p className="text-slate-900 font-medium pl-5.5">{formattedLostDate}</p>
-            <p className="text-slate-500 pl-5.5 text-[11px]">Reported: {formattedCreatedDate}</p>
+            <p className="text-[var(--text-primary)] font-medium pl-5.5">{formattedLostDate}</p>
+            <p className="text-[var(--text-secondary)] pl-5.5 text-[11px]">Reported: {formattedCreatedDate}</p>
           </div>
 
-          <div className="space-y-1 sm:col-span-2 pt-2 border-t border-slate-200">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              <Building2 className="h-4 w-4 text-campus-700" />
+          <div className="space-y-1 sm:col-span-2 pt-2 border-t border-[var(--border-subtle)]">
+            <span className="font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+              <Building2 className="h-4 w-4 text-[var(--accent-text)] shrink-0" />
               Assigned Security Office
             </span>
-            <p className="text-slate-900 font-medium pl-5.5">
+            <p className="text-[var(--text-primary)] font-medium pl-5.5">
               {report.designatedSecurityOffice?.name}
             </p>
             {report.designatedSecurityOffice?.contactPhone && (
-              <p className="text-slate-500 pl-5.5 text-[11px]">
+              <p className="text-[var(--text-secondary)] pl-5.5 text-[11px]">
                 Phone: {report.designatedSecurityOffice.contactPhone}
               </p>
             )}
@@ -191,10 +191,10 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
 
         {/* Description */}
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
             General Description
           </h4>
-          <div className="rounded-lg bg-white border border-slate-200 p-4 text-xs text-slate-800 whitespace-pre-line leading-relaxed">
+          <div className="rounded-lg bg-[var(--bg-secondary)]/50 border border-[var(--border-subtle)] p-4 text-xs text-[var(--text-primary)] whitespace-pre-line break-words leading-relaxed">
             {report.description}
           </div>
         </div>
@@ -202,11 +202,11 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
         {/* Distinctive Features */}
         {report.distinctiveFeatures && (
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-500" />
               Distinctive Features / Confidential Proof
             </h4>
-            <div className="rounded-lg bg-amber-50/50 border border-amber-200 p-4 text-xs text-amber-950 whitespace-pre-line leading-relaxed">
+            <div className="rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 p-4 text-xs text-amber-950 dark:text-amber-100 whitespace-pre-line break-words leading-relaxed">
               {report.distinctiveFeatures}
             </div>
           </div>
@@ -214,18 +214,18 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
 
         {/* Resolution or Cancellation Notes if applicable */}
         {report.status === 'RESOLVED' && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4 text-xs">
-            <div className="flex items-center gap-2 text-emerald-800 font-semibold mb-1">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/60 dark:bg-emerald-950/30 p-4 text-xs">
+            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-semibold mb-1">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               <span>Report Resolved</span>
             </div>
             {report.resolvedAt && (
-              <p className="text-emerald-700 text-[11px]">
+              <p className="text-emerald-700 dark:text-emerald-300/80 text-[11px]">
                 Resolved on {new Date(report.resolvedAt).toLocaleDateString()}
               </p>
             )}
             {report.resolutionNotes && (
-              <p className="mt-2 text-slate-700 bg-white/70 p-2.5 rounded-md border border-emerald-100">
+              <p className="mt-2 text-[var(--text-primary)] bg-[var(--bg-elevated)] p-2.5 rounded-md border border-emerald-200/70 dark:border-emerald-800/50 break-words">
                 Notes: {report.resolutionNotes}
               </p>
             )}
@@ -233,18 +233,18 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
         )}
 
         {report.status === 'CANCELLED' && (
-          <div className="rounded-lg border border-rose-200 bg-rose-50/60 p-4 text-xs">
-            <div className="flex items-center gap-2 text-rose-800 font-semibold mb-1">
-              <XCircle className="h-4 w-4 text-rose-600" />
+          <div className="rounded-lg border border-rose-200 dark:border-rose-800/60 bg-rose-50/60 dark:bg-rose-950/30 p-4 text-xs">
+            <div className="flex items-center gap-2 text-rose-800 dark:text-rose-300 font-semibold mb-1">
+              <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400" />
               <span>Report Cancelled / Withdrawn</span>
             </div>
             {report.cancelledAt && (
-              <p className="text-rose-700 text-[11px]">
+              <p className="text-rose-700 dark:text-rose-300/80 text-[11px]">
                 Cancelled on {new Date(report.cancelledAt).toLocaleDateString()}
               </p>
             )}
             {report.cancellationReason && (
-              <p className="mt-2 text-slate-700 bg-white/70 p-2.5 rounded-md border border-rose-100">
+              <p className="mt-2 text-[var(--text-primary)] bg-[var(--bg-elevated)] p-2.5 rounded-md border border-rose-200/70 dark:border-rose-800/50 break-words">
                 Reason: {report.cancellationReason}
               </p>
             )}
@@ -252,7 +252,7 @@ export const LostReportDetailModal: React.FC<LostReportDetailModalProps> = ({
         )}
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
             {isEditable && onEdit && (
               <Button

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -16,6 +16,8 @@ import {
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { Alert } from '@/components/ui/Alert';
 import { LoadingIndicator } from '@/components/ui/LoadingIndicator';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ReferenceCodeBadge } from '@/components/ui/ReferenceCodeBadge';
@@ -29,6 +31,8 @@ import {
   type LostReportStatus,
   type LostReportImageResponse,
 } from '@/features/lost-reports';
+import { matchService, type MatchResponse } from '@/features/matches';
+import { claimService, type ClaimSummaryResponse } from '@/features/claims';
 
 export const LostReportDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -39,6 +43,52 @@ export const LostReportDetailPage: React.FC = () => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isResolveOpen, setIsResolveOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
+  const [relatedMatches, setRelatedMatches] = useState<MatchResponse[]>([]);
+  const [relatedClaims, setRelatedClaims] = useState<ClaimSummaryResponse[]>([]);
+  const [collectionClaimTarget, setCollectionClaimTarget] = useState<ClaimSummaryResponse | null>(null);
+  const [isConfirmingCollection, setIsConfirmingCollection] = useState(false);
+  const [collectionError, setCollectionError] = useState<string | null>(null);
+
+  const loadRelatedActivity = useCallback(async () => {
+    if (!id) return;
+    try {
+      if (typeof matchService?.getMyMatches === 'function') {
+        const matchPage = await matchService.getMyMatches({ lostReportId: id, size: 10 });
+        setRelatedMatches(matchPage?.content || []);
+      }
+    } catch {
+      // Ignore if optional match enrichment unavailable
+    }
+    try {
+      if (typeof claimService?.getMyClaims === 'function') {
+        const claimPage = await claimService.getMyClaims(0, 30);
+        const linked = (claimPage?.content || []).filter((c) => c.lostReportId === id);
+        setRelatedClaims(linked);
+      }
+    } catch {
+      // Ignore if optional claim enrichment unavailable
+    }
+  }, [id]);
+
+  useEffect(() => {
+    void loadRelatedActivity();
+  }, [loadRelatedActivity]);
+
+  const handleConfirmLostReportCollection = async () => {
+    if (!collectionClaimTarget || isConfirmingCollection) return;
+    setIsConfirmingCollection(true);
+    setCollectionError(null);
+    try {
+      await claimService.confirmStudentCollection(collectionClaimTarget.id);
+      setCollectionClaimTarget(null);
+      await refetch();
+      await loadRelatedActivity();
+    } catch (err) {
+      setCollectionError(err instanceof Error ? err.message : 'Failed to confirm collection.');
+    } finally {
+      setIsConfirmingCollection(false);
+    }
+  };
 
   const renderStatusBadge = (status: LostReportStatus) => {
     switch (status) {
@@ -292,8 +342,144 @@ export const LostReportDetailPage: React.FC = () => {
               <p className="leading-relaxed pl-6">{report.cancellationReason}</p>
             </div>
           )}
+
+          {/* Related Potential Matches & Ownership Claims */}
+          {(relatedMatches.length > 0 || relatedClaims.length > 0) && (
+            <div className="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 space-y-4">
+              {relatedMatches.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      Potential Matches ({relatedMatches.length})
+                    </h3>
+                    <Link
+                      to={`${ROUTES.APP.MATCHES}?lostReportId=${report.id}`}
+                      className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
+                    >
+                      Open in Matches &rarr;
+                    </Link>
+                  </div>
+                  <div className="space-y-2">
+                    {relatedMatches.slice(0, 3).map((m) => (
+                      <div
+                        key={m.id}
+                        className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/70 dark:bg-slate-800/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div>
+                          <p className="font-semibold text-slate-900 dark:text-slate-100">
+                            {m.matchedItem.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {m.matchedItem.locationName || 'Campus'} &bull; Match {m.matchScore}%
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {m.matchedItem.handoverStatus === 'WITH_FINDER' && (
+                            <Badge variant="warning" size="sm">Still with Finder</Badge>
+                          )}
+                          {m.matchedItem.handoverStatus === 'SELF_CONFIRMED' && (
+                            <Badge variant="success" size="sm">Handed Over to Security</Badge>
+                          )}
+                          <Link to={`${ROUTES.APP.MATCHES}/${m.id}`}>
+                            <Button variant="outline" size="sm">Inspect</Button>
+                          </Link>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {relatedClaims.length > 0 && (
+                <div className="space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Linked Ownership Claims &amp; Collection Progress ({relatedClaims.length})
+                  </h3>
+                  <div className="space-y-2">
+                    {relatedClaims.map((c) => {
+                      const canConfirmMode2 =
+                        c.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' &&
+                        c.status === 'PENDING' &&
+                        c.foundItemHandoverStatus === 'SELF_CONFIRMED';
+                      return (
+                        <div
+                          key={c.id}
+                          className="rounded-xl border border-slate-200/80 dark:border-slate-700/60 bg-slate-50/70 dark:bg-slate-800/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                        >
+                          <div>
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">
+                              {c.foundItemTitle}
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              Status: {c.status.replace(/_/g, ' ')}
+                              {c.foundItemHandoverStatus === 'WITH_FINDER'
+                                ? ' · Waiting for finder handover to Security Office'
+                                : c.foundItemHandoverStatus === 'SELF_CONFIRMED'
+                                  ? ' · Handed Over to Security Office'
+                                  : ''}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {canConfirmMode2 && (
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => {
+                                  setCollectionError(null);
+                                  setCollectionClaimTarget(c);
+                                }}
+                              >
+                                <CheckCircle2 className="mr-1 h-3.5 w-3.5" />
+                                I Have Collected My Item
+                              </Button>
+                            )}
+                            <Link to={`${ROUTES.APP.CLAIMS}/${c.id}`}>
+                              <Button variant="outline" size="sm">View Claim</Button>
+                            </Link>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
+      <Modal
+        isOpen={Boolean(collectionClaimTarget)}
+        onClose={() => !isConfirmingCollection && setCollectionClaimTarget(null)}
+        title="Confirm Physical Collection"
+        description="Confirm only after you have physically collected your item from the University Security Office."
+        size="md"
+      >
+        <div className="space-y-4">
+          {collectionError && <Alert variant="danger">{collectionError}</Alert>}
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Confirming pickup for <strong>{collectionClaimTarget?.foundItemTitle}</strong> marks this claim Completed, closes any competing claims, marks your Lost Report as Recovered, and releases reserved finder points.
+          </p>
+          <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setCollectionClaimTarget(null)}
+              disabled={isConfirmingCollection}
+            >
+              Not Yet
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleConfirmLostReportCollection}
+              isLoading={isConfirmingCollection}
+            >
+              I Have Collected My Item
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Modals */}
       <EditLostReportModal

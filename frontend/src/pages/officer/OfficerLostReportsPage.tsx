@@ -26,7 +26,6 @@ import {
   type LostReportStatus,
 } from '@/features/officer';
 import { useCategories } from '@/features/categories/hooks/useCategories';
-import { useLocations } from '@/features/locations/hooks/useLocations';
 
 export const OfficerLostReportsPage: React.FC = () => {
   const {
@@ -40,8 +39,6 @@ export const OfficerLostReportsPage: React.FC = () => {
     setQuery,
     categoryId,
     setCategoryId,
-    locationId,
-    setLocationId,
     page,
     totalPages,
     setPage,
@@ -51,7 +48,6 @@ export const OfficerLostReportsPage: React.FC = () => {
   } = useOfficerLostReports();
 
   const { categories } = useCategories();
-  const { locations } = useLocations();
 
   const [searchInput, setSearchInput] = useState(query);
   const [selectedForResolve, setSelectedForResolve] = useState<LostReportResponse | null>(null);
@@ -71,9 +67,9 @@ export const OfficerLostReportsPage: React.FC = () => {
       case 'RECOVERED':
         return <Badge variant="success">RECOVERED</Badge>;
       case 'RESOLVED':
-        return <Badge variant="info">RESOLVED</Badge>;
+        return <Badge variant="info">Resolved</Badge>;
       case 'CANCELLED':
-        return <Badge variant="outline">CANCELLED</Badge>;
+        return <Badge variant="outline">Cancelled</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -146,8 +142,9 @@ export const OfficerLostReportsPage: React.FC = () => {
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search lost reports by title or description..."
-                className="w-full rounded-md border border-[var(--border-subtle)] pl-9 pr-3 py-2 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+                placeholder="Search by item, category, location, or student name/email/index..."
+                aria-label="Search private lost reports"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 pl-9 pr-3 py-2 text-sm focus:border-[var(--accent-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
               />
             </div>
             <Button type="submit" variant="primary" size="md">
@@ -169,7 +166,7 @@ export const OfficerLostReportsPage: React.FC = () => {
           </form>
 
           {/* Filters Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
             {/* Status Filter */}
             <div>
               <label className="font-medium text-[var(--text-secondary)] block mb-1">Status</label>
@@ -180,11 +177,11 @@ export const OfficerLostReportsPage: React.FC = () => {
                 }
                 className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
-                <option value="ALL">All Statuses</option>
-                <option value="ACTIVE">ACTIVE (Under Investigation)</option>
-                <option value="RECOVERED">RECOVERED (Collected)</option>
-                <option value="RESOLVED">RESOLVED</option>
-                <option value="CANCELLED">CANCELLED</option>
+                <option value="ALL">All</option>
+                <option value="ACTIVE">Active</option>
+                <option value="RECOVERED">Recovered</option>
+                <option value="RESOLVED">Resolved</option>
+                <option value="CANCELLED">Cancelled</option>
               </select>
             </div>
 
@@ -196,27 +193,10 @@ export const OfficerLostReportsPage: React.FC = () => {
                 onChange={(e) => setCategoryId(e.target.value || undefined)}
                 className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
-                <option value="">All Categories</option>
+                <option value="">All</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Location Filter */}
-            <div>
-              <label className="font-medium text-[var(--text-secondary)] block mb-1">Location</label>
-              <select
-                value={locationId || ''}
-                onChange={(e) => setLocationId(e.target.value || undefined)}
-                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-              >
-                <option value="">All Locations</option>
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.name}
                   </option>
                 ))}
               </select>

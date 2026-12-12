@@ -340,10 +340,13 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
       locationName: 'Main Library',
       foundAt: NOW,
       handoverStatus: 'WITH_FINDER',
-      availabilityStatus: 'UNAVAILABLE',
+      availabilityStatus: 'AVAILABLE',
       workflowMode: 'STUDENT_REPORTED_SECURITY_COLLECTION',
       designatedSecurityOfficeId: 'sec-1',
       designatedSecurityOfficeName: 'University Security Office',
+      activeClaimsCount: 2,
+      reservedPoints: 0,
+      creditedPoints: 0,
       images: [],
       createdAt: NOW,
       updatedAt: NOW,
@@ -354,6 +357,7 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
       id: 'f-2',
       title: 'Lost Keys',
       handoverStatus: 'OVERDUE',
+      availabilityStatus: 'UNAVAILABLE',
     };
 
     const { rerender } = render(
@@ -361,7 +365,12 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
     );
 
     expect(screen.getByText('Still with Finder')).toBeInTheDocument();
+    expect(screen.getByText('Publicly Listed')).toBeInTheDocument();
+    expect(screen.queryByText('Hidden from Public')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Confirm Handover/i }));
+    expect(
+      screen.getByText(/Please confirm that you have physically handed this item over to the University Security Office/i)
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Yes, Handed Over/i }));
 
     await waitFor(() => {
@@ -372,9 +381,26 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
     expect(screen.getByText('Overdue (7-Day Policy)')).toBeInTheDocument();
   });
 
-  it('shows CLAIMED items in PublicFoundItemsPage under Mode 2 and opens SubmitClaimModal cleanly', async () => {
+  it('shows WITH_FINDER and CLAIMED items in PublicFoundItemsPage under Mode 2 and opens SubmitClaimModal cleanly', async () => {
     vi.mocked(foundItemService.browsePublicFoundItems).mockResolvedValue({
       content: [
+        {
+          id: 'pub-wf',
+          title: 'Blue Watch',
+          categoryId: 'cat-1',
+          categoryName: 'Accessories',
+          description: 'Still with finder near gym',
+          locationId: 'loc-1',
+          locationName: 'Sports Complex',
+          foundAt: NOW,
+          availabilityStatus: 'AVAILABLE',
+          handoverStatus: 'WITH_FINDER',
+          workflowMode: 'STUDENT_REPORTED_SECURITY_COLLECTION',
+          imageUrls: [],
+          reportedByCurrentUser: false,
+          createdAt: NOW,
+          colour: 'Blue',
+        },
         {
           id: 'pub-2',
           title: 'Silver Keychain',
@@ -392,9 +418,10 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
           createdAt: NOW,
           colour: 'Silver',
           brandModel: 'Unbranded',
+          activeClaimsCount: 2,
         },
       ],
-      totalElements: 1,
+      totalElements: 2,
       totalPages: 1,
       size: 12,
       number: 0,
@@ -421,11 +448,13 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText('Silver Keychain')).toBeInTheDocument();
-    expect(screen.getAllByText('Claimed (Awaiting Collection)').length).toBeGreaterThanOrEqual(1);
+    expect(await screen.findByText('Blue Watch')).toBeInTheDocument();
+    expect(screen.getAllByText('Still with Finder').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Silver Keychain')).toBeInTheDocument();
+    expect(screen.getAllByText(/Claimed/i).length).toBeGreaterThanOrEqual(1);
 
-    const claimBtn = screen.getByRole('button', { name: /This Is My Item/i });
-    fireEvent.click(claimBtn);
+    const claimBtns = screen.getAllByRole('button', { name: /This Is My Item/i });
+    fireEvent.click(claimBtns[0]);
 
     expect(await screen.findByText('Claim Found Item')).toBeInTheDocument();
     expect(screen.getByText(/University Index Number \(Recommended\)/i)).toBeInTheDocument();

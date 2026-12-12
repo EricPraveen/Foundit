@@ -6,6 +6,7 @@ import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.notification.NotificationEntityType;
 import com.campusfind.domain.notification.NotificationType;
+import com.campusfind.domain.reputation.ReputationTransactionStatus;
 import com.campusfind.domain.workflow.WorkflowMode;
 import com.campusfind.features.admin.WorkflowConfigService;
 import com.campusfind.features.audit.AuditService;
@@ -38,6 +39,7 @@ import com.campusfind.infrastructure.persistence.repository.FoundItemHandoverLog
 import com.campusfind.infrastructure.persistence.repository.FoundItemImageRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
 import com.campusfind.infrastructure.persistence.repository.LocationRepository;
+import com.campusfind.infrastructure.persistence.repository.ReputationTransactionRepository;
 import com.campusfind.infrastructure.persistence.repository.SecurityOfficeRepository;
 import com.campusfind.infrastructure.persistence.repository.SecurityOfficerProfileRepository;
 import com.campusfind.infrastructure.persistence.repository.UserRepository;
@@ -78,6 +80,10 @@ public class FoundItemService {
             ItemAvailabilityStatus.AVAILABLE,
             ItemAvailabilityStatus.CLAIMED
     );
+    private static final List<HandoverStatus> MODE2_PUBLIC_HANDOVER_STATUSES = List.of(
+            HandoverStatus.WITH_FINDER,
+            HandoverStatus.SELF_CONFIRMED
+    );
 
     private final FoundItemRepository foundItemRepository;
     private final FoundItemImageRepository foundItemImageRepository;
@@ -90,6 +96,7 @@ public class FoundItemService {
     private final SecurityOfficerProfileRepository securityOfficerProfileRepository;
     private final StorageService storageService;
     private final ReputationService reputationService;
+    private final ReputationTransactionRepository reputationTransactionRepository;
     private final MatchingService matchingService;
     private final WorkflowConfigService workflowConfigService;
     private final NotificationService notificationService;
@@ -98,6 +105,44 @@ public class FoundItemService {
 
     @Value("${app.storage.bucket:found-items}")
     private String storageBucket;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public FoundItemService(
+            FoundItemRepository foundItemRepository,
+            FoundItemImageRepository foundItemImageRepository,
+            FoundItemHandoverLogRepository foundItemHandoverLogRepository,
+            ClaimRepository claimRepository,
+            UserRepository userRepository,
+            CategoryRepository categoryRepository,
+            LocationRepository locationRepository,
+            SecurityOfficeRepository securityOfficeRepository,
+            SecurityOfficerProfileRepository securityOfficerProfileRepository,
+            StorageService storageService,
+            ReputationService reputationService,
+            ReputationTransactionRepository reputationTransactionRepository,
+            MatchingService matchingService,
+            WorkflowConfigService workflowConfigService,
+            NotificationService notificationService,
+            ApplicationEventPublisher eventPublisher,
+            AuditService auditService) {
+        this.foundItemRepository = foundItemRepository;
+        this.foundItemImageRepository = foundItemImageRepository;
+        this.foundItemHandoverLogRepository = foundItemHandoverLogRepository;
+        this.claimRepository = claimRepository;
+        this.userRepository = userRepository;
+        this.categoryRepository = categoryRepository;
+        this.locationRepository = locationRepository;
+        this.securityOfficeRepository = securityOfficeRepository;
+        this.securityOfficerProfileRepository = securityOfficerProfileRepository;
+        this.storageService = storageService;
+        this.reputationService = reputationService;
+        this.reputationTransactionRepository = reputationTransactionRepository;
+        this.matchingService = matchingService;
+        this.workflowConfigService = workflowConfigService;
+        this.notificationService = notificationService;
+        this.eventPublisher = eventPublisher;
+        this.auditService = auditService;
+    }
 
     public FoundItemService(
             FoundItemRepository foundItemRepository,
@@ -116,22 +161,11 @@ public class FoundItemService {
             NotificationService notificationService,
             ApplicationEventPublisher eventPublisher,
             AuditService auditService) {
-        this.foundItemRepository = foundItemRepository;
-        this.foundItemImageRepository = foundItemImageRepository;
-        this.foundItemHandoverLogRepository = foundItemHandoverLogRepository;
-        this.claimRepository = claimRepository;
-        this.userRepository = userRepository;
-        this.categoryRepository = categoryRepository;
-        this.locationRepository = locationRepository;
-        this.securityOfficeRepository = securityOfficeRepository;
-        this.securityOfficerProfileRepository = securityOfficerProfileRepository;
-        this.storageService = storageService;
-        this.reputationService = reputationService;
-        this.matchingService = matchingService;
-        this.workflowConfigService = workflowConfigService;
-        this.notificationService = notificationService;
-        this.eventPublisher = eventPublisher;
-        this.auditService = auditService;
+        this(foundItemRepository, foundItemImageRepository, foundItemHandoverLogRepository,
+                claimRepository, userRepository, categoryRepository, locationRepository,
+                securityOfficeRepository, securityOfficerProfileRepository, storageService,
+                reputationService, null, matchingService, workflowConfigService,
+                notificationService, eventPublisher, auditService);
     }
 
     @Transactional
@@ -174,13 +208,13 @@ public class FoundItemService {
 
         int reservedPoints = 0;
         if (activeMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+            // Public listing visibility is independent of physical handover status in Mode 2
+            entity.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
             if (Boolean.TRUE.equals(request.handedOver())) {
                 entity.setHandoverStatus(HandoverStatus.SELF_CONFIRMED);
                 entity.setSelfConfirmedHandoverAt(Instant.now());
-                entity.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
             } else {
                 entity.setHandoverStatus(HandoverStatus.WITH_FINDER);
-                entity.setAvailabilityStatus(ItemAvailabilityStatus.UNAVAILABLE);
             }
         }
 
@@ -194,8 +228,7 @@ public class FoundItemService {
             matchingService.createManualMatchForEntity(finder, saved, request.linkedLostReportId());
         }
 
-        if (activeMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
-                && saved.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
+        if (activeMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
             matchingService.matchForFoundItem(saved);
         }
 
@@ -279,6 +312,20 @@ public class FoundItemService {
             ItemAvailabilityStatus status,
             Pageable pageable,
             String userEmail) {
+        return getPublicFoundItems(query, categoryId, locationId, fromDate, toDate, status, null, pageable, userEmail);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PublicFoundItemResponse> getPublicFoundItems(
+            String query,
+            UUID categoryId,
+            UUID locationId,
+            Instant fromDate,
+            Instant toDate,
+            ItemAvailabilityStatus status,
+            HandoverStatus handoverStatus,
+            Pageable pageable,
+            String userEmail) {
 
         UserEntity currentUser = userEmail != null ? userRepository.findByEmail(userEmail).orElse(null) : null;
         UUID currentUserId = currentUser != null ? currentUser.getId() : null;
@@ -292,13 +339,17 @@ public class FoundItemService {
                     cb.equal(root.get("handoverStatus"), HandoverStatus.CONFIRMED),
                     root.get("availabilityStatus").in(MODE1_PUBLIC_STATUSES)
             );
-            // Mode 2: Finder-confirmed handed over items in AVAILABLE / CLAIMED (COMPLETED hidden)
+            // Mode 2: Student-reported items (WITH_FINDER or SELF_CONFIRMED) in AVAILABLE / CLAIMED (COMPLETED/CANCELLED/OVERDUE hidden)
             Predicate mode2Visible = cb.and(
                     cb.equal(root.get("workflowMode"), WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION),
-                    cb.equal(root.get("handoverStatus"), HandoverStatus.SELF_CONFIRMED),
+                    root.get("handoverStatus").in(MODE2_PUBLIC_HANDOVER_STATUSES),
                     root.get("availabilityStatus").in(MODE2_PUBLIC_STATUSES)
             );
             predicates.add(cb.or(mode1Visible, mode2Visible));
+
+            if (handoverStatus != null) {
+                predicates.add(cb.equal(root.get("handoverStatus"), handoverStatus));
+            }
 
             if (status != null) {
                 if (!MODE1_PUBLIC_STATUSES.contains(status) && !MODE2_PUBLIC_STATUSES.contains(status)) {
@@ -309,9 +360,15 @@ public class FoundItemService {
 
             if (query != null && !query.trim().isEmpty()) {
                 String pattern = "%" + query.trim().toLowerCase() + "%";
-                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
+                var catJoin = root.join("category", jakarta.persistence.criteria.JoinType.LEFT);
+                var locJoin = root.join("location", jakarta.persistence.criteria.JoinType.LEFT);
+                Predicate titleLike = cb.like(cb.lower(cb.coalesce(root.get("title"), "")), pattern);
                 Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), pattern);
-                predicates.add(cb.or(titleLike, descLike));
+                Predicate catLike = cb.like(cb.lower(cb.coalesce(catJoin.get("name"), "")), pattern);
+                Predicate locLike = cb.like(cb.lower(cb.coalesce(locJoin.get("name"), "")), pattern);
+                Predicate colourLike = cb.like(cb.lower(cb.coalesce(root.get("colour"), "")), pattern);
+                Predicate brandLike = cb.like(cb.lower(cb.coalesce(root.get("brandModel"), "")), pattern);
+                predicates.add(cb.or(titleLike, descLike, catLike, locLike, colourLike, brandLike));
             }
 
             if (categoryId != null) {
@@ -333,8 +390,11 @@ public class FoundItemService {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        return foundItemRepository.findAll(spec, pageable)
-                .map(entity -> mapToPublicResponse(entity, currentUserId));
+        Page<FoundItemEntity> resultPage = foundItemRepository.findAll(spec, pageable);
+        List<UUID> itemIds = resultPage.getContent().stream().map(FoundItemEntity::getId).toList();
+        Map<UUID, Long> claimCounts = fetchActiveClaimCountsMap(itemIds);
+        return resultPage.map(entity -> mapToPublicResponse(
+                entity, currentUserId, claimCounts.getOrDefault(entity.getId(), 0L)));
     }
 
     @Transactional(readOnly = true)
@@ -348,8 +408,9 @@ public class FoundItemService {
 
         UserEntity currentUser = userEmail != null ? userRepository.findByEmail(userEmail).orElse(null) : null;
         UUID currentUserId = currentUser != null ? currentUser.getId() : null;
+        long activeClaims = fetchActiveClaimCountsMap(List.of(item.getId())).getOrDefault(item.getId(), 0L);
 
-        return mapToPublicResponse(item, currentUserId);
+        return mapToPublicResponse(item, currentUserId, activeClaims);
     }
 
     @Transactional(readOnly = true)
@@ -722,10 +783,21 @@ public class FoundItemService {
         Instant cutoff = Instant.now().minus(threshold);
         List<FoundItemEntity> items = foundItemRepository.findByHandoverStatusAndCreatedAtBeforeOrderByCreatedAtAsc(
                 HandoverStatus.PENDING, cutoff);
-        Map<UUID, List<LinkedMatchInfo>> linkedMap = matchingService.getLinkedMatchesByFoundItemIds(
-                items.stream().map(FoundItemEntity::getId).toList());
+        List<UUID> itemIds = items.stream().map(FoundItemEntity::getId).toList();
+        Map<UUID, List<LinkedMatchInfo>> linkedMap = matchingService.getLinkedMatchesByFoundItemIds(itemIds);
+        Map<UUID, Long> claimCounts = fetchActiveClaimCountsMap(itemIds);
+        Map<UUID, int[]> pointsMap = fetchPointsSummaryMap(itemIds);
         return items.stream()
-                .map(item -> mapToResponse(item, true, linkedMap.getOrDefault(item.getId(), List.of())))
+                .map(item -> {
+                    int[] pts = pointsMap.getOrDefault(item.getId(), new int[2]);
+                    return mapToResponse(
+                            item,
+                            true,
+                            linkedMap.getOrDefault(item.getId(), List.of()),
+                            claimCounts.getOrDefault(item.getId(), 0L),
+                            pts[0],
+                            pts[1]);
+                })
                 .toList();
     }
 
@@ -760,14 +832,20 @@ public class FoundItemService {
         Specification<FoundItemEntity> spec = (root, cq, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (officer.getRole() == UserRole.SECURITY_OFFICER) {
-                predicates.add(cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED));
-            }
+            // Inventory register is visible in every workflow mode (read-only in Mode 2).
             if (finalOfficeId != null) {
                 predicates.add(cb.equal(root.get("designatedSecurityOffice").get("id"), finalOfficeId));
             }
             if (availabilityStatus != null) {
-                predicates.add(cb.equal(root.get("availabilityStatus"), availabilityStatus));
+                if (availabilityStatus == ItemAvailabilityStatus.RETURNED) {
+                    predicates.add(root.get("availabilityStatus").in(
+                            ItemAvailabilityStatus.RETURNED,
+                            ItemAvailabilityStatus.COMPLETED,
+                            ItemAvailabilityStatus.COLLECTED
+                    ));
+                } else {
+                    predicates.add(cb.equal(root.get("availabilityStatus"), availabilityStatus));
+                }
             }
             if (handoverStatus != null) {
                 predicates.add(cb.equal(root.get("handoverStatus"), handoverStatus));
@@ -780,19 +858,31 @@ public class FoundItemService {
             }
             if (query != null && !query.isBlank()) {
                 String pattern = "%" + query.trim().toLowerCase() + "%";
-                Predicate titleMatch = cb.like(cb.lower(root.get("title")), pattern);
+                var catJoin = root.join("category", jakarta.persistence.criteria.JoinType.LEFT);
+                var locJoin = root.join("location", jakarta.persistence.criteria.JoinType.LEFT);
+                var finderJoin = root.join("finder", jakarta.persistence.criteria.JoinType.LEFT);
+                Predicate titleMatch = cb.like(cb.lower(cb.coalesce(root.get("title"), "")), pattern);
                 Predicate descMatch = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), pattern);
-                predicates.add(cb.or(titleMatch, descMatch));
+                Predicate catMatch = cb.like(cb.lower(cb.coalesce(catJoin.get("name"), "")), pattern);
+                Predicate locMatch = cb.like(cb.lower(cb.coalesce(locJoin.get("name"), "")), pattern);
+                Predicate colourMatch = cb.like(cb.lower(cb.coalesce(root.get("colour"), "")), pattern);
+                Predicate brandMatch = cb.like(cb.lower(cb.coalesce(root.get("brandModel"), "")), pattern);
+                Predicate finderNameMatch = cb.like(cb.lower(cb.coalesce(finderJoin.get("fullName"), "")), pattern);
+                Predicate finderEmailMatch = cb.like(cb.lower(cb.coalesce(finderJoin.get("email"), "")), pattern);
+                Predicate finderIndexMatch = cb.like(cb.lower(cb.coalesce(finderJoin.get("indexNumber"), "")), pattern);
+                predicates.add(cb.or(
+                        titleMatch, descMatch, catMatch, locMatch, colourMatch, brandMatch,
+                        finderNameMatch, finderEmailMatch, finderIndexMatch));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable));
+        return mapPageWithLinkedMatches(foundItemRepository.findAll(spec, pageable), true);
     }
 
     public Page<FoundItemResponse> mapAdminPage(Page<FoundItemEntity> page) {
-        return mapPageWithLinkedMatches(page);
+        return mapPageWithLinkedMatches(page, true);
     }
 
     private boolean isPubliclyEligible(FoundItemEntity item) {
@@ -800,7 +890,7 @@ public class FoundItemService {
             return item.getHandoverStatus() == HandoverStatus.CONFIRMED
                     && MODE1_PUBLIC_STATUSES.contains(item.getAvailabilityStatus());
         }
-        return item.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+        return MODE2_PUBLIC_HANDOVER_STATUSES.contains(item.getHandoverStatus())
                 && MODE2_PUBLIC_STATUSES.contains(item.getAvailabilityStatus());
     }
 
@@ -810,10 +900,67 @@ public class FoundItemService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    private Map<UUID, Long> fetchActiveClaimCountsMap(List<UUID> itemIds) {
+        Map<UUID, Long> map = new java.util.HashMap<>();
+        if (itemIds == null || itemIds.isEmpty()) {
+            return map;
+        }
+        for (Object[] row : claimRepository.countPendingClaimsByFoundItemIds(itemIds)) {
+            if (row != null && row.length >= 2 && row[0] instanceof UUID id && row[1] instanceof Number count) {
+                map.put(id, count.longValue());
+            }
+        }
+        return map;
+    }
+
+    private Map<UUID, int[]> fetchPointsSummaryMap(List<UUID> itemIds) {
+        Map<UUID, int[]> map = new java.util.HashMap<>();
+        if (itemIds == null || itemIds.isEmpty() || reputationTransactionRepository == null) {
+            return map;
+        }
+        for (Object[] row : reputationTransactionRepository.findFoundItemPointsSummaryByItemIds(itemIds)) {
+            if (row != null && row.length >= 3 && row[0] instanceof UUID id
+                    && row[1] instanceof ReputationTransactionStatus st
+                    && row[2] instanceof Number pts) {
+                int[] tuple = map.computeIfAbsent(id, k -> new int[2]);
+                if (st == ReputationTransactionStatus.RESERVED) {
+                    tuple[0] += pts.intValue();
+                } else if (st == ReputationTransactionStatus.CREDITED) {
+                    tuple[1] += pts.intValue();
+                }
+            }
+        }
+        return map;
+    }
+
     private Page<FoundItemResponse> mapPageWithLinkedMatches(Page<FoundItemEntity> page) {
+        return mapPageWithLinkedMatches(page, false);
+    }
+
+    private Page<FoundItemResponse> mapPageWithLinkedMatches(Page<FoundItemEntity> page, boolean includeOfficerPartyDetails) {
         List<UUID> itemIds = page.getContent().stream().map(FoundItemEntity::getId).toList();
         Map<UUID, List<LinkedMatchInfo>> linkedMap = matchingService.getLinkedMatchesByFoundItemIds(itemIds);
-        return page.map(item -> mapToResponse(item, true, linkedMap.getOrDefault(item.getId(), List.of())));
+        Map<UUID, Long> claimCounts = fetchActiveClaimCountsMap(itemIds);
+        Map<UUID, int[]> pointsMap = fetchPointsSummaryMap(itemIds);
+        Map<UUID, com.campusfind.infrastructure.persistence.entity.ClaimEntity> completedClaimsMap = new java.util.HashMap<>();
+        if (includeOfficerPartyDetails && !itemIds.isEmpty()) {
+            for (var c : claimRepository.findByFoundItemIdInAndStatus(itemIds, com.campusfind.domain.claim.ClaimStatus.COMPLETED)) {
+                completedClaimsMap.putIfAbsent(c.getFoundItem().getId(), c);
+            }
+        }
+        return page.map(item -> {
+            int[] pts = pointsMap.getOrDefault(item.getId(), new int[2]);
+            var completedClaim = includeOfficerPartyDetails ? completedClaimsMap.get(item.getId()) : null;
+            return mapToResponse(
+                    item,
+                    true,
+                    linkedMap.getOrDefault(item.getId(), List.of()),
+                    claimCounts.getOrDefault(item.getId(), 0L),
+                    pts[0],
+                    pts[1],
+                    includeOfficerPartyDetails,
+                    completedClaim);
+        });
     }
 
     private UserEntity getUserByEmail(String email) {
@@ -826,14 +973,64 @@ public class FoundItemService {
                 ? matchingService.getLinkedMatchesByFoundItemIds(List.of(entity.getId()))
                         .getOrDefault(entity.getId(), List.of())
                 : List.of();
-        return mapToResponse(entity, includeSensitive, linkedMatches);
+        long activeClaims = includeSensitive
+                ? fetchActiveClaimCountsMap(List.of(entity.getId())).getOrDefault(entity.getId(), 0L)
+                : 0L;
+        int[] pts = includeSensitive
+                ? fetchPointsSummaryMap(List.of(entity.getId())).getOrDefault(entity.getId(), new int[2])
+                : new int[2];
+        return mapToResponse(entity, includeSensitive, linkedMatches, activeClaims, pts[0], pts[1]);
     }
 
     private FoundItemResponse mapToResponse(
-            FoundItemEntity entity, boolean includeSensitive, List<LinkedMatchInfo> linkedMatches) {
+            FoundItemEntity entity,
+            boolean includeSensitive,
+            List<LinkedMatchInfo> linkedMatches,
+            long activeClaimsCount,
+            int reservedPoints,
+            int creditedPoints) {
+        return mapToResponse(entity, includeSensitive, linkedMatches, activeClaimsCount, reservedPoints, creditedPoints, false, null);
+    }
+
+    private FoundItemResponse mapToResponse(
+            FoundItemEntity entity,
+            boolean includeSensitive,
+            List<LinkedMatchInfo> linkedMatches,
+            long activeClaimsCount,
+            int reservedPoints,
+            int creditedPoints,
+            boolean includeOfficerPartyDetails,
+            com.campusfind.infrastructure.persistence.entity.ClaimEntity completedClaim) {
         List<FoundItemImageResponse> imageResponses = entity.getImages().stream()
                 .map(this::mapToImageResponse)
                 .toList();
+
+        String finderEmail = (includeSensitive && includeOfficerPartyDetails && entity.getFinder() != null)
+                ? entity.getFinder().getEmail()
+                : null;
+        String finderIndexNumber = (includeSensitive && includeOfficerPartyDetails && entity.getFinder() != null)
+                ? entity.getFinder().getIndexNumber()
+                : null;
+
+        UUID completedClaimId = completedClaim != null ? completedClaim.getId() : null;
+        String claimantName = (completedClaim != null && completedClaim.getClaimant() != null)
+                ? completedClaim.getClaimant().getFullName()
+                : null;
+        String claimantEmail = (completedClaim != null && completedClaim.getClaimant() != null)
+                ? completedClaim.getClaimant().getEmail()
+                : null;
+        String claimantIndexNumber = null;
+        if (completedClaim != null) {
+            claimantIndexNumber = (completedClaim.getIndexNumber() != null && !completedClaim.getIndexNumber().isBlank())
+                    ? completedClaim.getIndexNumber()
+                    : (completedClaim.getClaimant() != null ? completedClaim.getClaimant().getIndexNumber() : null);
+        }
+        Instant collectedAt = null;
+        if (completedClaim != null) {
+            collectedAt = completedClaim.getClaimantCollectedAt() != null
+                    ? completedClaim.getClaimantCollectedAt()
+                    : completedClaim.getUpdatedAt();
+        }
 
         return new FoundItemResponse(
                 entity.getId(),
@@ -864,7 +1061,17 @@ public class FoundItemService {
                 entity.getBrandModel(),
                 entity.getSelfConfirmedHandoverAt(),
                 entity.getOverdueAt(),
-                entity.getHandoverStatus() == HandoverStatus.CONFIRMED
+                entity.getHandoverStatus() == HandoverStatus.CONFIRMED,
+                activeClaimsCount,
+                reservedPoints,
+                creditedPoints,
+                finderEmail,
+                finderIndexNumber,
+                completedClaimId,
+                claimantName,
+                claimantEmail,
+                claimantIndexNumber,
+                collectedAt
         );
     }
 
@@ -889,7 +1096,7 @@ public class FoundItemService {
         );
     }
 
-    private PublicFoundItemResponse mapToPublicResponse(FoundItemEntity entity, UUID currentUserId) {
+    private PublicFoundItemResponse mapToPublicResponse(FoundItemEntity entity, UUID currentUserId, long activeClaimsCount) {
         List<String> imageUrls = entity.getImages().stream()
                 .map(FoundItemImageEntity::getPublicUrl)
                 .toList();
@@ -912,7 +1119,8 @@ public class FoundItemService {
                 entity.getHandoverStatus(),
                 entity.getColour(),
                 entity.getBrandModel(),
-                entity.getHandoverStatus() == HandoverStatus.CONFIRMED
+                entity.getHandoverStatus() == HandoverStatus.CONFIRMED,
+                activeClaimsCount
         );
     }
 
