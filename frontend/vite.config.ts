@@ -70,7 +70,9 @@ export default defineConfig({
           {
             // Never cache authenticated REST API responses, tokens, lost/found records, claims, or officer data
             urlPattern: ({ url }) =>
-              url.pathname.startsWith('/api/') || url.pathname.startsWith('/actuator/'),
+              url.pathname.startsWith('/api/') ||
+              url.pathname.startsWith('/actuator/') ||
+              url.hostname.endsWith('.onrender.com'),
             handler: 'NetworkOnly',
           },
           {
@@ -110,6 +112,23 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+    },
+  },
+  esbuild: {
+    pure: ['console.log', 'console.debug'],
+  },
+  build: {
+    target: 'es2020',
+    sourcemap: false,
+    cssCodeSplit: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-icons': ['lucide-react'],
+          'vendor-http': ['axios'],
+        },
+      },
     },
   },
   server: {
