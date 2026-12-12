@@ -1,0 +1,57 @@
+# Production profile tuned for Render Free Tier (512MB RAM, 0.1 vCPU) + Supabase Free Tier
+server:
+  shutdown: graceful
+  compression:
+    enabled: true
+    min-response-size: 1024
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain,text/css,application/javascript
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:25}
+      min-spare: ${TOMCAT_MIN_SPARE_THREADS:4}
+    max-connections: ${TOMCAT_MAX_CONNECTIONS:200}
+    accept-count: 50
+    connection-timeout: 20s
+
+spring:
+  jmx:
+    enabled: false
+  lifecycle:
+    timeout-per-shutdown-phase: 15s
+
+  datasource:
+    hikari:
+      # Conservative pool size for Render Free RAM & Supabase Free connection limits
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:5}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
+      idle-timeout: 180000
+      keepalive-time: 60000
+      connection-timeout: 30000
+      max-lifetime: 600000
+
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+
+# Render Free Tier has an ephemeral filesystem; default to Supabase storage in production
+app:
+  storage:
+    provider: ${STORAGE_PROVIDER:supabase}
+
+# Disable OpenAPI / Swagger UI in production by default to reduce memory & attack surface
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_UI_ENABLED:false}
+
+logging:
+  level:
+    root: WARN
+    com.campusfind: INFO
+    org.springframework.web: WARN
+    org.hibernate.SQL: WARN
