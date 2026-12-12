@@ -332,19 +332,23 @@ class ConfigurableWorkflowModesIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.workflowMode", is("STUDENT_REPORTED_SECURITY_COLLECTION")))
                 .andExpect(jsonPath("$.handoverStatus", is("WITH_FINDER")))
-                .andExpect(jsonPath("$.availabilityStatus", is("UNAVAILABLE")))
+                .andExpect(jsonPath("$.availabilityStatus", is("AVAILABLE")))
                 .andExpect(jsonPath("$.handoverVerifiedByOfficer", is(false)))
                 .andReturn();
         UUID foundItemId = UUID.fromString(objectMapper.readTree(withFinderRes.getResponse().getContentAsString()).get("id").asText());
 
-        // Verify WITH_FINDER item is NOT publicly visible in Browse Found Items
+        // CRITICAL MODE 2 RULE: WITH_FINDER item IS immediately publicly visible in Browse Found Items
         mockMvc.perform(get("/api/v1/found-items/public")
                         .header("Authorization", "Bearer " + ownerAToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()", is(0)));
+                .andExpect(jsonPath("$.content.length()", is(1)))
+                .andExpect(jsonPath("$.content[0].handoverStatus", is("WITH_FINDER")))
+                .andExpect(jsonPath("$.content[0].availabilityStatus", is("AVAILABLE")))
+                .andExpect(jsonPath("$.content[0].finderName").doesNotExist());
         mockMvc.perform(get("/api/v1/found-items/public/" + foundItemId)
                         .header("Authorization", "Bearer " + ownerAToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.handoverStatus", is("WITH_FINDER")));
 
         // Verify points are NOT reserved or credited while WITH_FINDER
         mockMvc.perform(get("/api/v1/users/me/reputation")
@@ -353,17 +357,38 @@ class ConfigurableWorkflowModesIntegrationTest {
                 .andExpect(jsonPath("$.currentBalance", is(0)))
                 .andExpect(jsonPath("$.reservedBalance", is(0)));
 
-        // Unrelated Claimant Bob CANNOT claim an unpublished WITH_FINDER item directly
-        mockMvc.perform(multipart("/api/v1/found-items/" + foundItemId + "/claims")
+        // Student (Claimant Bob) CAN directly claim a publicly listed WITH_FINDER item (Case A: pre-handover claim)
+        MvcResult bobClaimRes = mockMvc.perform(multipart("/api/v1/found-items/" + foundItemId + "/claims")
                         .param("indexNumber", "230003C")
-                        .param("ownershipDescription", "I lost a scientific calculator yesterday")
+                        .param("ownershipDescription", "I lost a silver Casio scientific calculator yesterday")
                         .header("Authorization", "Bearer " + claimantBToken))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status", is("PENDING")))
+                .andExpect(jsonPath("$.foundItemHandoverStatus", is("WITH_FINDER")))
+                .andReturn();
+        UUID bobClaimId = UUID.fromString(objectMapper.readTree(bobClaimRes.getResponse().getContentAsString()).get("id").asText());
 
-        // Security Officer CANNOT run officer confirm-handover on a Mode 2 item
+        // Finder received HANDOVER_REQUESTED notification upon WITH_FINDER claim
+        assertThat(notificationRepository.findAll().stream()
+                .filter(n -> n.getRecipient().getId().equals(finder.getId()))
+                .filter(n -> n.getNotificationType() == NotificationType.HANDOVER_REQUESTED)
+                .count()).isGreaterThanOrEqualTo(1);
+
+        // Found Item remains visible with CLAIMED status & activeClaimsCount = 1 while still WITH_FINDER
+        mockMvc.perform(get("/api/v1/found-items/public/" + foundItemId)
+                        .header("Authorization", "Bearer " + ownerAToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.handoverStatus", is("WITH_FINDER")))
+                .andExpect(jsonPath("$.availabilityStatus", is("CLAIMED")))
+                .andExpect(jsonPath("$.activeClaimsCount", is(1)));
+
+        // Security Officer CANNOT approve/verify Mode 2 handover, but retains read-only claim oversight
         mockMvc.perform(post("/api/v1/officer/found-items/" + foundItemId + "/confirm-handover")
                         .header("Authorization", "Bearer " + officerToken))
                 .andExpect(status().isConflict());
+        mockMvc.perform(get("/api/v1/claims/" + bobClaimId)
+                        .header("Authorization", "Bearer " + officerToken))
+                .andExpect(status().isOk());
 
         // Finder uses Method B ("I Found Something Similar") to notify Owner A while WITH_FINDER
         MvcResult matchRes = mockMvc.perform(post("/api/v1/matches/manual")
@@ -381,7 +406,7 @@ class ConfigurableWorkflowModesIntegrationTest {
                 .filter(n -> n.getNotificationType() == NotificationType.POTENTIAL_MATCH_FOUND)
                 .anyMatch(n -> n.getMessage().contains("not yet been handed over"))).isTrue();
 
-        // Owner A submits Claim against matched WITH_FINDER item (requests handover!)
+        // Owner A submits competing Claim against matched WITH_FINDER item
         MvcResult ownerClaimRes = mockMvc.perform(multipart("/api/v1/matches/" + matchId + "/claims")
                         .param("ownershipDescription", "My Casio fx-991EX has initials A.M. scratched on battery cover")
                         .param("intendedCollection", "true")
@@ -415,6 +440,8 @@ class ConfigurableWorkflowModesIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.handoverStatus", is("SELF_CONFIRMED")))
                 .andExpect(jsonPath("$.availabilityStatus", is("CLAIMED")))
+                .andExpect(jsonPath("$.activeClaimsCount", is(2)))
+                .andExpect(jsonPath("$.reservedPoints", is(25)))
                 .andExpect(jsonPath("$.handoverVerifiedByOfficer", is(false)))
                 .andExpect(jsonPath("$.selfConfirmedHandoverAt", not(nullValue())));
 
@@ -425,32 +452,32 @@ class ConfigurableWorkflowModesIntegrationTest {
                 .andExpect(jsonPath("$.reservedBalance", is(25)))
                 .andExpect(jsonPath("$.currentBalance", is(0)));
 
-        // Item is now visible in public Browse Found Items (as CLAIMED) without PII!
+        // Item remains visible in public Browse Found Items (as CLAIMED) without PII!
         mockMvc.perform(get("/api/v1/found-items/public")
                         .header("Authorization", "Bearer " + claimantBToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()", is(1)))
                 .andExpect(jsonPath("$.content[0].availabilityStatus", is("CLAIMED")))
                 .andExpect(jsonPath("$.content[0].handoverStatus", is("SELF_CONFIRMED")))
+                .andExpect(jsonPath("$.content[0].activeClaimsCount", is(2)))
                 .andExpect(jsonPath("$.content[0].handoverVerifiedByOfficer", is(false)))
                 .andExpect(jsonPath("$.content[0].finderName").doesNotExist());
 
-        // Second student (Claimant Bob) submits a competing claim on the same Mode 2 item
-        MvcResult bobClaimRes = mockMvc.perform(multipart("/api/v1/found-items/" + foundItemId + "/claims")
-                        .param("indexNumber", "230003C")
-                        .param("ownershipDescription", "Thought this silver scientific calculator might belong to me")
-                        .header("Authorization", "Bearer " + claimantBToken))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.status", is("PENDING")))
-                .andReturn();
-        UUID bobClaimId = UUID.fromString(objectMapper.readTree(bobClaimRes.getResponse().getContentAsString()).get("id").asText());
+        // Multiple-claim count visible to Admin oversight
+        mockMvc.perform(get("/api/v1/admin/oversight/summary")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.multipleClaimCases", is(1)));
 
-        // Security Officer website approval must be blocked on Mode 2 claims
+        // Security Officer website approval must be blocked on Mode 2 claims; Admin retains read oversight
         mockMvc.perform(post("/api/v1/officer/claims/" + ownerClaimId + "/approve")
                         .header("Authorization", "Bearer " + officerToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/claims/" + ownerClaimId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
 
         // Owner A physically verifies and collects at Security Office, then confirms in CampusFind
         mockMvc.perform(post("/api/v1/claims/" + ownerClaimId + "/confirm-collection")
@@ -495,11 +522,13 @@ class ConfigurableWorkflowModesIntegrationTest {
                         .header("Authorization", "Bearer " + claimantBToken))
                 .andExpect(status().isNotFound());
 
-        // Record is preserved in Finder's My Found Reports
+        // Record is preserved in Finder's My Found Reports with credited points = 25
         mockMvc.perform(get("/api/v1/found-items/me")
                         .header("Authorization", "Bearer " + finderToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].availabilityStatus", is("COMPLETED")));
+                .andExpect(jsonPath("$.content[0].availabilityStatus", is("COMPLETED")))
+                .andExpect(jsonPath("$.content[0].creditedPoints", is(25)))
+                .andExpect(jsonPath("$.content[0].reservedPoints", is(0)));
     }
 
     @Test

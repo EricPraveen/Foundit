@@ -24,7 +24,6 @@ import {
   type HandoverStatus,
 } from '@/features/officer';
 import { useCategories } from '@/features/categories/hooks/useCategories';
-import { useLocations } from '@/features/locations/hooks/useLocations';
 
 export const OfficerFoundItemsPage: React.FC = () => {
   const {
@@ -34,9 +33,7 @@ export const OfficerFoundItemsPage: React.FC = () => {
     error,
     filters,
     setAvailabilityStatus,
-    setHandoverStatus,
     setCategoryId,
-    setLocationId,
     setQuery,
     setPage,
     resetFilters,
@@ -44,7 +41,6 @@ export const OfficerFoundItemsPage: React.FC = () => {
   } = useOfficerFoundItems();
 
   const { categories } = useCategories();
-  const { locations } = useLocations();
 
   const [searchInput, setSearchInput] = useState(filters.query || '');
   const [selectedItemForHistory, setSelectedItemForHistory] = useState<FoundItemResponse | null>(null);
@@ -78,6 +74,10 @@ export const OfficerFoundItemsPage: React.FC = () => {
         return <Badge variant="warning" size="sm">PENDING HANDOVER</Badge>;
       case 'CANCELLED':
         return <Badge variant="danger" size="sm">CANCELLED</Badge>;
+      case 'WITH_FINDER':
+        return <Badge variant="info" size="sm">WITH FINDER</Badge>;
+      case 'SELF_CONFIRMED':
+        return <Badge variant="success" size="sm">HANDED TO OFFICE</Badge>;
       default:
         return <Badge variant="outline" size="sm">{status}</Badge>;
     }
@@ -129,8 +129,9 @@ export const OfficerFoundItemsPage: React.FC = () => {
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search inventory by title or description..."
-                className="w-full rounded-md border border-[var(--border-subtle)] pl-9 pr-3 py-2 text-sm focus:border-campus-700 focus:outline-none focus:ring-1 focus:ring-campus-700"
+                placeholder="Search by item, category, location, or finder name/email..."
+                aria-label="Search found items inventory"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 pl-9 pr-3 py-2 text-sm focus:border-[var(--accent-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
               />
             </div>
             <Button type="submit" variant="primary" size="md">
@@ -151,75 +152,35 @@ export const OfficerFoundItemsPage: React.FC = () => {
             )}
           </form>
 
-          {/* Filters Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
-            {/* Availability Status Filter */}
+          {/* Simple Filters Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
             <div>
-              <label className="font-medium text-[var(--text-secondary)] block mb-1">Availability Status</label>
+              <label className="font-medium text-[var(--text-secondary)] block mb-1">Status</label>
               <select
                 value={filters.availabilityStatus || ''}
                 onChange={(e) =>
-                  setAvailabilityStatus(
-                    (e.target.value as ItemAvailabilityStatus) || undefined
-                  )
+                  setAvailabilityStatus((e.target.value as ItemAvailabilityStatus) || undefined)
                 }
-                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                className="w-full rounded-lg border border-[var(--border-subtle)] p-2 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
-                <option value="">All Availabilities</option>
-                <option value="AVAILABLE">AVAILABLE (Catalog Live)</option>
-                <option value="CLAIM_PENDING">CLAIM_PENDING (Reserved)</option>
-                <option value="RETURNED">RETURNED (Collected)</option>
-                <option value="UNCLAIMED">UNCLAIMED</option>
-                <option value="DISPOSED">DISPOSED</option>
+                <option value="">All</option>
+                <option value="AVAILABLE">Available</option>
+                <option value="UNAVAILABLE">Not yet available</option>
+                <option value="CLAIM_PENDING">Claim pending</option>
+                <option value="RETURNED">Returned</option>
               </select>
             </div>
-
-            {/* Handover Status Filter */}
-            <div>
-              <label className="font-medium text-[var(--text-secondary)] block mb-1">Handover Status</label>
-              <select
-                value={filters.handoverStatus || ''}
-                onChange={(e) =>
-                  setHandoverStatus((e.target.value as HandoverStatus) || undefined)
-                }
-                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-              >
-                <option value="">All Handover States</option>
-                <option value="CONFIRMED">CONFIRMED (In Custody)</option>
-                <option value="PENDING">PENDING (Not Handed In)</option>
-                <option value="CANCELLED">CANCELLED</option>
-              </select>
-            </div>
-
-            {/* Category Dropdown */}
             <div>
               <label className="font-medium text-[var(--text-secondary)] block mb-1">Category</label>
               <select
                 value={filters.categoryId || ''}
                 onChange={(e) => setCategoryId(e.target.value || undefined)}
-                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                className="w-full rounded-lg border border-[var(--border-subtle)] p-2 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
               >
-                <option value="">All Categories</option>
+                <option value="">All</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Location Dropdown */}
-            <div>
-              <label className="font-medium text-[var(--text-secondary)] block mb-1">Location</label>
-              <select
-                value={filters.locationId || ''}
-                onChange={(e) => setLocationId(e.target.value || undefined)}
-                className="w-full rounded border border-[var(--border-subtle)] p-1.5 text-xs bg-[var(--bg-elevated)] text-[var(--text-primary)]"
-              >
-                <option value="">All Locations</option>
-                {locations.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.name}
                   </option>
                 ))}
               </select>

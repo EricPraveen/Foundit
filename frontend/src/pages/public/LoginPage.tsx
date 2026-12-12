@@ -98,7 +98,7 @@ export const LoginPage: React.FC = () => {
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
       <Card className="w-full max-w-md rounded-[26px]">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] border border-[var(--border-subtle)] mb-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-orange)] text-[#0A0D09] shadow-fern-sm mb-3">
             <LogIn className="h-5 w-5" />
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Log In to CampusFind</CardTitle>
@@ -143,12 +143,12 @@ export const LoginPage: React.FC = () => {
             {/* Password Field */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="loginPassword" className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label htmlFor="loginPassword" className="block text-sm font-medium text-[var(--text-primary)]">
                   Password
                 </label>
                 <Link
                   to={ROUTES.PUBLIC.FORGOT_PASSWORD}
-                  className="text-xs text-fern-700 dark:text-fern-400 hover:text-fern-900 dark:hover:text-fern-300 hover:underline"
+                  className="text-xs font-medium text-[var(--accent-text)] hover:underline"
                 >
                   Forgot password?
                 </Link>
@@ -184,7 +184,7 @@ export const LoginPage: React.FC = () => {
             </div>
 
             <div className="rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
-              <AlertCircle className="h-4 w-4 text-[var(--accent-orange)] shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
               <span>
                 CampusFind uses secure stateless JWT authentication. Sessions expire after 24 hours.
               </span>
@@ -206,14 +206,14 @@ export const LoginPage: React.FC = () => {
               Don&apos;t have an account yet?{' '}
               <Link
                 to={ROUTES.PUBLIC.REGISTER}
-                className="font-semibold text-[var(--accent-orange)] hover:underline"
+                className="font-semibold text-[var(--accent-text)] hover:underline"
               >
                 Register with @uom.lk
               </Link>
             </div>
 
             <Link to={ROUTES.PUBLIC.HOME} className="w-full">
-              <Button variant="ghost" size="sm" className="w-full text-slate-500 dark:text-slate-400" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+              <Button variant="ghost" size="sm" className="w-full text-[var(--text-secondary)]" leftIcon={<ArrowLeft className="h-4 w-4" />}>
                 Back to Home
               </Button>
             </Link>

@@ -13,5 +13,6 @@ public record AdminOversightSummaryResponse(
         long overdueHandovers,
         long reservedPointsTotal,
         long creditedPointsTotal,
-        long reportsRequiringAttention
+        long reportsRequiringAttention,
+        long multipleClaimCases
 ) {}

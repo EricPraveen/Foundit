@@ -34,14 +34,31 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
   })();
 
   const isMode2Item = item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+  const isWithFinder = isMode2Item && item.handoverStatus === 'WITH_FINDER';
+  const isSelfConfirmed = isMode2Item && item.handoverStatus === 'SELF_CONFIRMED';
 
   const renderAvailabilityBadge = () => {
+    if (isMode2Item) {
+      return isWithFinder ? (
+        <Badge variant="warning" className="flex items-center gap-1">
+          <span>Still with Finder</span>
+        </Badge>
+      ) : isSelfConfirmed ? (
+        <Badge variant="success" className="flex items-center gap-1">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          <span>Handed Over to Security Office</span>
+        </Badge>
+      ) : (
+        <Badge variant="outline">{item.handoverStatus}</Badge>
+      );
+    }
+
     switch (item.availabilityStatus) {
       case 'AVAILABLE':
         return (
           <Badge variant="success" className="flex items-center gap-1">
             <ShieldCheck className="h-3.5 w-3.5" />
-            <span>{isMode2Item ? 'Handed Over to Security Office' : 'Available to Claim'}</span>
+            <span>Available to Claim</span>
           </Badge>
         );
       case 'CLAIM_PENDING':
@@ -59,18 +76,28 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
 
   const canClaim =
     !item.reportedByCurrentUser &&
-    (item.availabilityStatus === 'AVAILABLE' ||
-      (isMode2Item && item.availabilityStatus === 'CLAIMED'));
+    (isMode2Item
+      ? (isWithFinder || isSelfConfirmed) &&
+        (item.availabilityStatus === 'AVAILABLE' || item.availabilityStatus === 'CLAIMED')
+      : item.availabilityStatus === 'AVAILABLE');
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Found Item Details" size="lg">
       <div className="space-y-5">
         <Alert
-          variant="info"
-          title={isMode2Item ? 'Security Office Collection & Privacy Notice' : 'Security Custody & Privacy Notice'}
+          variant={isWithFinder ? 'warning' : 'info'}
+          title={
+            isMode2Item
+              ? isWithFinder
+                ? 'Still with Finder — Handover Will Be Requested on Claim'
+                : 'Security Office Collection & Privacy Notice'
+              : 'Security Custody & Privacy Notice'
+          }
         >
           {isMode2Item
-            ? 'The finder confirmed this item was handed over to the University Security Office. The Security Team verifies ownership offline before releasing items. Finder identity and confidential clues remain strictly private.'
+            ? isWithFinder
+              ? 'This item has been reported by a student and is currently still with the finder. If you submit a claim now, the finder will be notified to hand the item over to the University Security Office for offline ownership verification.'
+              : 'The finder confirmed this item was handed over to the University Security Office. The Security Team verifies ownership offline before releasing items. Finder identity and confidential clues remain strictly private.'
             : 'This item has been physically verified by Security Officers. Finder identity, internal verification notes, serial markers, and exact storage details are kept strictly private.'}
         </Alert>
 
@@ -99,6 +126,11 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             {renderAvailabilityBadge()}
+            {isMode2Item && item.availabilityStatus === 'CLAIMED' && (
+              <Badge variant="warning">
+                Claimed{item.activeClaimsCount && item.activeClaimsCount > 1 ? ` (${item.activeClaimsCount} Claims)` : ''}
+              </Badge>
+            )}
             <Badge variant="outline">{item.categoryName || 'General'}</Badge>
             {item.reportedByCurrentUser && <Badge variant="brand">Your Found Report</Badge>}
           </div>
@@ -156,9 +188,15 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
             <div className="flex items-start gap-2.5">
               <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold">Ownership Verification Required</p>
+                <p className="font-semibold">
+                  {isMode2Item ? 'Offline Verification at Security Office' : 'Ownership Verification Required'}
+                </p>
                 <p className="mt-1 opacity-90 leading-relaxed">
-                  Viewing a listing is not proof of ownership. When submitting a claim, describe specific distinguishing marks and upload your University Student ID card and ownership proof for Security Officer review.
+                  {isMode2Item
+                    ? isWithFinder
+                      ? 'Submitting a claim requests the finder to hand the item in at the University Security Office. Once handed over, visit the Security Office with your Student ID for offline ownership verification and then confirm collection in My Claims.'
+                      : 'Visit the University Security Office with your physical Student ID for offline ownership verification. After collecting your item, confirm collection in My Claims.'
+                    : 'Viewing a listing is not proof of ownership. When submitting a claim, describe specific distinguishing marks and upload your University Student ID card and ownership proof for Security Officer review.'}
                 </p>
               </div>
             </div>
@@ -183,7 +221,7 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
                 }}
                 leftIcon={<ClipboardCheck className="h-4 w-4" />}
               >
-                I Think This Is My Item
+                {isMode2Item ? 'This Is My Item – Submit Claim' : 'I Think This Is My Item'}
               </Button>
             )}
           </div>

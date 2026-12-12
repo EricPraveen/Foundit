@@ -8,6 +8,7 @@ import {
   Lock,
   RefreshCw,
   PackageCheck,
+  Search,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
@@ -32,6 +33,8 @@ export const OfficerClaimsPage: React.FC = () => {
     error,
     statusFilter,
     setStatusFilter,
+    query,
+    setQuery,
     page,
     totalPages,
     setPage,
@@ -43,6 +46,12 @@ export const OfficerClaimsPage: React.FC = () => {
   const [selectedForApprove, setSelectedForApprove] = useState<ClaimResponse | null>(null);
   const [selectedForReject, setSelectedForReject] = useState<ClaimResponse | null>(null);
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState(query);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setQuery(searchInput);
+  };
 
   const getStatusBadge = (status: ClaimStatus) => {
     switch (status) {
@@ -118,6 +127,37 @@ export const OfficerClaimsPage: React.FC = () => {
         </Alert>
       )}
 
+      {/* Search Bar (Item + Student Name / Email / Index) */}
+      <form onSubmit={handleSearchSubmit} className="mb-4 flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--text-secondary)]" />
+          <input
+            type="text"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search claims by item name, student name, email, or index number..."
+            aria-label="Search ownership claims"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 pl-9 pr-3 py-2 text-sm focus:border-[var(--accent-orange)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
+          />
+        </div>
+        <Button type="submit" variant="primary" size="md">
+          Search
+        </Button>
+        {query && (
+          <Button
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={() => {
+              setSearchInput('');
+              setQuery('');
+            }}
+          >
+            Clear
+          </Button>
+        )}
+      </form>
+
       {/* Filter Tabs */}
       <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] mb-6 pb-2 overflow-x-auto">
         {(['ALL', 'PENDING', 'APPROVED', 'COMPLETED', 'REJECTED'] as const).map((status) => {
@@ -127,10 +167,10 @@ export const OfficerClaimsPage: React.FC = () => {
               key={status}
               type="button"
               onClick={() => setStatusFilter(status)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap transition-colors ${
+              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'bg-campus-900 text-white'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
+                  ? 'bg-[#090B09] text-[#F5F7F2] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] shadow-fern-sm'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {status === 'ALL'
@@ -172,6 +212,9 @@ export const OfficerClaimsPage: React.FC = () => {
                       {claim.foundItemTitle}
                     </span>
                     {getStatusBadge(claim.status)}
+                    {claim.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
+                      <Badge variant="outline" size="sm">Student-Reported (Read-Only)</Badge>
+                    )}
                     <ReferenceCodeBadge type="CLAIM" id={claim.id} label="Claim ID" variant="inline" />
                   </div>
 
@@ -203,7 +246,7 @@ export const OfficerClaimsPage: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {claim.status === 'PENDING' && (
+                  {claim.status === 'PENDING' && claim.workflowMode !== 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
                     <>
                       <Button
                         type="button"

@@ -383,10 +383,10 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                     <span>Next Step: Hand Over Within 7 Days</span>
                   </div>
                   <p>
-                    Your report is saved as <strong>Still with Finder</strong> and is kept hidden from public Browse Found Items.
+                    Your report is saved as <strong>Still with Finder</strong> and is already publicly visible in <strong>Browse Found Items</strong>.
                   </p>
                   <p>
-                    Please bring it to <strong>{office?.name || submissionSuccessItem.designatedSecurityOfficeName}</strong> and click <strong>Confirm Handover</strong> on My Found Reports within 7 days. You will receive daily reminders until confirmed.
+                    Please drop it off at <strong>{office?.name || submissionSuccessItem.designatedSecurityOfficeName}</strong> and click <strong>Confirm Handover</strong> on My Found Reports within 7 days. You will receive daily reminders until confirmed.
                   </p>
                 </div>
               )
@@ -788,7 +788,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                       No, I still have the item
                     </span>
                     <span className="text-[11px] text-[var(--text-secondary)] mt-0.5 block">
-                      Saved as Still with Finder (hidden from public). Must hand over within 7 days.
+                      Listed immediately in Browse Found Items as Still with Finder. Hand over within 7 days.
                     </span>
                   </div>
                 </label>

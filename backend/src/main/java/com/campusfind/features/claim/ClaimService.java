@@ -195,7 +195,7 @@ public class ClaimService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
             }
         } else {
-            // Mode 2: Allowed when SELF_CONFIRMED (AVAILABLE or CLAIMED) OR WITH_FINDER via matched report
+            // Mode 2: Both WITH_FINDER and SELF_CONFIRMED items are publicly visible and eligible for claims
             if (foundItem.getHandoverStatus() == HandoverStatus.CANCELLED
                     || foundItem.getHandoverStatus() == HandoverStatus.OVERDUE
                     || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.COMPLETED
@@ -203,13 +203,8 @@ public class ClaimService {
                     || foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.DISPOSED) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
             }
-            if (foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER) {
-                List<ItemMatchEntity> matched = itemMatchRepository
-                        .findVisibleByLostReportStudentIdAndFoundItemId(student.getId(), foundItemId);
-                if (matched.isEmpty()) {
-                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Found item not found: " + foundItemId);
-                }
-            } else if (foundItem.getHandoverStatus() != HandoverStatus.SELF_CONFIRMED) {
+            if (foundItem.getHandoverStatus() != HandoverStatus.WITH_FINDER
+                    && foundItem.getHandoverStatus() != HandoverStatus.SELF_CONFIRMED) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Item is not currently available for claims");
             }
         }
@@ -277,9 +272,10 @@ public class ClaimService {
 
         ClaimEntity savedClaim = claimRepository.save(claim);
 
-        // In Mode 2, transition SELF_CONFIRMED item to CLAIMED while keeping it visible for additional claimants
+        // In Mode 2, transition AVAILABLE item to CLAIMED (preserving WITH_FINDER or SELF_CONFIRMED handover status) while keeping it visible for additional claimants
         if (itemMode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
-                && foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && (foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                || foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER)
                 && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.AVAILABLE) {
             foundItem.setAvailabilityStatus(ItemAvailabilityStatus.CLAIMED);
             foundItemRepository.save(foundItem);
@@ -323,6 +319,16 @@ public class ClaimService {
                                 + "' and intends to collect it. Please hand the item over to "
                                 + foundItem.getDesignatedSecurityOffice().getName()
                                 + " and confirm handover on CampusFind.",
+                        NotificationEntityType.FOUND_ITEM,
+                        foundItem.getId()
+                );
+            } else {
+                notificationService.createInAppNotification(
+                        foundItem.getFinder(),
+                        NotificationType.CLAIM_SUBMITTED,
+                        "New Ownership Claim Submitted",
+                        "A student has submitted an ownership claim for '" + foundItem.getTitle()
+                                + "'. The University Security Team will handle physical ownership verification independently at the office.",
                         NotificationEntityType.FOUND_ITEM,
                         foundItem.getId()
                 );
@@ -388,7 +394,8 @@ public class ClaimService {
         ClaimEntity saved = claimRepository.save(claim);
         FoundItemEntity foundItem = saved.getFoundItem();
         if (saved.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
-                && foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                && (foundItem.getHandoverStatus() == HandoverStatus.SELF_CONFIRMED
+                || foundItem.getHandoverStatus() == HandoverStatus.WITH_FINDER)
                 && foundItem.getAvailabilityStatus() == ItemAvailabilityStatus.CLAIMED
                 && !claimRepository.existsByFoundItemIdAndStatus(foundItem.getId(), ClaimStatus.PENDING)) {
             foundItem.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
@@ -430,6 +437,16 @@ public class ClaimService {
             ClaimStatus status,
             UUID itemId,
             Pageable pageable) {
+        return officerListClaims(officerEmail, status, itemId, null, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ClaimResponse> officerListClaims(
+            String officerEmail,
+            ClaimStatus status,
+            UUID itemId,
+            String query,
+            Pageable pageable) {
 
         UserEntity officer = getUserByEmail(officerEmail);
         UUID officeId = null;
@@ -443,10 +460,7 @@ public class ClaimService {
         Specification<ClaimEntity> spec = (root, cq, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
-            if (officer.getRole() == UserRole.SECURITY_OFFICER) {
-                predicates.add(cb.equal(root.get("workflowMode"), WorkflowMode.SECURITY_MANAGED));
-            }
-
+            // Officers can view claims from all workflow modes for oversight (actions remain Mode 1 only).
             if (finalOfficeId != null) {
                 predicates.add(cb.equal(root.get("foundItem").get("designatedSecurityOffice").get("id"), finalOfficeId));
             }
@@ -457,6 +471,21 @@ public class ClaimService {
 
             if (itemId != null) {
                 predicates.add(cb.equal(root.get("foundItem").get("id"), itemId));
+            }
+
+            if (query != null && !query.isBlank()) {
+                String pattern = "%" + query.trim().toLowerCase() + "%";
+                var itemJoin = root.join("foundItem", jakarta.persistence.criteria.JoinType.LEFT);
+                var claimantJoin = root.join("claimant", jakarta.persistence.criteria.JoinType.LEFT);
+                Predicate itemTitleLike = cb.like(cb.lower(cb.coalesce(itemJoin.get("title"), "")), pattern);
+                Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("ownershipDescription"), "")), pattern);
+                Predicate claimIndexLike = cb.like(cb.lower(cb.coalesce(root.get("indexNumber"), "")), pattern);
+                Predicate claimantNameLike = cb.like(cb.lower(cb.coalesce(claimantJoin.get("fullName"), "")), pattern);
+                Predicate claimantEmailLike = cb.like(cb.lower(cb.coalesce(claimantJoin.get("email"), "")), pattern);
+                Predicate claimantIndexLike = cb.like(cb.lower(cb.coalesce(claimantJoin.get("indexNumber"), "")), pattern);
+                predicates.add(cb.or(
+                        itemTitleLike, descLike, claimIndexLike,
+                        claimantNameLike, claimantEmailLike, claimantIndexLike));
             }
 
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -489,6 +518,10 @@ public class ClaimService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Claim not found: " + claimId));
 
         if (officer.getRole() == UserRole.SECURITY_OFFICER) {
+            if (claim.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Security Officers do not approve Mode 2 claims on CampusFind; physical verification occurs offline");
+            }
             UUID officeId = getOfficerOfficeId(officer.getId());
             if (!claim.getFoundItem().getDesignatedSecurityOffice().getId().equals(officeId)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer is not assigned to the security office for this item");
@@ -553,6 +586,10 @@ public class ClaimService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Claim not found: " + claimId));
 
         if (officer.getRole() == UserRole.SECURITY_OFFICER) {
+            if (claim.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Security Officers do not reject Mode 2 claims on CampusFind; physical verification occurs offline");
+            }
             UUID officeId = getOfficerOfficeId(officer.getId());
             if (!claim.getFoundItem().getDesignatedSecurityOffice().getId().equals(officeId)) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Officer is not assigned to the security office for this item");

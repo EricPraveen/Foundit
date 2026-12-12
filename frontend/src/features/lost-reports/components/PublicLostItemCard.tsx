@@ -70,8 +70,8 @@ export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
           </>
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center p-6 text-[var(--text-secondary)]">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] mb-2">
-              <FileQuestion className="h-6 w-6 text-[var(--accent-orange)]" />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)] mb-2">
+              <FileQuestion className="h-6 w-6 text-[var(--accent-text)]" />
             </div>
             <span className="text-[11px] font-medium tracking-wide uppercase">
               No public photo
@@ -84,15 +84,15 @@ export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
         </div>
 
         <div className="absolute top-3.5 right-3.5">
-          <span className="rounded-full bg-[#FFFCF7]/95 dark:bg-[#19242C]/90 px-3 py-1 text-[11px] font-semibold text-[#202830] dark:text-[#F7F2EA] backdrop-blur-sm border border-[var(--border-subtle)]">
+          <span className="rounded-lg bg-[#FFFFFF]/95 dark:bg-[#090B09]/90 px-3 py-1 text-[11px] font-semibold text-[#0F140D] dark:text-[#F5F7F2] backdrop-blur-sm border border-[var(--border-subtle)]">
             {item.categoryName || 'Item'}
           </span>
         </div>
 
         {firstImage && (
-          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-[#F7F2EA]">
+          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-[#F5F7F2]">
             <span className="inline-flex items-center gap-1.5 font-medium drop-shadow-sm min-w-0 truncate">
-              <MapPin className="h-3.5 w-3.5 text-[#F07B3F]" />
+              <MapPin className="h-3.5 w-3.5 text-[#D4E759]" />
               {item.locationName || 'Campus area'}
             </span>
             <span className="text-[11px] opacity-90">{formattedDate}</span>
@@ -104,14 +104,14 @@ export const PublicLostItemCard: React.FC<PublicLostItemCardProps> = ({
       <div className={`flex flex-col justify-between p-5 sm:p-6 ${featured ? 'md:col-span-6' : 'flex-1'}`}>
         <div>
           {featured && (
-            <span className="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-orange)] mb-2">
+            <span className="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)] mb-2">
               Recently Reported Lost Item
             </span>
           )}
 
           <h3
             onClick={() => onViewDetails(item)}
-            className={`cursor-pointer font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-orange)] transition-colors ${
+            className={`cursor-pointer font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors ${
               featured ? 'text-xl sm:text-2xl line-clamp-2' : 'text-lg line-clamp-1'
             }`}
           >

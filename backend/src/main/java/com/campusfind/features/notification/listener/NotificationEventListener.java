@@ -281,16 +281,27 @@ public class NotificationEventListener {
             String relevanceLabel = event.relevance() != null ? event.relevance().toLowerCase() : "potential";
 
             String message;
-            if (event.workflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION
-                    && event.matchSource() == MatchSource.MANUAL) {
-                if (event.foundItemHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
-                    message = "A student has found an item that may be similar to your lost item '"
-                            + event.lostReportTitle()
-                            + "' and has reported it on CampusFind. It has been handed over to the Security Office.";
+            if (event.workflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
+                if (event.matchSource() == MatchSource.MANUAL) {
+                    if (event.foundItemHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
+                        message = "A student has found an item that may be similar to your lost item '"
+                                + event.lostReportTitle()
+                                + "' and has reported it on CampusFind. It has been handed over to the Security Office.";
+                    } else {
+                        message = "A student has found an item that may be similar to your lost item '"
+                                + event.lostReportTitle()
+                                + "' and has reported it on CampusFind. Note: The item is currently with the finder and has not yet been handed over to the Security Office.";
+                    }
                 } else {
-                    message = "A student has found an item that may be similar to your lost item '"
-                            + event.lostReportTitle()
-                            + "' and has reported it on CampusFind. Note: The item is currently with the finder and has not yet been handed over to the Security Office.";
+                    if (event.foundItemHandoverStatus() == HandoverStatus.SELF_CONFIRMED) {
+                        message = "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
+                                + event.lostReportTitle()
+                                + "'. The item has been reported as handed over to the Security Office.";
+                    } else {
+                        message = "A " + relevanceLabel + " relevance match (" + categoryLabel + ") was found for your lost report '"
+                                + event.lostReportTitle()
+                                + "'. Note: The item is currently still with the finder; you can submit a claim to request handover to the Security Office.";
+                    }
                 }
             } else if (event.matchSource() == MatchSource.MANUAL) {
                 message = "A student has handed over an item that may match your Lost Item report '"

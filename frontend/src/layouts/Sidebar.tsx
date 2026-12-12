@@ -98,9 +98,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
             className={({ isActive }) =>
               cn(
-                'group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
+                'group flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all duration-150',
                 isActive
-                  ? 'bg-[var(--bg-dark)] text-[#FFFCF7] dark:bg-[var(--accent-orange)] dark:text-white'
+                  ? 'bg-[#090B09] text-[#F5F7F2] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] dark:font-semibold shadow-fern-sm'
                   : 'text-[var(--text-primary)]/80 hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
               )
             }
@@ -133,12 +133,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        {/* Editorial Brand Rail Header */}
+        {/* Obsidian Brand Rail Header */}
         <div className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] px-5">
           <div className="flex items-center gap-2.5">
-            <div className="relative flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-dark)] text-[#FFFCF7]">
-              <Search className="h-4 w-4" />
-              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[var(--accent-orange)]" />
+            <div className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-orange)] text-[#0A0D09] shadow-fern-sm">
+              <Search className="h-4 w-4 stroke-[2.25]" />
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-sm tracking-tight text-[var(--text-primary)] leading-none">
@@ -152,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] lg:hidden"
+            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] lg:hidden"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -179,15 +178,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Office & System Status Badge in Footer */}
         <div className="p-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 space-y-2.5">
           <InstallAppButton variant="outline" size="sm" className="w-full justify-center bg-[var(--bg-elevated)]" />
-          <div className="flex items-center gap-2.5 rounded-2xl bg-[var(--bg-elevated)] p-3 border border-[var(--border-subtle)]">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-dark)] text-[#FFFCF7]">
+          <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-elevated)] p-3 border border-[var(--border-subtle)]">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#090B09] border border-white/10 text-[#D4E759]">
               <Building2 className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
                 {isMode2 ? 'Security Office (Offline)' : 'Central Security Office'}
               </div>
-              <div className="text-[10px] text-[var(--accent-orange)] flex items-center gap-1.5 font-semibold">
+              <div className="text-[10px] text-[var(--accent-text)] flex items-center gap-1.5 font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-orange)]" />
                 {isMode2 ? 'Student-Reported Mode' : 'Custody Active'}
               </div>

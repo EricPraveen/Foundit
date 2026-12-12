@@ -79,17 +79,17 @@ export const OfficerDashboardPage: React.FC = () => {
         <div className="space-y-6">
           {/* Action-Required Dark Charcoal Highlight Banner */}
           {(data.pendingHandovers > 0 || data.pendingClaims > 0 || data.pendingCollection > 0) && (
-            <div className="rounded-[22px] border border-[#2D3944] bg-[var(--bg-dark)] text-[#F7F2EA] p-5 sm:p-6">
+            <div className="rounded-[20px] border border-white/10 bg-[var(--bg-dark)] text-[#F5F7F2] p-5 sm:p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--bg-dark-surface)] text-[var(--accent-orange)] border border-white/10">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-dark-surface)] text-[var(--accent-orange)] border border-white/10">
                     <AlertTriangle className="h-5 w-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-[#FFFCF7]">
+                    <h3 className="text-sm font-semibold text-[#F5F7F2]">
                       Triage Queue Action Required
                     </h3>
-                    <p className="text-xs text-[#B4ADA4] mt-0.5">
+                    <p className="text-xs text-[#9CA396] mt-0.5">
                       {data.pendingHandovers} handover(s) to verify &bull; {data.pendingClaims} claim(s) under review &bull; {data.pendingCollection} item(s) awaiting collection
                     </p>
                   </div>
@@ -121,7 +121,7 @@ export const OfficerDashboardPage: React.FC = () => {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Available in Custody</CardDescription>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-orange)]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-text)]">
                     <Layers className="h-4 w-4" />
                   </div>
                 </div>
@@ -141,11 +141,11 @@ export const OfficerDashboardPage: React.FC = () => {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Pending Handovers</CardDescription>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-orange)]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-text)]">
                     <ShieldAlert className="h-4 w-4" />
                   </div>
                 </div>
-                <CardTitle className="text-4xl font-bold text-[var(--accent-orange)] tabular-nums">
+                <CardTitle className="text-4xl font-bold text-[var(--accent-text)] tabular-nums">
                   {data.pendingHandovers}
                 </CardTitle>
               </CardHeader>
@@ -181,7 +181,7 @@ export const OfficerDashboardPage: React.FC = () => {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardDescription className="text-[11px] uppercase tracking-wider font-semibold">Pending Collections</CardDescription>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-orange)]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--accent-text)]">
                     <PackageCheck className="h-4 w-4" />
                   </div>
                 </div>

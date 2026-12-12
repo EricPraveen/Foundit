@@ -46,11 +46,12 @@ public class OfficerClaimController {
     }
 
     @GetMapping
-    @Operation(summary = "List claims within officer office scope", description = "Retrieves submitted claims for found items assigned to the officer's security office.")
+    @Operation(summary = "List claims within officer office scope", description = "Retrieves submitted claims for found items assigned to the officer's security office, supporting item and claimant search.")
     public ResponseEntity<Page<ClaimResponse>> listClaims(
             Principal principal,
             @RequestParam(required = false) ClaimStatus status,
             @RequestParam(required = false) UUID itemId,
+            @RequestParam(required = false) String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "submittedAt,desc") String sort) {
@@ -62,7 +63,7 @@ public class OfficerClaimController {
                 : Sort.Direction.DESC;
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, property));
-        Page<ClaimResponse> claims = claimService.officerListClaims(principal.getName(), status, itemId, pageable);
+        Page<ClaimResponse> claims = claimService.officerListClaims(principal.getName(), status, itemId, query, pageable);
         return ResponseEntity.ok(claims);
     }
 

@@ -79,30 +79,30 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
           </div>
 
           {/* Step 2 */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-semibold text-campus-800">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-campus-100 text-xs font-bold text-campus-900">
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-orange)] text-xs font-bold text-[#0A0D09]">
                 2
               </span>
               <span>Physical Handover</span>
             </div>
-            <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
               Bring the found item to the Central Security Office. An officer will inspect the item, check
               serial numbers or identifiers, and confirm physical custody.
             </p>
           </div>
 
           {/* Step 3 */}
-          <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-sm">
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-800">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-900">
+          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 shadow-sm">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 3
               </span>
-              <span>Published & Points Awarded</span>
+              <span>Published &amp; Points Awarded</span>
             </div>
-            <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
               Once verified by an officer, the item transitions to{' '}
-              <strong className="text-emerald-800">AVAILABLE</strong> in the catalog, and your reputation points
+              <strong className="text-emerald-700 dark:text-emerald-400">AVAILABLE</strong> in the catalog, and your reputation points
               are awarded!
             </p>
           </div>
@@ -110,35 +110,35 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
 
         {/* Security Office Details Card */}
         {office && (
-          <div className="mt-4 rounded-lg border border-campus-200 bg-campus-50/50 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-campus-900">
-              <Building2 className="h-4 w-4 text-campus-700" />
+          <div className="mt-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-4">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+              <Building2 className="h-4 w-4 text-[var(--accent-text)]" />
               <span>Custody Desk: {office.name}</span>
             </div>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-700">
-              <div className="flex items-start gap-2">
-                <MapPin className="h-4 w-4 text-campus-700 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-slate-900">Campus Location:</span>
-                  <p className="text-slate-600">{office.campusLocation}</p>
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[var(--text-secondary)]">
+              <div className="flex items-start gap-2 min-w-0">
+                <MapPin className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <span className="font-medium text-[var(--text-primary)]">Campus Location:</span>
+                  <p className="text-[var(--text-secondary)] break-words">{office.campusLocation}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2">
-                <Clock className="h-4 w-4 text-campus-700 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-slate-900">Operating Hours:</span>
-                  <p className="text-slate-600">{office.operatingHours || 'Mon - Fri 08:00 - 18:00'}</p>
+              <div className="flex items-start gap-2 min-w-0">
+                <Clock className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <span className="font-medium text-[var(--text-primary)]">Operating Hours:</span>
+                  <p className="text-[var(--text-secondary)] break-words">{office.operatingHours || 'Mon - Fri 08:00 - 18:00'}</p>
                 </div>
               </div>
-              <div className="flex items-start gap-2">
-                <Phone className="h-4 w-4 text-campus-700 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-slate-900">Direct Contact:</span>
-                  <p className="text-slate-600">{office.contactPhone || 'Security Ext. 1999'}</p>
+              <div className="flex items-start gap-2 min-w-0">
+                <Phone className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
+                <div className="min-w-0">
+                  <span className="font-medium text-[var(--text-primary)]">Direct Contact:</span>
+                  <p className="text-[var(--text-secondary)]">{office.contactPhone || 'Security Ext. 1999'}</p>
                   {office.contactEmail && (
-                    <p className="text-slate-500 text-[11px] truncate flex items-center gap-1 mt-0.5">
-                      <Mail className="h-3 w-3" />
-                      {office.contactEmail}
+                    <p className="text-[var(--text-secondary)] text-[11px] truncate flex items-center gap-1 mt-0.5">
+                      <Mail className="h-3 w-3 shrink-0" />
+                      <span className="truncate">{office.contactEmail}</span>
                     </p>
                   )}
                 </div>

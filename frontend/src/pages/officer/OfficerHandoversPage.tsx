@@ -122,10 +122,10 @@ export const OfficerHandoversPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('ALL')}
-          className={`px-3 py-1.5 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
+          className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-colors ${
             activeTab === 'ALL'
-              ? 'bg-campus-900 text-white'
-              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'
+              ? 'bg-[#090B09] text-[#F5F7F2] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] shadow-fern-sm'
+              : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]'
           }`}
         >
           All Pending ({items.length})

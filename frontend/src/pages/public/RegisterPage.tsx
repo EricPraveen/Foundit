@@ -111,17 +111,17 @@ export const RegisterPage: React.FC = () => {
   if (isSuccess) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
-        <Card className="w-full max-w-lg shadow-bento rounded-2xl border-fern-200 dark:border-fern-800/80">
+        <Card variant="bento" className="w-full max-w-lg border-[var(--accent-orange)]/40">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-fern-50 dark:bg-fern-950/60 text-fern-700 dark:text-fern-400 border border-fern-200/60 dark:border-fern-800/60 mb-3 shadow-sm">
-              <CheckCircle2 className="h-8 w-8" />
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-orange)] text-[#0A0D09] shadow-fern-sm mb-3">
+              <CheckCircle2 className="h-6 w-6" />
             </div>
-            <CardTitle className="text-2xl text-slate-900 dark:text-white">Account Created Successfully</CardTitle>
-            <CardDescription className="text-sm text-slate-600 dark:text-slate-400">
+            <CardTitle className="text-2xl font-bold tracking-tight">Account Created Successfully</CardTitle>
+            <CardDescription>
               Registration successful! Your CampusFind account is ready to use:
             </CardDescription>
             <div className="pt-2">
-              <span className="font-mono text-sm font-semibold text-fern-900 dark:text-fern-200 bg-fern-50 dark:bg-fern-950/50 px-3.5 py-1.5 rounded-xl border border-fern-200/80 dark:border-fern-800/60 inline-block">
+              <span className="font-mono text-sm font-semibold text-[var(--accent-text)] bg-[var(--bg-secondary)] px-3.5 py-1.5 rounded-lg border border-[var(--border-subtle)] inline-block">
                 {successEmail}
               </span>
             </div>
@@ -146,9 +146,9 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4">
-      <Card className="w-full max-w-lg rounded-[26px]">
+      <Card variant="bento" className="w-full max-w-lg">
         <CardHeader className="text-center pb-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-secondary)] text-[var(--accent-orange)] border border-[var(--border-subtle)] mb-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-orange)] text-[#0A0D09] shadow-fern-sm mb-3">
             <UserPlus className="h-5 w-5" />
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Student Registration</CardTitle>
@@ -269,8 +269,8 @@ export const RegisterPage: React.FC = () => {
               />
             </div>
 
-            <div className="rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 p-3 text-xs text-slate-500 dark:text-slate-400 flex items-start gap-2.5">
-              <AlertCircle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+            <div className="rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
+              <AlertCircle className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
               <span>
                 By registering, you confirm that you will abide by university campus property regulations. Handing in or claiming items requires in-person Security Office verification.
               </span>
@@ -282,24 +282,24 @@ export const RegisterPage: React.FC = () => {
               type="submit"
               variant="primary"
               size="md"
-              className="w-full shadow-fern-md"
+              className="w-full"
               isLoading={isSubmitting}
             >
               Create Account
             </Button>
 
-            <div className="text-center text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-center text-xs text-[var(--text-secondary)]">
               Already have an account?{' '}
               <Link
                 to={ROUTES.PUBLIC.LOGIN}
-                className="font-medium text-fern-700 dark:text-fern-400 hover:text-fern-900 dark:hover:text-fern-300 underline"
+                className="font-semibold text-[var(--accent-text)] hover:underline"
               >
                 Log in
               </Link>
             </div>
 
             <Link to={ROUTES.PUBLIC.HOME} className="w-full">
-              <Button variant="ghost" size="sm" className="w-full text-slate-500 dark:text-slate-400" leftIcon={<ArrowLeft className="h-4 w-4" />}>
+              <Button variant="ghost" size="sm" className="w-full text-[var(--text-secondary)]" leftIcon={<ArrowLeft className="h-4 w-4" />}>
                 Back to Home
               </Button>
             </Link>

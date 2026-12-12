@@ -41,6 +41,7 @@ export interface CreateManualMatchRequest {
 }
 
 export interface SafeMatchedFoundItem {
+  foundItemId?: string | null;
   title: string;
   description: string;
   categoryId: string | null;
@@ -53,6 +54,7 @@ export interface SafeMatchedFoundItem {
   handoverStatus?: HandoverStatus;
   colour?: string | null;
   brandModel?: string | null;
+  imageUrls?: string[];
 }
 
 export interface MatchResponse {

@@ -181,9 +181,15 @@ public class LostReportService {
 
             if (query != null && !query.trim().isEmpty()) {
                 String pattern = "%" + query.trim().toLowerCase() + "%";
-                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
-                Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
-                predicates.add(cb.or(titleLike, descLike));
+                var catJoin = root.join("category", jakarta.persistence.criteria.JoinType.LEFT);
+                var locJoin = root.join("location", jakarta.persistence.criteria.JoinType.LEFT);
+                Predicate titleLike = cb.like(cb.lower(cb.coalesce(root.get("title"), "")), pattern);
+                Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), pattern);
+                Predicate catLike = cb.like(cb.lower(cb.coalesce(catJoin.get("name"), "")), pattern);
+                Predicate locLike = cb.like(cb.lower(cb.coalesce(locJoin.get("name"), "")), pattern);
+                Predicate colourLike = cb.like(cb.lower(cb.coalesce(root.get("colour"), "")), pattern);
+                Predicate brandLike = cb.like(cb.lower(cb.coalesce(root.get("brandModel"), "")), pattern);
+                predicates.add(cb.or(titleLike, descLike, catLike, locLike, colourLike, brandLike));
             }
 
             if (categoryId != null) {
@@ -503,13 +509,25 @@ public class LostReportService {
                 predicates.add(cb.equal(root.get("status"), status));
             }
 
-            // Keyword query
+            // Keyword query (authorized officer search: item attributes + student name/email/index)
             if (query != null && !query.trim().isEmpty()) {
                 String pattern = "%" + query.trim().toLowerCase() + "%";
-                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
-                Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
-                Predicate featuresLike = cb.like(cb.lower(root.get("distinctiveFeatures")), pattern);
-                predicates.add(cb.or(titleLike, descLike, featuresLike));
+                var catJoin = root.join("category", jakarta.persistence.criteria.JoinType.LEFT);
+                var locJoin = root.join("location", jakarta.persistence.criteria.JoinType.LEFT);
+                var studentJoin = root.join("student", jakarta.persistence.criteria.JoinType.LEFT);
+                Predicate titleLike = cb.like(cb.lower(cb.coalesce(root.get("title"), "")), pattern);
+                Predicate descLike = cb.like(cb.lower(cb.coalesce(root.get("description"), "")), pattern);
+                Predicate featuresLike = cb.like(cb.lower(cb.coalesce(root.get("distinctiveFeatures"), "")), pattern);
+                Predicate catLike = cb.like(cb.lower(cb.coalesce(catJoin.get("name"), "")), pattern);
+                Predicate locLike = cb.like(cb.lower(cb.coalesce(locJoin.get("name"), "")), pattern);
+                Predicate colourLike = cb.like(cb.lower(cb.coalesce(root.get("colour"), "")), pattern);
+                Predicate brandLike = cb.like(cb.lower(cb.coalesce(root.get("brandModel"), "")), pattern);
+                Predicate studentNameLike = cb.like(cb.lower(cb.coalesce(studentJoin.get("fullName"), "")), pattern);
+                Predicate studentEmailLike = cb.like(cb.lower(cb.coalesce(studentJoin.get("email"), "")), pattern);
+                Predicate studentIndexLike = cb.like(cb.lower(cb.coalesce(studentJoin.get("indexNumber"), "")), pattern);
+                predicates.add(cb.or(
+                        titleLike, descLike, featuresLike, catLike, locLike, colourLike, brandLike,
+                        studentNameLike, studentEmailLike, studentIndexLike));
             }
 
             if (categoryId != null) {

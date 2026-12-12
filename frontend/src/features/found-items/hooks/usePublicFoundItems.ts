@@ -11,6 +11,7 @@ const DEFAULT_FILTERS: PublicFoundItemFilters = {
   fromDate: '',
   toDate: '',
   status: undefined,
+  handoverStatus: undefined,
   page: 0,
   size: 12,
   sort: 'foundAt,desc',

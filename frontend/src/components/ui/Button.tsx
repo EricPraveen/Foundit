@@ -26,21 +26,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      'inline-flex items-center justify-center font-medium tracking-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none rounded-full active:scale-[0.98]';
+      'inline-flex max-w-full items-center justify-center font-semibold tracking-tight transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none rounded-lg active:scale-[0.98]';
 
     const variants = {
       primary:
-        'bg-[var(--accent-orange)] text-white hover:bg-[var(--accent-orange-hover)] focus-visible:ring-[var(--accent-orange)] shadow-subtle',
+        'bg-[var(--accent-orange)] text-[#0A0D09] hover:bg-[var(--accent-orange-hover)] focus-visible:ring-[var(--accent-orange)] shadow-fern-sm',
       brand:
-        'bg-[var(--bg-dark)] text-[#FFFCF7] hover:bg-[var(--bg-dark-surface)] focus-visible:ring-[var(--bg-dark)] shadow-subtle dark:bg-[var(--accent-orange)] dark:hover:bg-[var(--accent-orange-hover)]',
+        'bg-[var(--accent-orange)] text-[#0A0D09] hover:bg-[var(--accent-orange-hover)] focus-visible:ring-[var(--accent-orange)] shadow-fern-sm',
       dark:
-        'bg-[var(--bg-dark)] text-[#FFFCF7] hover:bg-[var(--bg-dark-surface)] focus-visible:ring-[var(--bg-dark)] shadow-subtle',
+        'bg-[#171B15] text-[#F5F7F2] border border-white/15 hover:bg-[#21261E] focus-visible:ring-[var(--accent-orange)] shadow-subtle',
       secondary:
         'bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:opacity-90 border border-[var(--border-subtle)] focus-visible:ring-[var(--text-secondary)]',
       outline:
-        'border border-[var(--border-subtle)] bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/70 focus-visible:ring-[var(--text-secondary)]',
+        'border border-[var(--border-subtle)] bg-white/[0.03] text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/80 hover:border-[var(--text-secondary)]/40 focus-visible:ring-[var(--text-secondary)]',
       ghost:
-        'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/60 focus-visible:ring-[var(--text-secondary)]',
+        'bg-transparent text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]/70 focus-visible:ring-[var(--text-secondary)]',
       danger:
         'bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800 focus-visible:ring-rose-500 shadow-subtle',
     };
@@ -48,7 +48,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const sizes = {
       sm: 'h-8 px-3.5 text-xs gap-1.5',
       md: 'h-10 px-5 text-sm gap-2',
-      lg: 'h-12 px-7 text-sm font-semibold gap-2.5',
+      lg: 'h-11 px-6 text-sm font-semibold gap-2.5',
     };
 
     return (

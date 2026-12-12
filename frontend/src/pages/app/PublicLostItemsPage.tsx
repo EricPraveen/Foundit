@@ -16,7 +16,6 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useCategories } from '@/features/categories';
-import { useLocations } from '@/features/locations';
 import {
   usePublicLostItems,
   PublicLostItemCard,
@@ -40,7 +39,6 @@ export const PublicLostItemsPage: React.FC = () => {
   } = usePublicLostItems();
 
   const { categories } = useCategories();
-  const { locations } = useLocations();
   const [selectedItem, setSelectedItem] = useState<PublicLostItemResponse | null>(null);
   const [linkTargetItem, setLinkTargetItem] = useState<PublicLostItemResponse | null>(null);
 
@@ -85,7 +83,7 @@ export const PublicLostItemsPage: React.FC = () => {
           onClick={() => updateFilter('categoryId', '')}
           className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
             !filters.categoryId
-              ? 'bg-[var(--bg-dark)] text-[#FFFCF7] border-[var(--bg-dark)] dark:bg-[var(--accent-orange)] dark:border-[var(--accent-orange)]'
+              ? 'bg-[#090B09] text-[#F5F7F2] border-[#090B09] dark:bg-[var(--accent-orange)] dark:text-[#0A0D09] dark:border-[var(--accent-orange)] shadow-fern-sm'
               : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-secondary)]'
           }`}
         >
@@ -100,7 +98,7 @@ export const PublicLostItemsPage: React.FC = () => {
               onClick={() => updateFilter('categoryId', active ? '' : cat.id)}
               className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-all border ${
                 active
-                  ? 'bg-[var(--accent-orange)] text-white border-[var(--accent-orange)]'
+                  ? 'bg-[var(--accent-orange)] text-[#0A0D09] border-[var(--accent-orange)] shadow-fern-sm'
                   : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:bg-[var(--bg-secondary)]'
               }`}
             >
@@ -113,10 +111,10 @@ export const PublicLostItemsPage: React.FC = () => {
       {/* Search & Filter Surface */}
       <div className="mb-8 rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-9">
             <Input
               type="search"
-              placeholder="Search by item name or description keywords..."
+              placeholder="Search by item name, category, location, colour, or description..."
               value={filters.query || ''}
               onChange={(e) => updateFilter('query', e.target.value)}
               leftIcon={<Search className="h-4 w-4" />}
@@ -125,38 +123,6 @@ export const PublicLostItemsPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-3">
-            <select
-              aria-label="Filter by category"
-              value={filters.categoryId || ''}
-              onChange={(e) => updateFilter('categoryId', e.target.value)}
-              className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
-            >
-              <option value="">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="lg:col-span-2">
-            <select
-              aria-label="Filter by location"
-              value={filters.locationId || ''}
-              onChange={(e) => updateFilter('locationId', e.target.value)}
-              className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
-            >
-              <option value="">All Locations</option>
-              {locations.map((loc) => (
-                <option key={loc.id} value={loc.id}>
-                  {loc.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="lg:col-span-2">
             <select
               aria-label="Filter by report status"
               value={filters.status || ''}
@@ -176,37 +142,11 @@ export const PublicLostItemsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end pt-1">
-          <div>
-            <label className="block text-[11px] uppercase tracking-wider font-semibold text-[var(--text-secondary)] mb-1">
-              Lost From Date
-            </label>
-            <Input
-              type="date"
-              value={filters.fromDate || ''}
-              onChange={(e) => updateFilter('fromDate', e.target.value)}
-              aria-label="Lost from date"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] uppercase tracking-wider font-semibold text-[var(--text-secondary)] mb-1">
-              Lost To Date
-            </label>
-            <Input
-              type="date"
-              value={filters.toDate || ''}
-              onChange={(e) => updateFilter('toDate', e.target.value)}
-              aria-label="Lost to date"
-            />
-          </div>
-
-          <div className="flex justify-start sm:justify-end">
-            <Button variant="ghost" size="sm" onClick={resetFilters}>
-              <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-              Reset Filters
-            </Button>
-          </div>
+        <div className="flex justify-end">
+          <Button variant="ghost" size="sm" onClick={resetFilters}>
+            <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+            Reset Filters
+          </Button>
         </div>
       </div>
 

@@ -69,7 +69,7 @@ export const ResolveLostReportModal: React.FC<ResolveLostReportModalProps> = ({
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1">
             Resolution Notes (Optional)
           </label>
           <textarea
@@ -78,15 +78,15 @@ export const ResolveLostReportModal: React.FC<ResolveLostReportModalProps> = ({
             onChange={(e) => setResolutionNotes(e.target.value)}
             placeholder="e.g. Recovered from the library help desk, or found in my backpack."
             maxLength={1000}
-            className="w-full rounded-lg border border-slate-300 p-3 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
           />
-          <div className="flex justify-between items-center mt-1 text-[11px] text-slate-400">
+          <div className="flex justify-between items-center mt-1 text-[11px] text-[var(--text-secondary)]">
             <span>Optional details on how the item was recovered</span>
             <span>{resolutionNotes.length}/1000</span>
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[var(--border-subtle)]">
           <Button
             type="button"
             variant="outline"

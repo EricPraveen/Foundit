@@ -1,6 +1,7 @@
 package com.campusfind.features.notification.scheduler;
 
 import com.campusfind.domain.auth.UserRole;
+import com.campusfind.domain.claim.ClaimStatus;
 import com.campusfind.domain.item.HandoverStatus;
 import com.campusfind.domain.item.ItemAvailabilityStatus;
 import com.campusfind.domain.notification.EmailDeliveryStatus;
@@ -12,6 +13,7 @@ import com.campusfind.features.matching.MatchingService;
 import com.campusfind.features.notification.NotificationProperties;
 import com.campusfind.features.notification.NotificationService;
 import com.campusfind.infrastructure.email.EmailService;
+import com.campusfind.infrastructure.persistence.entity.ClaimEntity;
 import com.campusfind.infrastructure.persistence.entity.FoundItemEntity;
 import com.campusfind.infrastructure.persistence.entity.HandoverReminderLogEntity;
 import com.campusfind.infrastructure.persistence.entity.NotificationEmailDeliveryEntity;
@@ -19,6 +21,7 @@ import com.campusfind.infrastructure.persistence.entity.NotificationEntity;
 import com.campusfind.infrastructure.persistence.entity.SecurityOfficerProfileEntity;
 import com.campusfind.infrastructure.persistence.entity.UnclaimedEscalationLogEntity;
 import com.campusfind.infrastructure.persistence.entity.UserEntity;
+import com.campusfind.infrastructure.persistence.repository.ClaimRepository;
 import com.campusfind.infrastructure.persistence.repository.FoundItemRepository;
 import com.campusfind.infrastructure.persistence.repository.HandoverReminderLogRepository;
 import com.campusfind.infrastructure.persistence.repository.NotificationEmailDeliveryRepository;
@@ -51,6 +54,7 @@ public class ReminderSchedulerService {
     private final NotificationProperties notificationProperties;
     private final AuditService auditService;
     private final MatchingService matchingService;
+    private final ClaimRepository claimRepository;
 
     @org.springframework.beans.factory.annotation.Value("${app.notification.mode2-handover-overdue-days:7}")
     private int mode2HandoverOverdueDays = 7;
@@ -67,7 +71,8 @@ public class ReminderSchedulerService {
             EmailService emailService,
             NotificationProperties notificationProperties,
             AuditService auditService,
-            MatchingService matchingService) {
+            MatchingService matchingService,
+            ClaimRepository claimRepository) {
         this.foundItemRepository = foundItemRepository;
         this.handoverReminderLogRepository = handoverReminderLogRepository;
         this.unclaimedEscalationLogRepository = unclaimedEscalationLogRepository;
@@ -79,6 +84,24 @@ public class ReminderSchedulerService {
         this.notificationProperties = notificationProperties;
         this.auditService = auditService;
         this.matchingService = matchingService;
+        this.claimRepository = claimRepository;
+    }
+
+    public ReminderSchedulerService(
+            FoundItemRepository foundItemRepository,
+            HandoverReminderLogRepository handoverReminderLogRepository,
+            UnclaimedEscalationLogRepository unclaimedEscalationLogRepository,
+            NotificationEmailDeliveryRepository emailDeliveryRepository,
+            SecurityOfficerProfileRepository officerProfileRepository,
+            UserRepository userRepository,
+            NotificationService notificationService,
+            EmailService emailService,
+            NotificationProperties notificationProperties,
+            AuditService auditService,
+            MatchingService matchingService) {
+        this(foundItemRepository, handoverReminderLogRepository, unclaimedEscalationLogRepository,
+                emailDeliveryRepository, officerProfileRepository, userRepository, notificationService,
+                emailService, notificationProperties, auditService, matchingService, null);
     }
 
     public ReminderSchedulerService(
@@ -94,7 +117,7 @@ public class ReminderSchedulerService {
             AuditService auditService) {
         this(foundItemRepository, handoverReminderLogRepository, unclaimedEscalationLogRepository,
                 emailDeliveryRepository, officerProfileRepository, userRepository, notificationService,
-                emailService, notificationProperties, auditService, null);
+                emailService, notificationProperties, auditService, null, null);
     }
 
     @Scheduled(cron = "${app.scheduling.handover-reminder-cron:0 0 * * * *}")
@@ -168,13 +191,31 @@ public class ReminderSchedulerService {
             UserEntity finder = item.getFinder();
 
             if (hoursElapsed >= overdueHours) {
+                List<ClaimEntity> activeClaims = claimRepository != null
+                        ? claimRepository.findByFoundItemIdAndStatus(item.getId(), ClaimStatus.PENDING)
+                        : List.of();
                 item.setHandoverStatus(HandoverStatus.OVERDUE);
-                item.setAvailabilityStatus(ItemAvailabilityStatus.UNAVAILABLE);
+                // Preserve CLAIMED state if active claims exist so claims do not silently disappear
+                item.setAvailabilityStatus(activeClaims.isEmpty()
+                        ? ItemAvailabilityStatus.UNAVAILABLE
+                        : ItemAvailabilityStatus.CLAIMED);
                 item.setOverdueAt(now);
                 foundItemRepository.save(item);
 
                 if (matchingService != null) {
                     matchingService.cancelPendingMatchesForFoundItem(item.getId());
+                }
+
+                for (ClaimEntity activeClaim : activeClaims) {
+                    notificationService.createInAppNotification(
+                            activeClaim.getClaimant(),
+                            NotificationType.HANDOVER_OVERDUE,
+                            "Handover Delayed Over 7 Days: " + item.getTitle(),
+                            "The finder has not yet confirmed handing over '" + item.getTitle()
+                                    + "' within 7 days. Your claim remains preserved for administrative review.",
+                            NotificationEntityType.CLAIM,
+                            activeClaim.getId()
+                    );
                 }
 
                 NotificationEntity finderNotif = notificationService.createInAppNotification(

@@ -94,6 +94,7 @@ public class AdminOversightService {
         long unclaimed = foundItemRepository.countByAvailabilityStatus(ItemAvailabilityStatus.UNCLAIMED);
         long reservedPoints = reputationTransactionRepository.sumPointsByStatus(ReputationTransactionStatus.RESERVED);
         long creditedPoints = reputationTransactionRepository.sumPointsByStatus(ReputationTransactionStatus.CREDITED);
+        long multipleClaimCases = claimRepository.findFoundItemIdsWithMultiplePendingClaims().size();
 
         return new AdminOversightSummaryResponse(
                 activeMode,
@@ -106,7 +107,8 @@ public class AdminOversightService {
                 overdueHandovers,
                 reservedPoints,
                 creditedPoints,
-                overdueHandovers + unclaimed
+                overdueHandovers + unclaimed,
+                multipleClaimCases
         );
     }
 
@@ -256,7 +258,8 @@ public class AdminOversightService {
         if (request.markHandedOver()) {
             item.setHandoverStatus(HandoverStatus.SELF_CONFIRMED);
             item.setSelfConfirmedHandoverAt(Instant.now());
-            item.setAvailabilityStatus(ItemAvailabilityStatus.AVAILABLE);
+            boolean hasActiveClaims = claimRepository.existsByFoundItemIdAndStatus(item.getId(), ClaimStatus.PENDING);
+            item.setAvailabilityStatus(hasActiveClaims ? ItemAvailabilityStatus.CLAIMED : ItemAvailabilityStatus.AVAILABLE);
             foundItemRepository.save(item);
             reputationService.reserveHandoverPoints(item, admin);
         } else {

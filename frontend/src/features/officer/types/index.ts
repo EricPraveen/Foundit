@@ -99,6 +99,7 @@ export interface OfficerFoundItemFilterParams {
 export interface OfficerClaimFilterParams {
   status?: ClaimStatus;
   itemId?: string;
+  query?: string;
   page?: number;
   size?: number;
   sort?: string;

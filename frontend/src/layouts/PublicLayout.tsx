@@ -152,14 +152,84 @@ export const PublicLayout: React.FC = () => {
         <Outlet />
       </main>
 
-      {/* Editorial Dark Charcoal Footer */}
-      <footer className="bg-[var(--bg-dark)] text-[#F7F2EA] py-8 transition-colors border-t border-[#2D3944]">
-        <div className="mx-auto flex max-w-editorial flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-8 lg:px-12 text-xs text-[#B4ADA4]">
-          <div className="flex items-center gap-2 text-[#FFFCF7]">
-            <ShieldCheck className="h-4 w-4 text-[var(--accent-orange)]" />
-            <span className="font-medium">CampusFind &bull; University of Moratuwa Central Security Office</span>
+      {/* Multi-Column Obsidian Footer matching reference */}
+      <footer className="bg-[var(--bg-dark)] text-[#F5F7F2] py-14 transition-colors border-t border-white/10">
+        <div className="mx-auto max-w-editorial px-4 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+            <div className="md:col-span-4 space-y-4">
+              <div className="flex items-center gap-2.5 text-[#F5F7F2]">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-orange)] text-[#0A0D09]">
+                  <ShieldCheck className="h-4 w-4 stroke-[2.25]" />
+                </div>
+                <span className="font-bold text-sm tracking-tight">University of Moratuwa Central Security Office</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#9CA396] max-w-xs">
+                Central university Lost &amp; Found management platform with privacy-protected listings and Security Office custody verification.
+              </p>
+              <div className="text-[11px] text-[#6E766B]">
+                &copy; {new Date().getFullYear()} University of Moratuwa
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 md:col-span-8 text-xs">
+              <div className="space-y-3">
+                <div className="font-semibold text-[#F5F7F2] tracking-tight">Explore</div>
+                <ul className="space-y-2 text-[#9CA396]">
+                  <li>
+                    <Link to={isAuthenticated ? ROUTES.APP.BROWSE_LOST_ITEMS : ROUTES.PUBLIC.LOGIN} className="hover:text-[#D4E759] transition-colors">
+                      Lost Item Directory
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to={isAuthenticated ? ROUTES.APP.BROWSE_FOUND_ITEMS : ROUTES.PUBLIC.LOGIN} className="hover:text-[#D4E759] transition-colors">
+                      Found Item Directory
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to={isAuthenticated ? ROUTES.APP.REPORT_LOST : ROUTES.PUBLIC.REGISTER} className="hover:text-[#D4E759] transition-colors">
+                      Report Lost Item
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <div className="font-semibold text-[#F5F7F2] tracking-tight">Workflows</div>
+                <ul className="space-y-2 text-[#9CA396]">
+                  <li>Mode 1 Custody</li>
+                  <li>Mode 2 Direct Notice</li>
+                  <li>Manual Matching</li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <div className="font-semibold text-[#F5F7F2] tracking-tight">Account</div>
+                <ul className="space-y-2 text-[#9CA396]">
+                  <li>
+                    <Link to={ROUTES.PUBLIC.LOGIN} className="hover:text-[#D4E759] transition-colors">
+                      Student Sign In
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to={ROUTES.PUBLIC.REGISTER} className="hover:text-[#D4E759] transition-colors">
+                      @uom.lk Registration
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to={ROUTES.PUBLIC.FORGOT_PASSWORD} className="hover:text-[#D4E759] transition-colors">
+                      Reset Password
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <div className="font-semibold text-[#F5F7F2] tracking-tight">Custody Desk</div>
+                <ul className="space-y-2 text-[#9CA396]">
+                  <li>Central Security Office</li>
+                  <li>ID Card Verification</li>
+                  <li>Physical Collection</li>
+                </ul>
+              </div>
+            </div>
           </div>
-          <div>All handovers and claims are physically verified by University Security Officers.</div>
         </div>
       </footer>
     </div>

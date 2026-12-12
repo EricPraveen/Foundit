@@ -33,13 +33,31 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
   })();
 
   const isMode2Item = item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION';
+  const isWithFinder = isMode2Item && item.handoverStatus === 'WITH_FINDER';
+  const isSelfConfirmed = isMode2Item && item.handoverStatus === 'SELF_CONFIRMED';
 
-  const renderAvailabilityBadge = () => {
+  const renderHandoverOrStatusBadge = () => {
+    if (isMode2Item) {
+      return isWithFinder ? (
+        <Badge variant="warning" size="sm" dot>
+          Still with Finder
+        </Badge>
+      ) : isSelfConfirmed ? (
+        <Badge variant="success" size="sm" dot>
+          Handed Over to Security Office
+        </Badge>
+      ) : (
+        <Badge variant="outline" size="sm">
+          {item.handoverStatus}
+        </Badge>
+      );
+    }
+
     switch (item.availabilityStatus) {
       case 'AVAILABLE':
         return (
           <Badge variant="success" size="sm" dot>
-            {isMode2Item ? 'Handed Over to Security Office' : 'Available to Claim'}
+            Available to Claim
           </Badge>
         );
       case 'CLAIM_PENDING':
@@ -77,8 +95,10 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
 
   const canClaim =
     !item.reportedByCurrentUser &&
-    (item.availabilityStatus === 'AVAILABLE' ||
-      (isMode2Item && item.availabilityStatus === 'CLAIMED'));
+    (isMode2Item
+      ? (isWithFinder || isSelfConfirmed) &&
+        (item.availabilityStatus === 'AVAILABLE' || item.availabilityStatus === 'CLAIMED')
+      : item.availabilityStatus === 'AVAILABLE');
 
   return (
     <article
@@ -109,13 +129,22 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
               <PackageCheck className="h-6 w-6 opacity-60" />
             </div>
             <span className="text-[11px] font-medium tracking-wide uppercase">
-              {isMode2Item ? 'Handed Over to Security Office' : 'Verified Security Custody'}
+              {isMode2Item
+                ? isWithFinder
+                  ? 'Still with Finder'
+                  : 'Handed Over to Security Office'
+                : 'Verified Security Custody'}
             </span>
           </div>
         )}
 
         <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
-          {renderAvailabilityBadge()}
+          {renderHandoverOrStatusBadge()}
+          {isMode2Item && item.availabilityStatus === 'CLAIMED' && (
+            <Badge variant="warning" size="sm">
+              Claimed{item.activeClaimsCount && item.activeClaimsCount > 1 ? ` (${item.activeClaimsCount} Claims)` : ''}
+            </Badge>
+          )}
           {item.reportedByCurrentUser && (
             <Badge variant="brand" size="sm">
               Your Found Report
@@ -124,16 +153,16 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
         </div>
 
         <div className="absolute top-3.5 right-3.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#FFFCF7]/95 dark:bg-[#19242C]/90 px-3 py-1 text-[11px] font-semibold text-[#202830] dark:text-[#F7F2EA] backdrop-blur-sm border border-[var(--border-subtle)]">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFFFFF]/95 dark:bg-[#090B09]/90 px-3 py-1 text-[11px] font-semibold text-[#0F140D] dark:text-[#F5F7F2] backdrop-blur-sm border border-[var(--border-subtle)]">
             <ShieldCheck className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
             {item.categoryName || 'Item'}
           </span>
         </div>
 
         {firstImage && (
-          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-[#F7F2EA]">
+          <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs text-[#F5F7F2]">
             <span className="inline-flex items-center gap-1.5 font-medium drop-shadow-sm min-w-0 truncate">
-              <MapPin className="h-3.5 w-3.5 text-[#F07B3F] shrink-0" />
+              <MapPin className="h-3.5 w-3.5 text-[#D4E759] shrink-0" />
               {item.locationName || 'Campus area'}
             </span>
             <span className="text-[11px] opacity-90 shrink-0">{formattedDate}</span>
@@ -145,14 +174,18 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
       <div className={`flex flex-col justify-between p-5 sm:p-6 ${featured ? 'md:col-span-6' : 'flex-1'}`}>
         <div>
           {featured && (
-            <span className="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-orange)] mb-2">
-              {isMode2Item ? 'Handed Over to Security Office' : 'Verified in Security Custody'}
+            <span className="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)] mb-2">
+              {isMode2Item
+                ? isWithFinder
+                  ? 'Still with Finder — Handover Requested on Claim'
+                  : 'Handed Over to Security Office'
+                : 'Verified in Security Custody'}
             </span>
           )}
 
           <h3
             onClick={() => onViewDetails(item)}
-            className={`cursor-pointer font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-orange)] transition-colors ${
+            className={`cursor-pointer font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition-colors ${
               featured ? 'text-xl sm:text-2xl line-clamp-2' : 'text-lg line-clamp-1'
             }`}
           >
@@ -208,7 +241,7 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
               onClick={() => onClaimItem(item)}
               leftIcon={<ClipboardCheck className="h-3.5 w-3.5" />}
             >
-              I Think This Is My Item
+              {isMode2Item ? 'This Is My Item – Submit Claim' : 'I Think This Is My Item'}
             </Button>
           )}
         </div>

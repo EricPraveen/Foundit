@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils/cn';
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   hoverable?: boolean;
-  variant?: 'default' | 'bento' | 'glass' | 'dark' | 'linen';
+  variant?: 'default' | 'bento' | 'glass' | 'dark' | 'linen' | 'frost';
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -14,12 +14,13 @@ export const Card: React.FC<CardProps> = ({
 }) => (
   <div
     className={cn(
-      'rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-subtle transition-all duration-200',
-      variant === 'glass' && 'bg-[var(--bg-elevated)]/85 backdrop-blur-md',
+      'rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] shadow-subtle transition-all duration-200',
+      variant === 'glass' && 'obsidian-glass-card backdrop-blur-md',
       variant === 'bento' && 'shadow-bento hover:shadow-bento-hover',
       variant === 'linen' && 'bg-[var(--bg-secondary)] shadow-none',
-      variant === 'dark' && 'bg-[var(--bg-dark)] text-[#F7F2EA] border-[#2D3944] shadow-bento',
-      hoverable && 'hover:shadow-bento-hover hover:-translate-y-0.5',
+      variant === 'dark' && 'bg-[var(--bg-dark-surface)] text-[#F5F7F2] border-white/10 shadow-bento',
+      variant === 'frost' && 'bg-[#E6EAE4] text-[#0B0E0A] border-black/10 shadow-bento',
+      hoverable && 'hover:shadow-bento-hover hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/35',
       className
     )}
     {...props}

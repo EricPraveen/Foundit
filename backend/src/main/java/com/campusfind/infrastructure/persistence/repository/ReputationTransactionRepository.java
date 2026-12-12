@@ -2,6 +2,7 @@ package com.campusfind.infrastructure.persistence.repository;
 
 import com.campusfind.domain.reputation.ReputationTransactionStatus;
 import com.campusfind.infrastructure.persistence.entity.ReputationTransactionEntity;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,4 +37,7 @@ public interface ReputationTransactionRepository extends JpaRepository<Reputatio
     boolean existsByIdempotencyKey(String idempotencyKey);
 
     Optional<ReputationTransactionEntity> findByIdempotencyKey(String idempotencyKey);
+
+    @Query("SELECT t.sourceId, t.status, t.points FROM ReputationTransactionEntity t WHERE t.sourceType = com.campusfind.domain.reputation.ReputationSourceType.FOUND_ITEM AND t.sourceId IN :itemIds")
+    List<Object[]> findFoundItemPointsSummaryByItemIds(@Param("itemIds") Collection<UUID> itemIds);
 }

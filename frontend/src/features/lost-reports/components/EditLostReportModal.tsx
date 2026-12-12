@@ -291,14 +291,14 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1">
               Category *
             </label>
             <select
               value={formData.categoryId}
               onChange={(e) => handleInputChange('categoryId', e.target.value)}
               disabled={loadingCategories}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
             >
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
@@ -309,14 +309,14 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1">
               Location *
             </label>
             <select
               value={formData.locationId}
               onChange={(e) => handleInputChange('locationId', e.target.value)}
               disabled={loadingLocations}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
             >
               {locations.map((loc) => (
                 <option key={loc.id} value={loc.id}>
@@ -336,20 +336,20 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
           />
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1">
               Estimated Time Lost *
             </label>
             <input
               type="datetime-local"
               value={formData.lostAt}
               onChange={(e) => handleInputChange('lostAt', e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
+          <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1">
             General Description *
           </label>
           <textarea
@@ -357,12 +357,12 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
             value={formData.description}
             onChange={(e) => handleInputChange('description', e.target.value)}
             maxLength={2000}
-            className="w-full rounded-lg border border-slate-300 p-3 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1.5">
+          <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1 flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             Distinctive Features (Optional)
           </label>
@@ -371,13 +371,13 @@ export const EditLostReportModal: React.FC<EditLostReportModalProps> = ({
             value={formData.distinctiveFeatures}
             onChange={(e) => handleInputChange('distinctiveFeatures', e.target.value)}
             maxLength={1000}
-            className="w-full rounded-lg border border-slate-300 p-3 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-campus-500"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40 focus:border-[var(--accent-orange)]"
           />
         </div>
 
         {/* Photos Management */}
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
+          <label className="block text-xs font-semibold text-[var(--text-primary)] mb-1.5 flex items-center justify-between">
             <span>Attached Photos</span>
             <span className="text-[11px] text-slate-400 font-mono">
               {totalImageCount}/{MAX_IMAGES_PER_LOST_REPORT}

@@ -5,36 +5,49 @@
 @layer base {
   :root {
     --radius: 1.125rem;
-    --bg-primary: #F7F2EA;
-    --bg-secondary: #EFE8DE;
-    --bg-elevated: #FFFCF7;
-    --bg-dark: #19242C;
-    --bg-dark-surface: #202B33;
-    --accent-orange: #E96B2C;
-    --accent-orange-hover: #D25A1E;
-    --text-primary: #202830;
-    --text-secondary: #77736D;
-    --border-subtle: #DED7CE;
+    --bg-primary: #F4F6F1;
+    --bg-secondary: #EAEFE5;
+    --bg-elevated: #FFFFFF;
+    --bg-dark: #090B09;
+    --bg-dark-surface: #151814;
+    --accent-orange: #D4E759;
+    --accent-orange-hover: #C5D944;
+    --accent-fg: #0A0D09;
+    --accent-text: #4A5B0B;
+    --frost-surface: #E6EAE4;
+    --frost-ink: #0B0E0A;
+    --text-primary: #0F140D;
+    --text-secondary: #5C6558;
+    --border-subtle: #D5DDD0;
   }
 
   .dark {
-    --bg-primary: #141D24;
-    --bg-secondary: #19242C;
-    --bg-elevated: #202B33;
-    --bg-dark: #0E151B;
-    --bg-dark-surface: #18222B;
-    --accent-orange: #F07A3D;
-    --accent-orange-hover: #DD6528;
-    --text-primary: #F7F2EA;
-    --text-secondary: #B4ADA4;
-    --border-subtle: #2D3944;
+    --bg-primary: #090B09;
+    --bg-secondary: #111410;
+    --bg-elevated: #171B15;
+    --bg-dark: #060806;
+    --bg-dark-surface: #1B2019;
+    --accent-orange: #D4E759;
+    --accent-orange-hover: #C5D944;
+    --accent-fg: #0A0D09;
+    --accent-text: #D4E759;
+    --frost-surface: #E6EAE4;
+    --frost-ink: #0B0E0A;
+    --text-primary: #F5F7F2;
+    --text-secondary: #9CA396;
+    --border-subtle: rgba(255, 255, 255, 0.10);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-primary);
     color: var(--text-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    @apply font-sans antialiased selection:bg-[#E96B2C]/20 selection:text-[#202830] dark:selection:text-[#F7F2EA];
+    @apply font-sans antialiased selection:bg-[#D4E759]/30 selection:text-[#0A0D09] dark:selection:text-[#F5F7F2];
   }
 
   /* Accessible focus rings */
@@ -73,12 +86,24 @@
 
   .editorial-dark {
     background-color: var(--bg-dark);
-    color: #F7F2EA;
+    color: #F5F7F2;
   }
 
   .editorial-dark-card {
     background-color: var(--bg-dark-surface);
-    color: #F7F2EA;
+    color: #F5F7F2;
+  }
+
+  .obsidian-ambient {
+    background-image:
+      radial-gradient(640px 420px at 84% 12%, rgba(163, 198, 52, 0.22), transparent 68%),
+      radial-gradient(520px 380px at 14% 78%, rgba(124, 156, 38, 0.14), transparent 70%);
+  }
+
+  .obsidian-glass-card {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border-color: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(18px);
   }
 
   .glass-panel {
