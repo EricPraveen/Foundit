@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogIn, Mail, Lock, Eye, EyeOff, AlertCircle, ArrowLeft } from 'lucide-react';
+import { LogIn, Mail, Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { ROUTES } from '@/routes/paths';
 import { authService, isValidUomEmail, normalizeEmail, useAuth } from '@/features/auth';
 import { Button } from '@/components/ui/Button';
@@ -82,12 +82,12 @@ export const LoginPage: React.FC = () => {
         if (err.status === 401) {
           setServerError('Invalid email or password. Please verify your credentials and try again.');
         } else if (err.status === 403) {
-          setServerError(err.message || 'Your account is suspended or deactivated. Please contact the administrator.');
+          setServerError(err.message || 'Your account is inactive. Please contact the Central Security Office.');
         } else {
-          setServerError(getErrorMessage(err, 'Authentication failed. Please try again.'));
+          setServerError(getErrorMessage(err, 'Sign-in failed. Please try again.'));
         }
       } else {
-        setServerError('Network error. Unable to connect to the CampusFind authentication service.');
+        setServerError('Unable to connect. Please check your internet connection and try again.');
       }
     } finally {
       setIsSubmitting(false);
@@ -101,17 +101,17 @@ export const LoginPage: React.FC = () => {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-orange)] text-[#0A0D09] shadow-fern-sm mb-3">
             <LogIn className="h-5 w-5" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">Log In to CampusFind</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Welcome to CampusFind</CardTitle>
           <CardDescription>
-            Enter your @uom.lk university email and password.
+            Find what&apos;s lost. Return what&apos;s found. Sign in with your university email to continue.
           </CardDescription>
         </CardHeader>
 
         <form onSubmit={handleSubmit} noValidate>
           <CardContent className="space-y-4 pt-2">
             {from && (
-              <Alert variant="info" title="Authentication Required">
-                You must log in to access <span className="font-mono text-xs">{from}</span>.
+              <Alert variant="info" title="Sign In Required">
+                You must log in to access this page.
               </Alert>
             )}
 
@@ -181,13 +181,6 @@ export const LoginPage: React.FC = () => {
                   required
                 />
               </div>
-            </div>
-
-            <div className="rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
-              <AlertCircle className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
-              <span>
-                CampusFind uses secure stateless JWT authentication. Sessions expire after 24 hours.
-              </span>
             </div>
           </CardContent>
 

@@ -538,12 +538,12 @@ public class FoundItemService {
 
         if (item.getWorkflowMode() != WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This found item belongs to Mode 1 (Security-Managed) and must be verified by a Security Officer");
+                    "This found item must be verified by a Security Officer at the Security Office.");
         }
 
         if (item.getHandoverStatus() != HandoverStatus.WITH_FINDER) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Only items currently marked WITH_FINDER can be confirmed for handover (current status: " + item.getHandoverStatus() + ")");
+                    "Only items still with the finder can be confirmed for handover.");
         }
 
         Instant now = Instant.now();
@@ -704,7 +704,7 @@ public class FoundItemService {
 
         if (item.getWorkflowMode() != WorkflowMode.SECURITY_MANAGED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This found item uses Mode 2 (Student-Reported, Security-Office Collection) and does not require officer website handover verification.");
+                    "This found item does not require online officer handover verification.");
         }
 
         if (item.getHandoverStatus() != HandoverStatus.PENDING) {

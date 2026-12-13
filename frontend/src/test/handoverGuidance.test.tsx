@@ -21,7 +21,7 @@ describe('HandoverGuidanceNotice Component', () => {
     expect(screen.getByText('University of Moratuwa Lost & Found Security Protocol')).toBeInTheDocument();
 
     // Step 1
-    expect(screen.getByText('Pending Handover')).toBeInTheDocument();
+    expect(screen.getAllByText('Pending Handover').length).toBeGreaterThan(0);
     expect(screen.getByText(/excluded from the public catalog/i)).toBeInTheDocument();
 
     // Step 2

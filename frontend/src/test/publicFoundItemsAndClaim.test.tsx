@@ -123,7 +123,7 @@ describe('Browse Found Items Privacy-Protected Discovery & Claim Action', () => 
 
     expect(screen.getAllByText('University Library').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('Available to Claim').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText('Claim Pending Review').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Claim Under Review').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('Returned to Owner').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Your Found Report')).toBeInTheDocument();
 
@@ -158,8 +158,8 @@ describe('Browse Found Items Privacy-Protected Discovery & Claim Action', () => 
     const viewButtons = screen.getAllByRole('button', { name: /View Details/i });
     await user.click(viewButtons[0]);
 
-    expect(await screen.findByText(/Security Custody & Privacy Notice/i)).toBeInTheDocument();
-    expect(screen.getByText(/Ownership Verification Required/i)).toBeInTheDocument();
+    expect(await screen.findByText(/At Central Security Office/i)).toBeInTheDocument();
+    expect(screen.getByText(/How to Claim This Item/i)).toBeInTheDocument();
 
     // Click "I Think This Is My Item" inside detail modal -> opens SubmitClaimModal
     const modalClaimBtn = screen.getAllByRole('button', { name: /I Think This Is My Item/i }).pop()!;

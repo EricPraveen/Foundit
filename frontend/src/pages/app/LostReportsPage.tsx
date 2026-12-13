@@ -108,7 +108,7 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
             Lost Items
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Report lost belongings and track your private lost reports. Visible only to you and authorized Security Officers.
+            Report lost belongings and track their status. Your private details are only shared with Security Officers.
           </p>
         </div>
 
@@ -218,11 +218,11 @@ export const LostReportsPage: React.FC<LostReportsPageProps> = ({
           ) : filteredReports.length === 0 ? (
             <EmptyState
               icon={<FileQuestion className="h-10 w-10 text-slate-400" />}
-              title={statusFilter === 'ALL' ? 'No lost reports submitted yet' : `No ${statusFilter.toLowerCase()} reports found`}
+              title={statusFilter === 'ALL' ? 'No lost reports submitted yet' : 'No reports in this filter'}
               description={
                 statusFilter === 'ALL'
-                  ? 'If you have lost an item on campus, submit a report so Security Officers can cross-reference it when found items are handed over.'
-                  : `You have no lost reports with "${statusFilter}" status.`
+                  ? 'Lost something on campus? Submit a report here so we can match it when found items are turned in.'
+                  : 'Try another filter or clear your selection to view all reports.'
               }
               action={
                 statusFilter === 'ALL' ? (

@@ -6,12 +6,10 @@ import {
   ChevronLeft,
   ChevronRight,
   FileQuestion,
-  Shield,
   ArrowLeft,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -101,22 +99,13 @@ export const PotentialMatchesPage: React.FC = () => {
       {/* Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2.5 flex-wrap mb-2">
-            <Badge variant="brand" size="sm" dot>
-              <Shield className="mr-1 h-3 w-3" />
-              Rule-Based &amp; Private
-            </Badge>
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
-              Custody Comparison
-            </span>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
             Potential Matches
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
             {isMode2
-              ? 'Found items matched with your active Lost Reports. If an item is handed over to the Security Office, submit a claim and confirm collection in CampusFind after offline verification.'
-              : 'Found items held in Security Custody that align with your active Lost Reports. A match is informational only until Security Officers verify ownership proof.'}
+              ? 'Found items that may match your lost reports. Submit a claim to request handover or arrange collection at the Security Office.'
+              : 'Found items at the Security Office that may match your lost reports. Submit a claim with proof of ownership to verify.'}
           </p>
         </div>
 
@@ -203,9 +192,9 @@ export const PotentialMatchesPage: React.FC = () => {
           title={
             statusFilter === 'ALL'
               ? 'No potential matches found yet'
-              : `No matches in "${statusFilter.replace(/_/g, ' ')}" status`
+              : 'No matches in this filter'
           }
-          description="Submit or keep an active Lost Report updated with accurate keywords and location. We will notify you automatically when a physically confirmed item matches."
+          description="Keep your Lost Report updated with clear details. We will notify you automatically when a matching found item is reported."
           action={
             <Link to={ROUTES.APP.LOST_REPORTS}>
               <Button variant="primary" size="sm">

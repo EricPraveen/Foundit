@@ -47,7 +47,7 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
         return <Badge variant="warning">Still with Finder</Badge>;
       }
       if (item.handoverStatus === 'OVERDUE') {
-        return <Badge variant="danger">Overdue (7-Day Policy)</Badge>;
+        return <Badge variant="danger">Handover Overdue</Badge>;
       }
       if (status === 'CLAIMED') {
         return <Badge variant="warning">Claimed</Badge>;
@@ -70,7 +70,7 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
       case 'UNAVAILABLE':
         return <Badge variant="warning">Unavailable / Pending Verification</Badge>;
       case 'CLAIM_PENDING':
-        return <Badge variant="info">Claim Pending Review</Badge>;
+        return <Badge variant="info">Claim Under Review</Badge>;
       case 'CLAIMED':
         return <Badge variant="warning">Claimed</Badge>;
       case 'COMPLETED':
@@ -284,9 +284,9 @@ export const FoundItemDetailModal: React.FC<FoundItemDetailModalProps> = ({
               <div className="flex items-start gap-2.5">
                 <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-amber-950 dark:text-amber-200">
-                  <p className="font-semibold">Still with You — Publicly Listed</p>
+                  <p className="font-semibold">Still with You</p>
                   <p className="mt-1 text-amber-900 dark:text-amber-300 leading-relaxed">
-                    This report is visible in Browse Found Items so owners can claim it. After you physically hand it over to <strong>{item.designatedSecurityOfficeName}</strong>, click Confirm Handover on My Found Reports within 7 days.
+                    Once you drop this item off at <strong>{item.designatedSecurityOfficeName}</strong>, click Confirm Handover on My Found Reports within 7 days.
                   </p>
                 </div>
               </div>

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, UserPlus, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, UserPlus, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { ROUTES } from '@/routes/paths';
 import { authService, isValidUomEmail, normalizeEmail } from '@/features/auth';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
 import { Alert } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
 import { getErrorMessage, getFieldValidationError, isApiError } from '@/lib/api';
 
 export const RegisterPage: React.FC = () => {
@@ -101,7 +100,7 @@ export const RegisterPage: React.FC = () => {
           setServerError(getErrorMessage(err, 'Registration could not be completed. Please try again later.'));
         }
       } else {
-        setServerError('Network error. Unable to connect to the CampusFind authentication service.');
+        setServerError('Unable to connect. Please check your internet connection and try again.');
       }
     } finally {
       setIsSubmitting(false);
@@ -128,8 +127,8 @@ export const RegisterPage: React.FC = () => {
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
             <Alert variant="info" title="Next Steps">
-              You can now log in immediately using your `@uom.lk` email address and password.
-              Physical handover and item ownership verification are conducted in person at the Central Security Office.
+              You can now log in with your `@uom.lk` email and password.
+              Please bring your Student ID card when handing over or collecting items at the Central Security Office.
             </Alert>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
@@ -151,13 +150,10 @@ export const RegisterPage: React.FC = () => {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--accent-orange)] text-[#0A0D09] shadow-fern-sm mb-3">
             <UserPlus className="h-5 w-5" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">Student Registration</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Create Your Account</CardTitle>
           <CardDescription>
-            Create your account using your official University of Moratuwa email.
+            Use your university email address ending in @uom.lk.
           </CardDescription>
-          <div className="pt-2 flex justify-center">
-            <Badge variant="brand">Accepts exact @uom.lk domains only</Badge>
-          </div>
         </CardHeader>
 
         <form onSubmit={handleSubmit} noValidate>
@@ -201,7 +197,6 @@ export const RegisterPage: React.FC = () => {
                 }
               }}
               error={fieldErrors.email}
-              helperText="Must end exactly with @uom.lk (subdomains such as @eng.uom.lk are rejected)"
               leftIcon={<Mail className="h-4 w-4" />}
               autoComplete="email"
               required
@@ -267,13 +262,6 @@ export const RegisterPage: React.FC = () => {
                 autoComplete="new-password"
                 required
               />
-            </div>
-
-            <div className="rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] p-3.5 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
-              <AlertCircle className="h-4 w-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
-              <span>
-                By registering, you confirm that you will abide by university campus property regulations. Handing in or claiming items requires in-person Security Office verification.
-              </span>
             </div>
           </CardContent>
 

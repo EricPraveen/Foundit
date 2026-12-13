@@ -38,7 +38,7 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
     <Modal isOpen={isOpen} onClose={onClose} title="Potential Match Details" size="lg">
       <div className="space-y-5">
         <Alert variant="info" title="Ownership Verification Required">
-          A rule-based potential match is only a suggestion and does not grant ownership or approve a claim automatically. A Security Officer will review your ownership evidence before authorizing collection.
+          This is a suggested match. Please submit a claim with your ownership details so the Security Office can verify it before collection.
         </Alert>
 
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-4 space-y-3">
@@ -82,7 +82,18 @@ export const MatchDetailModal: React.FC<MatchDetailModalProps> = ({
               <Badge variant="outline">{match.matchedItem.categoryName || 'General'}</Badge>
             </div>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Status: <strong className="text-slate-800 dark:text-slate-200">{match.status.replace(/_/g, ' ')}</strong>
+              Status:{' '}
+              <strong className="text-slate-800 dark:text-slate-200">
+                {match.status === 'POTENTIAL_MATCH'
+                  ? 'Potential Match'
+                  : match.status === 'CLAIM_SUBMITTED'
+                    ? 'Claim Submitted'
+                    : match.status === 'CLAIM_APPROVED'
+                      ? 'Claim Approved'
+                      : match.status === 'CLAIM_REJECTED'
+                        ? 'Claim Rejected'
+                        : 'Item Collected'}
+              </strong>
             </span>
           </div>
 

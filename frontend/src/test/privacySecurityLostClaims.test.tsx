@@ -124,8 +124,8 @@ describe('Privacy and Security Invariants for Lost Reports and Claims', () => {
       />
     );
 
-    // Should display Claim Pending Review badge and NO claim button
-    expect(screen.getByText('Claim Pending Review')).toBeInTheDocument();
+    // Should display Claim Under Review badge and NO claim button
+    expect(screen.getByText('Claim Under Review')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Claim This Item/i })).not.toBeInTheDocument();
   });
 });

@@ -88,7 +88,7 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
         return (
           <Badge variant="danger" className="flex items-center gap-1">
             <XCircle className="h-3 w-3" />
-            <span>Overdue (7-Day Policy)</span>
+            <span>Handover Overdue</span>
           </Badge>
         );
       case 'CANCELLED':
@@ -118,7 +118,7 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
           </Badge>
         );
       case 'CLAIM_PENDING':
-        return <Badge variant="info">Claim Pending Review</Badge>;
+        return <Badge variant="info">Claim Under Review</Badge>;
       case 'CLAIMED':
         return (
           <Badge variant="warning">
@@ -296,10 +296,16 @@ export const MyFoundReportCard: React.FC<MyFoundReportCardProps> = ({
                     size="sm"
                   >
                     {match.matchStatus === 'AWAITING_HANDOVER'
-                      ? 'Awaiting Handover Verification'
+                      ? 'Waiting for Handover'
                       : match.matchStatus === 'READY_FOR_OWNER_REVIEW'
-                        ? 'Owner Notified · Under Review'
-                        : match.matchStatus.replace(/_/g, ' ')}
+                        ? 'Owner Notified'
+                        : match.matchStatus === 'CLAIM_SUBMITTED'
+                          ? 'Claim Submitted'
+                          : match.matchStatus === 'CLAIM_APPROVED'
+                            ? 'Claim Approved'
+                            : match.matchStatus === 'COMPLETED'
+                              ? 'Completed'
+                              : 'Under Review'}
                   </Badge>
                 </div>
               ))}

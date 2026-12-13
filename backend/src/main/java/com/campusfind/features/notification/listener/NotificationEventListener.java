@@ -69,7 +69,7 @@ public class NotificationEventListener {
                     + "'. Please physically hand the item over to the University Security Office within 7 days and confirm handover on CampusFind.";
             emailSubject = "CampusFind: Handover Required Within 7 Days - " + item.getTitle();
             emailBody = "Hello " + finder.getFullName() + ",\n\nYour found item report for '" + item.getTitle()
-                    + "' has been saved with status WITH_FINDER. Please hand it over to the University Security Office within 7 days and confirm handover on CampusFind.";
+                    + "' has been saved as Still with Finder. Please hand it over to the University Security Office within 7 days and confirm handover on CampusFind.";
         } else {
             title = "Found Item Report Submitted";
             message = "Thank you for reporting '" + item.getTitle() + "'. Please bring the item to the Central Security Desk to complete physical handover.";
@@ -105,7 +105,7 @@ public class NotificationEventListener {
                 finder,
                 NotificationType.FOUND_ITEM_HANDOVER_CONFIRMED,
                 "Found Item Handover Confirmed",
-                "Your found item '" + item.getTitle() + "' has been physically received by the Security Office and is now listed as AVAILABLE for student claiming.",
+                "Your found item '" + item.getTitle() + "' has been received by the Security Office and is now listed for student claims.",
                 NotificationEntityType.FOUND_ITEM,
                 item.getId()
         );
@@ -114,8 +114,8 @@ public class NotificationEventListener {
                 notif,
                 finder.getEmail(),
                 "CampusFind: Handover Confirmed - " + item.getTitle(),
-                "Hello " + finder.getFullName() + ",\n\nThe Security Office has confirmed physical custody of '" +
-                        item.getTitle() + "'. The item is now listed as AVAILABLE on CampusFind."
+                "Hello " + finder.getFullName() + ",\n\nThe Security Office has confirmed receipt of '" +
+                        item.getTitle() + "'. The item is now live in Browse Found Items on CampusFind."
         );
 
         if (event.pointsAwarded() > 0) {
@@ -248,7 +248,7 @@ public class NotificationEventListener {
                     lostReport.getStudent(),
                     NotificationType.LOST_REPORT_RECOVERED,
                     "Lost Report Marked as Recovered",
-                    "Your lost report '" + lostReport.getTitle() + "' has been marked as RECOVERED following physical collection.",
+                    "Your lost report '" + lostReport.getTitle() + "' has been marked as Recovered following item collection.",
                     NotificationEntityType.LOST_REPORT,
                     lostReport.getId()
             );

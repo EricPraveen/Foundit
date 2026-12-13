@@ -259,7 +259,7 @@ describe('ReportFoundItemModal Component', () => {
 
     // Verification of Success Screen & Handover guidance
     expect(await screen.findByText(/Report Created: Casio fx-991EX Calculator/i)).toBeInTheDocument();
-    expect(screen.getByText(/PENDING HANDOVER/i)).toBeInTheDocument();
+    expect(screen.getByText(/Handover Pending/i)).toBeInTheDocument();
     expect(screen.getByText(/Next Mandatory Step: Physical Handover/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Admin Building Ground Floor, Room 102/i)[0]).toBeInTheDocument();
     expect(onSuccess).toHaveBeenCalledWith(mockCreatedItem);

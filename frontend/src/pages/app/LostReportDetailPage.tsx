@@ -133,8 +133,8 @@ export const LostReportDetailPage: React.FC = () => {
         </div>
         <EmptyState
           icon={<ShieldAlert className="h-10 w-10 text-rose-500" />}
-          title="Report Not Found or Access Restricted"
-          description="This private lost report does not exist or you do not have permission to view it. To protect student privacy, lost reports are strictly restricted to their original submitters."
+          title="Report Not Found"
+          description="This lost report does not exist or you do not have permission to view it."
           action={
             <Button
               variant="primary"
@@ -411,7 +411,17 @@ export const LostReportDetailPage: React.FC = () => {
                               {c.foundItemTitle}
                             </p>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                              Status: {c.status.replace(/_/g, ' ')}
+                              {c.status === 'PENDING'
+                                ? 'Claim Submitted'
+                                : c.status === 'APPROVED'
+                                  ? 'Approved for Pickup'
+                                  : c.status === 'COMPLETED'
+                                    ? 'Collected'
+                                    : c.status === 'NOT_FULFILLED'
+                                      ? 'Not Fulfilled'
+                                      : c.status === 'REJECTED'
+                                        ? 'Rejected'
+                                        : 'Cancelled'}
                               {c.foundItemHandoverStatus === 'WITH_FINDER'
                                 ? ' · Waiting for finder handover to Security Office'
                                 : c.foundItemHandoverStatus === 'SELF_CONFIRMED'
@@ -458,7 +468,7 @@ export const LostReportDetailPage: React.FC = () => {
         <div className="space-y-4">
           {collectionError && <Alert variant="danger">{collectionError}</Alert>}
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Confirming pickup for <strong>{collectionClaimTarget?.foundItemTitle}</strong> marks this claim Completed, closes any competing claims, marks your Lost Report as Recovered, and releases reserved finder points.
+            Confirm only after you have received <strong>{collectionClaimTarget?.foundItemTitle}</strong> from the Security Office. This marks your lost report as recovered and completes your claim.
           </p>
           <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
             <Button

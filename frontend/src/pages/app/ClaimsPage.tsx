@@ -54,7 +54,7 @@ export const ClaimsPage: React.FC = () => {
 
   const filterTabs: { label: string; value: ClaimStatusFilter; count: number }[] = [
     { label: 'All Claims', value: 'ALL', count: statusCounts.ALL },
-    { label: 'Under Review / Submitted', value: 'PENDING', count: statusCounts.PENDING },
+    { label: 'Pending', value: 'PENDING', count: statusCounts.PENDING },
     { label: 'Approved', value: 'APPROVED', count: statusCounts.APPROVED },
     { label: 'Rejected', value: 'REJECTED', count: statusCounts.REJECTED },
     ...(statusCounts.NOT_FULFILLED > 0
@@ -125,10 +125,10 @@ export const ClaimsPage: React.FC = () => {
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
-            My Ownership Claims
+            My Claims
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Track ownership claims, verify review decisions by Security Officers, and coordinate physical collection.
+            Track your ownership claims and follow pickup instructions at the Security Office.
           </p>
         </div>
 
@@ -189,11 +189,11 @@ export const ClaimsPage: React.FC = () => {
       ) : filteredClaims.length === 0 ? (
         <EmptyState
           icon={<ClipboardCheck className="h-10 w-10 text-slate-400" />}
-          title={statusFilter === 'ALL' ? 'No claims submitted yet' : `No ${statusFilter.toLowerCase()} claims found`}
+          title={statusFilter === 'ALL' ? 'No claims submitted yet' : 'No claims in this filter'}
           description={
             statusFilter === 'ALL'
-              ? 'When your Lost Report matches an item in Security Custody, you can submit ownership evidence from Potential Matches.'
-              : `You have no claims with "${statusFilter}" status.`
+              ? 'When you spot your item in Browse Found Items or Potential Matches, submit a claim to recover it.'
+              : 'Try another filter to view your other claims.'
           }
           action={
             statusFilter === 'ALL' ? (
@@ -300,14 +300,14 @@ export const ClaimsPage: React.FC = () => {
       <Modal
         isOpen={Boolean(collectionTarget)}
         onClose={() => !isConfirmingCollection && setCollectionTarget(null)}
-        title="Confirm Physical Collection"
-        description="Confirm only after you have physically collected the item from the University Security Office."
+        title="Confirm Item Collection"
+        description="Confirm only after you have received the item from the University Security Office."
         size="md"
       >
         <div className="space-y-4">
           {collectionError && <Alert variant="danger">{collectionError}</Alert>}
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Confirming physical collection for <strong className="text-[var(--text-primary)]">{collectionTarget?.foundItemTitle}</strong> will mark your claim as <strong>Completed</strong>, close competing claims as <strong>Not Fulfilled</strong>, hide the public listing, and release any reserved finder points.
+            Confirming collection for <strong className="text-[var(--text-primary)]">{collectionTarget?.foundItemTitle}</strong> marks your claim as completed and closes the listing.
           </p>
           <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
             <Button variant="outline" size="sm" onClick={() => setCollectionTarget(null)} disabled={isConfirmingCollection}>

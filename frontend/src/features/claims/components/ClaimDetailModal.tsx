@@ -155,12 +155,12 @@ export const ClaimDetailModal: React.FC<ClaimDetailModalProps> = ({
                   <div>
                     <p className="font-semibold">
                       {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
-                        ? 'Handed Over to Security Office — Ready for Offline Collection'
-                        : 'Item Currently with Finder — Handover Requested'}
+                        ? 'Ready for Security Office Collection'
+                        : 'Waiting for Finder Handover'}
                     </p>
                     <p className="mt-1 text-amber-900 leading-relaxed">
                       {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
-                        ? `Visit ${claim.designatedSecurityOfficeName} with your physical Student ID card to verify and collect this item, then confirm pickup in My Claims.`
+                        ? `Visit ${claim.designatedSecurityOfficeName} with your Student ID card to verify ownership and collect this item, then confirm pickup in My Claims.`
                         : `The finder has been notified to drop the item at ${claim.designatedSecurityOfficeName}. Once handed over, collect it there and confirm pickup in My Claims.`}
                     </p>
                   </div>

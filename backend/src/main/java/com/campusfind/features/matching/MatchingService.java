@@ -112,8 +112,7 @@ public class MatchingService {
 
         if (lostReport.getWorkflowMode() != foundItem.getWorkflowMode()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Incompatible workflow modes: a Mode " + modeNumber(lostReport.getWorkflowMode())
-                            + " lost report cannot be matched with a Mode " + modeNumber(foundItem.getWorkflowMode()) + " found item");
+                    "This lost report and found item cannot be linked together because they follow different reporting processes.");
         }
 
         boolean isMode2 = foundItem.getWorkflowMode() == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION;
@@ -131,8 +130,7 @@ public class MatchingService {
 
         if (!awaitingOfficerHandover && !mode1Available && !mode2Eligible) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Found item is not eligible for matching in its current state ("
-                            + foundItem.getHandoverStatus() + " / " + foundItem.getAvailabilityStatus() + ")");
+                    "This found item is not eligible for matching in its current status.");
         }
 
         Optional<ItemMatchEntity> existingOpt = itemMatchRepository
@@ -629,10 +627,6 @@ public class MatchingService {
                 entity.getUpdatedAt(),
                 entity.getWorkflowMode()
         );
-    }
-
-    private int modeNumber(WorkflowMode mode) {
-        return mode == WorkflowMode.STUDENT_REPORTED_SECURITY_COLLECTION ? 2 : 1;
     }
 
     private UserEntity getUserByEmail(String email) {

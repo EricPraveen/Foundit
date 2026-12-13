@@ -23,7 +23,6 @@ import {
   Building2,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth';
-import { useWorkflowMode } from '@/features/workflow';
 import { InstallAppButton } from '@/features/pwa';
 import { ROUTES } from '@/routes/paths';
 import { cn } from '@/lib/utils/cn';
@@ -42,7 +41,6 @@ interface NavItem {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { user } = useAuth();
-  const { isMode2 } = useWorkflowMode();
   const role = user?.role;
 
   const studentItems: NavItem[] = [
@@ -74,7 +72,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { label: 'Categories', to: ROUTES.ADMIN.CATEGORIES, icon: <Layers className="h-4 w-4" /> },
     { label: 'Campus Locations', to: ROUTES.ADMIN.LOCATIONS, icon: <MapPin className="h-4 w-4" /> },
     { label: 'Reputation Rules', to: ROUTES.ADMIN.REPUTATION_RULES, icon: <Award className="h-4 w-4" /> },
-    { label: 'Unclaimed Item Policy', to: ROUTES.ADMIN.UNCLAIMED_POLICY, icon: <Settings className="h-4 w-4" /> },
     { label: 'System Audit Logs', to: ROUTES.ADMIN.AUDIT_LOGS, icon: <ScrollText className="h-4 w-4" /> },
     { label: 'System Configuration', to: ROUTES.ADMIN.SYSTEM_CONFIG, icon: <Settings className="h-4 w-4" /> },
   ];
@@ -184,11 +181,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                {isMode2 ? 'Security Office (Offline)' : 'Central Security Office'}
+                Central Security Office
               </div>
               <div className="text-[10px] text-[var(--accent-text)] flex items-center gap-1.5 font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-orange)]" />
-                {isMode2 ? 'Student-Reported Mode' : 'Custody Active'}
+                University of Moratuwa
               </div>
             </div>
           </div>

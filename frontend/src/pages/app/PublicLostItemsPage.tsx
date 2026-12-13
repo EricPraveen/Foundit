@@ -6,11 +6,9 @@ import {
   ChevronRight,
   RotateCcw,
   FileQuestion,
-  Shield,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Alert } from '@/components/ui/Alert';
@@ -47,20 +45,11 @@ export const PublicLostItemsPage: React.FC = () => {
       {/* Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2.5 flex-wrap mb-2">
-            <Badge variant="brand" size="sm" dot>
-              <Shield className="mr-1 h-3 w-3" />
-              Anonymized Board
-            </Badge>
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
-              Campus Community Discovery
-            </span>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
             Browse Lost Items
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Explore anonymized lost reports across campus buildings. Personal identities, index numbers, and private security details are never exposed.
+            See what students are looking for across campus. Personal contact details stay hidden.
           </p>
         </div>
 
@@ -190,7 +179,7 @@ export const PublicLostItemsPage: React.FC = () => {
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>
               Showing <strong className="text-[var(--text-primary)]">{items.length}</strong> of{' '}
-              <strong className="text-[var(--text-primary)]">{pageData?.totalElements ?? items.length}</strong> anonymized reports
+              <strong className="text-[var(--text-primary)]">{pageData?.totalElements ?? items.length}</strong> lost items
             </span>
           </div>
 

@@ -198,11 +198,11 @@ describe('DashboardPage Component', () => {
     await waitFor(() => {
       // Lost report item
       expect(screen.getByText('Dell XPS 15 Laptop Charger')).toBeInTheDocument();
-      expect(screen.getByText('Searching (Active)')).toBeInTheDocument();
+      expect(screen.getByText('Active')).toBeInTheDocument();
 
       // Found item report
       expect(screen.getByText('Sony Wireless Headphones')).toBeInTheDocument();
-      expect(screen.getByText('Available at Counter')).toBeInTheDocument();
+      expect(screen.getByText('Available to Claim')).toBeInTheDocument();
 
       // Claim item
       expect(screen.getByText('Claim for: Scientific Calculator fx-991ES')).toBeInTheDocument();

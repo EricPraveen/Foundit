@@ -131,7 +131,7 @@ export const OfficerDashboardPage: React.FC = () => {
               </CardHeader>
               <CardContent className="pt-0">
                 <p className="text-xs text-[var(--text-secondary)]">
-                  Verified items physically in custody and active for rule-based matching.
+                  Verified items in custody and ready for matching.
                 </p>
               </CardContent>
             </Card>
@@ -257,18 +257,16 @@ export const OfficerDashboardPage: React.FC = () => {
             </Card>
           </div>
 
-          {/* Mode 2 Offline Operations Notice */}
+          {/* Direct Student Reporting Active Notice */}
           {isMode2 && (
             <div className="rounded-2xl border border-amber-300/80 dark:border-amber-700/60 bg-amber-50/80 dark:bg-amber-950/30 p-4 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-3">
               <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <p className="font-semibold text-sm text-amber-950 dark:text-amber-100">
-                  Student-Reported Collection Mode (Mode 2) Is Active
+                  Direct Student Reporting Is Active
                 </p>
                 <p className="leading-relaxed">
-                  New Mode 2 reports bypass online officer verification and are handled physically at the
-                  University Security Office without website approvals. Legacy Security-Managed (Mode 1)
-                  items remain accessible below until resolved.
+                  New found items are listed directly for students and verified in person at the University Security Office without online officer approval. Earlier custody-managed items remain accessible below until resolved.
                 </p>
               </div>
             </div>

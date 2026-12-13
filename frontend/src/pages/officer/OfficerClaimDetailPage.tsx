@@ -195,8 +195,8 @@ export const OfficerClaimDetailPage: React.FC = () => {
       </div>
 
       {claim.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION' && (
-        <Alert variant="info" title="Student-Reported Mode (Read-Only Oversight)" className="mb-6">
-          This claim was submitted under Mode 2 (Student-Reported, Security-Office Collection). You can review claimant details and status here for desk oversight; physical verification and collection confirmation are handled offline.
+        <Alert variant="info" title="Student-Reported Claim (Read-Only Oversight)" className="mb-6">
+          You can review claimant details and claim status here for desk oversight. Ownership verification and collection are handled in person at the Security Office.
         </Alert>
       )}
 

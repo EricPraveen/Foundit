@@ -112,14 +112,14 @@ export const FoundItemDetailPage: React.FC = () => {
                       return <Badge variant="warning">Still with Finder</Badge>;
                     }
                     if (item.handoverStatus === 'OVERDUE') {
-                      return <Badge variant="danger">Overdue (7-Day Policy)</Badge>;
+                      return <Badge variant="danger">Handover Overdue</Badge>;
                     }
                     if (item.workflowMode === 'STUDENT_REPORTED_SECURITY_COLLECTION') {
                       if (item.availabilityStatus === 'AVAILABLE') {
                         return <Badge variant="success">Handed Over to Security Office</Badge>;
                       }
                       if (item.availabilityStatus === 'CLAIMED') {
-                        return <Badge variant="info">Claimed (Offline Verification)</Badge>;
+                        return <Badge variant="info">Claim Submitted</Badge>;
                       }
                       if (item.availabilityStatus === 'COMPLETED') {
                         return <Badge variant="default">Completed</Badge>;
@@ -128,8 +128,14 @@ export const FoundItemDetailPage: React.FC = () => {
                     return (
                       <Badge variant={item.availabilityStatus === 'AVAILABLE' ? 'success' : 'warning'}>
                         {item.availabilityStatus === 'AVAILABLE'
-                          ? 'Verified in Security Custody'
-                          : item.availabilityStatus}
+                          ? 'In Security Custody'
+                          : item.availabilityStatus === 'UNAVAILABLE'
+                            ? 'Pending Handover'
+                            : item.availabilityStatus === 'CLAIM_PENDING'
+                              ? 'Claim Under Review'
+                              : item.availabilityStatus === 'RETURNED'
+                                ? 'Returned to Owner'
+                                : item.availabilityStatus}
                       </Badge>
                     );
                   })()}
@@ -261,9 +267,9 @@ export const FoundItemDetailPage: React.FC = () => {
               <div className="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2.5">
                 <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold">Still with You — Publicly Listed for Claims</p>
+                  <p className="font-semibold">Still with You</p>
                   <p className="mt-1 leading-relaxed">
-                    Once you physically deliver this item to {item.designatedSecurityOfficeName}, click <strong>Confirm Handover</strong> above to update the status and reserve your reputation points.
+                    Once you drop this item off at {item.designatedSecurityOfficeName}, click <strong>Confirm Handover</strong> above.
                   </p>
                 </div>
               </div>
@@ -283,7 +289,7 @@ export const FoundItemDetailPage: React.FC = () => {
         <div className="space-y-4">
           {handoverError && <Alert variant="danger">{handoverError}</Alert>}
           <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            Once confirmed, <strong>{item.title}</strong> will show as <strong>Handed Over to Security Office</strong>, eligible finder points will be <strong>RESERVED</strong>, and waiting claimants will be notified.
+            Once confirmed, <strong>{item.title}</strong> will show as <strong>Handed Over to Security Office</strong> and waiting claimants will be notified.
           </p>
           <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
             <Button

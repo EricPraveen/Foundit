@@ -62,9 +62,9 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
           </Badge>
         );
       case 'CLAIM_PENDING':
-        return <Badge variant="info">Claim Pending Review</Badge>;
+        return <Badge variant="info">Claim Under Review</Badge>;
       case 'CLAIMED':
-        return <Badge variant="warning">Claimed (Awaiting Collection)</Badge>;
+        return <Badge variant="warning">Claim Submitted</Badge>;
       case 'RETURNED':
         return <Badge variant="default">Returned to Owner</Badge>;
       case 'COMPLETED':
@@ -89,16 +89,16 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
           title={
             isMode2Item
               ? isWithFinder
-                ? 'Still with Finder — Handover Will Be Requested on Claim'
-                : 'Security Office Collection & Privacy Notice'
-              : 'Security Custody & Privacy Notice'
+                ? 'Still with Finder'
+                : 'At Security Office'
+              : 'At Central Security Office'
           }
         >
           {isMode2Item
             ? isWithFinder
-              ? 'This item has been reported by a student and is currently still with the finder. If you submit a claim now, the finder will be notified to hand the item over to the University Security Office for offline ownership verification.'
-              : 'The finder confirmed this item was handed over to the University Security Office. The Security Team verifies ownership offline before releasing items. Finder identity and confidential clues remain strictly private.'
-            : 'This item has been physically verified by Security Officers. Finder identity, internal verification notes, serial markers, and exact storage details are kept strictly private.'}
+              ? 'This item is currently with the finder. Submitting a claim will ask the finder to hand it over to the University Security Office so you can collect it there.'
+              : 'This item has been handed over to the University Security Office. Bring your Student ID to verify ownership and collect it.'
+            : 'This item is held at the Central Security Office. Personal details of the finder remain private.'}
         </Alert>
 
         {item.imageUrls && item.imageUrls.length > 0 ? (
@@ -166,8 +166,8 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
         </div>
 
         {item.availabilityStatus === 'CLAIMED' && (
-          <Alert variant="warning" title="Claim Submitted — Security Desk Verification Offline">
-            One or more ownership claims have already been submitted. If you believe this is your item, you may still submit your own claim; the University Security Team will verify ownership offline at the Security Office.
+          <Alert variant="warning" title="Claim Already Submitted">
+            Another student has already submitted a claim for this item. If you believe it is yours, you can still submit a claim and the Security Office will verify ownership in person.
           </Alert>
         )}
 
@@ -189,14 +189,14 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
               <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">
-                  {isMode2Item ? 'Offline Verification at Security Office' : 'Ownership Verification Required'}
+                  How to Claim This Item
                 </p>
                 <p className="mt-1 opacity-90 leading-relaxed">
                   {isMode2Item
                     ? isWithFinder
-                      ? 'Submitting a claim requests the finder to hand the item in at the University Security Office. Once handed over, visit the Security Office with your Student ID for offline ownership verification and then confirm collection in My Claims.'
-                      : 'Visit the University Security Office with your physical Student ID for offline ownership verification. After collecting your item, confirm collection in My Claims.'
-                    : 'Viewing a listing is not proof of ownership. When submitting a claim, describe specific distinguishing marks and upload your University Student ID card and ownership proof for Security Officer review.'}
+                      ? 'Submit a claim to notify the finder to bring the item to the Security Office. Once handed over, visit with your Student ID to collect it and confirm pickup in My Claims.'
+                      : 'Submit a claim, then visit the University Security Office with your Student ID to verify ownership and collect your item.'
+                    : 'Submit a claim with unique details and your Student ID card so Security Officers can verify ownership.'}
                 </p>
               </div>
             </div>
@@ -206,7 +206,7 @@ export const PublicFoundItemDetailModal: React.FC<PublicFoundItemDetailModalProp
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
           <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
             <Shield className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            Privacy protected &mdash; finder &amp; custody storage shielded
+            Finder details stay private
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" onClick={onClose}>

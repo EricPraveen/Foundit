@@ -37,7 +37,7 @@ export const NotificationsPage: React.FC = () => {
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Notifications</h1>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                In-app alerts for physical handovers, potential matches, claims review, collections, and reputation rewards.
+                Updates on your reports, matches, claims, and reward points.
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export const NotificationsPage: React.FC = () => {
           <EmptyState
             icon={<CheckCircle2 className="h-8 w-8 text-emerald-600" />}
             title="All Caught Up!"
-            description="You have no unread notifications. New custody, claim, and reward alerts will appear here."
+            description="You have no unread notifications right now."
             action={
               <Button variant="outline" size="sm" onClick={() => setFilter('ALL')}>
                 View all notifications
@@ -137,7 +137,7 @@ export const NotificationsPage: React.FC = () => {
           <EmptyState
             icon={<Bell className="h-8 w-8 text-slate-400" />}
             title="No Notifications Yet"
-            description="Your notification center is clean. Alerts about your reported items, lost reports, claims, and reputation rewards will be logged here."
+            description="Alerts about your reports, matches, and claims will appear here."
           />
         )
       ) : (

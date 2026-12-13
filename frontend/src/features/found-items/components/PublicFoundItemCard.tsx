@@ -63,13 +63,13 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
       case 'CLAIM_PENDING':
         return (
           <Badge variant="info" size="sm">
-            Claim Pending Review
+            Claim Under Review
           </Badge>
         );
       case 'CLAIMED':
         return (
           <Badge variant="warning" size="sm">
-            Claimed (Awaiting Collection)
+            Claim Submitted
           </Badge>
         );
       case 'RETURNED':
@@ -133,7 +133,7 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
                 ? isWithFinder
                   ? 'Still with Finder'
                   : 'Handed Over to Security Office'
-                : 'Verified Security Custody'}
+                : 'At Security Office'}
             </span>
           </div>
         )}
@@ -177,9 +177,9 @@ export const PublicFoundItemCard: React.FC<PublicFoundItemCardProps> = ({
             <span className="inline-block text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)] mb-2">
               {isMode2Item
                 ? isWithFinder
-                  ? 'Still with Finder — Handover Requested on Claim'
-                  : 'Handed Over to Security Office'
-                : 'Verified in Security Custody'}
+                  ? 'Still with Finder'
+                  : 'At Security Office'
+                : 'At Security Office'}
             </span>
           )}
 

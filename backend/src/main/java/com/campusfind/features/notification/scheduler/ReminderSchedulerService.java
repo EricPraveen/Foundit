@@ -221,10 +221,10 @@ public class ReminderSchedulerService {
                 NotificationEntity finderNotif = notificationService.createInAppNotification(
                         finder,
                         NotificationType.HANDOVER_OVERDUE,
-                        "Handover Overdue (7-Day Policy): " + item.getTitle(),
+                        "Handover Overdue: " + item.getTitle(),
                         "Your found item report '" + item.getTitle()
                                 + "' exceeded the " + mode2HandoverOverdueDays
-                                + "-day window without confirmed handover to the University Security Office and has been marked OVERDUE for administrative review.",
+                                + "-day window without confirmed handover to the University Security Office and has been marked Overdue for review.",
                         NotificationEntityType.FOUND_ITEM,
                         item.getId()
                 );
@@ -235,7 +235,7 @@ public class ReminderSchedulerService {
                         "CampusFind: Found Item Handover Overdue - " + item.getTitle(),
                         "Hello " + finder.getFullName() + ",\n\nYour found item report '" + item.getTitle()
                                 + "' has exceeded the " + mode2HandoverOverdueDays
-                                + "-day handover window and is now marked OVERDUE for Super Admin review."
+                                + "-day handover window and is now marked Overdue for review."
                 );
 
                 List<UserEntity> superAdmins = userRepository.findByRole(UserRole.SUPER_ADMIN);
@@ -244,9 +244,9 @@ public class ReminderSchedulerService {
                             admin,
                             NotificationType.HANDOVER_OVERDUE,
                             "Admin Review Required: Overdue Handover - " + item.getTitle(),
-                            "Mode 2 found item report '" + item.getTitle()
-                                    + "' has remained WITH_FINDER for over " + mode2HandoverOverdueDays
-                                    + " days and was marked OVERDUE.",
+                            "Found item report '" + item.getTitle()
+                                    + "' has remained with the finder for over " + mode2HandoverOverdueDays
+                                    + " days and was marked Overdue.",
                             NotificationEntityType.FOUND_ITEM,
                             item.getId()
                     );
@@ -344,7 +344,7 @@ public class ReminderSchedulerService {
                             "Unclaimed Item Notice: " + item.getTitle(),
                             "Item '" + item.getTitle() + "' has remained unclaimed at " +
                                     item.getDesignatedSecurityOffice().getName() + " for " + thresholdDays +
-                                    " days and has transitioned to UNCLAIMED for administrative handling.",
+                                    " days and has been marked Unclaimed for administrative handling.",
                             NotificationEntityType.FOUND_ITEM,
                             item.getId()
                     );

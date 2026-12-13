@@ -76,7 +76,7 @@ describe('SubmitClaimModal Component', () => {
     );
 
     expect(screen.getByText('Claim Found Item')).toBeInTheDocument();
-    expect(screen.getByText('Private Evidence Protection')).toBeInTheDocument();
+    expect(screen.getByText('Private Details Protected')).toBeInTheDocument();
     expect(screen.getByText(/Central Security Office/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/University Index Number \*/i)).toBeInTheDocument();
     expect(screen.getByText(/Ownership Description & Distinctive Details \*/i)).toBeInTheDocument();

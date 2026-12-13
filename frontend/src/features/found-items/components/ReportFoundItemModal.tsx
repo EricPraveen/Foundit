@@ -326,18 +326,18 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
               Found Report Created: {submissionSuccessItem.title}
             </h3>
             <p className="mt-1 text-xs text-emerald-800 dark:text-emerald-300">
-              Current Status:{' '}
+              Status:{' '}
               {submissionSuccessItem.handoverStatus === 'SELF_CONFIRMED' ? (
                 <Badge variant="success" size="sm" className="ml-1 font-semibold">
-                  HANDED OVER TO SECURITY OFFICE
+                  Handed Over to Security Office
                 </Badge>
               ) : submissionSuccessItem.handoverStatus === 'WITH_FINDER' ? (
                 <Badge variant="warning" size="sm" className="ml-1 font-semibold">
-                  STILL WITH FINDER
+                  Still with Finder
                 </Badge>
               ) : (
                 <Badge variant="warning" size="sm" className="ml-1 font-semibold">
-                  PENDING HANDOVER
+                  Handover Pending
                 </Badge>
               )}
             </p>
@@ -367,13 +367,13 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                 <div className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   <div className="flex items-center gap-2 text-sm font-bold text-emerald-800 dark:text-emerald-300 mb-2">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>Handover Recorded &amp; Points Reserved</span>
+                    <span>Handover Recorded</span>
                   </div>
                   <p>
-                    Your item is now listed in <strong>Browse Found Items</strong> so the owner can submit an ownership claim.
+                    Your item is now listed in <strong>Browse Found Items</strong> so the owner can submit a claim.
                   </p>
                   <p>
-                    Applicable finder points are currently <strong>RESERVED</strong> and will be <strong>CREDITED</strong> to your balance once the rightful owner confirms physical collection from the University Security Office.
+                    Finder reward points are reserved and will be credited once the owner confirms collection from the Security Office.
                   </p>
                 </div>
               ) : (
@@ -417,8 +417,8 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                     The officer will inspect the item and verify receipt in the system.
                   </li>
                   <li>
-                    Once verified, the item will immediately be published to the catalog as{' '}
-                    <strong className="text-emerald-700 dark:text-emerald-400">AVAILABLE</strong>, and your reputation points will be awarded!
+                    Once verified, the item will be listed as{' '}
+                    <strong className="text-emerald-700 dark:text-emerald-400">Available</strong>, and your reward points will be awarded!
                   </li>
                 </ol>
               </>
@@ -459,7 +459,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
                       {linkedLostReport
                         ? `${linkedLostReport.categoryName || 'Item'} · ${linkedLostReport.locationName || 'Campus'} — `
                         : ''}
-                      Submitting this report saves an unverified manual match. The owner will be notified only after Security Officer handover confirmation.
+                      This report will be linked to the selected lost item.
                     </p>
                   </div>
                 </div>
@@ -498,8 +498,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             </div>
             {office && (
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 pl-6">
-                Desk location: <span className="font-medium text-slate-800 dark:text-slate-200">{office.campusLocation}</span>{' '}
-                ({office.operatingHours || '08:00 - 18:00'})
+                {office.campusLocation} ({office.operatingHours || '08:00 - 18:00'})
               </p>
             )}
           </div>
@@ -801,9 +800,7 @@ export const ReportFoundItemModal: React.FC<ReportFoundItemModalProps> = ({
             <div className="rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/40 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
               <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <p>
-                Submitting this report places it in <Badge variant="warning" size="sm">PENDING</Badge> status.
-                To make it visible in the public catalog and receive reputation points, you must physically deliver
-                the item to the <strong>{office?.name || 'Central Security Office'}</strong>.
+                Please drop the item off at the <strong>{office?.name || 'Central Security Office'}</strong> so it can be verified and listed for the owner to claim.
               </p>
             </div>
           )}

@@ -67,7 +67,13 @@ export const PublicLostItemDetailModal: React.FC<PublicLostItemDetailModalProps>
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={item.status === 'ACTIVE' ? 'warning' : 'success'}>
-              {item.status}
+              {item.status === 'ACTIVE'
+                ? 'Active Search'
+                : item.status === 'RESOLVED'
+                  ? 'Resolved'
+                  : item.status === 'RECOVERED'
+                    ? 'Recovered'
+                    : item.status}
             </Badge>
             <Badge variant="outline">{item.categoryName || 'General'}</Badge>
           </div>

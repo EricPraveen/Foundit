@@ -234,29 +234,29 @@ export const SubmitClaimModal: React.FC<SubmitClaimModalProps> = ({
       title="Claim Found Item"
       description={
         isMode2Claim
-          ? `Submit your claim for "${itemTitle}". The University Security Team verifies ownership offline at the Security Office before releasing items.`
-          : `Submit your proof of ownership for "${itemTitle}". Authorized Security Officers will review your evidence.`
+          ? `Submit a claim for "${itemTitle}". Bring your Student ID to the Security Office to verify and collect it.`
+          : `Submit proof of ownership for "${itemTitle}" so a Security Officer can review your claim.`
       }
       size="lg"
     >
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
-        {/* Security & Privacy Invariant Notice */}
+        {/* Privacy Notice */}
         <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-4 text-xs text-emerald-950 dark:text-emerald-200">
           <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private Evidence Protection</p>
+            <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private Details Protected</p>
             <p className="mt-0.5 text-slate-600 dark:text-slate-300 leading-relaxed">
-              Your Index Number and ownership evidence are kept private and are <strong>never exposed in public listings</strong>.
+              Your Index Number and uploaded documents are kept private and never shown publicly.
               {isMode2Claim
-                ? ' Bring your physical Student ID card when visiting the Security Office for offline verification and collection.'
-                : ' They are accessible only to authorized Security Officers reviewing this claim.'}
+                ? ' Bring your Student ID card when visiting the Security Office to collect the item.'
+                : ' Only Security Officers reviewing this claim can view them.'}
             </p>
           </div>
         </div>
 
         {isMode2Claim && itemHandoverStatus === 'WITH_FINDER' && (
-          <Alert variant="warning" title="Item Currently Still with Finder">
-            Submitting this claim will notify the finder to hand the item over to the University Security Office so you can verify ownership and collect it there.
+          <Alert variant="warning" title="Still with Finder">
+            Submitting this claim will notify the finder to hand the item over to the Security Office so you can verify ownership and collect it.
           </Alert>
         )}
 

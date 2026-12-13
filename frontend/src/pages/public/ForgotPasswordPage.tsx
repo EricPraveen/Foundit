@@ -16,14 +16,13 @@ export const ForgotPasswordPage: React.FC = () => {
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Password Recovery</CardTitle>
           <CardDescription>
-            Institutional Account Access & Credential Assistance
+            Need help signing in to your university account?
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4 pt-2">
-          <Alert variant="warning" title="Self-Service Recovery Pending">
-            Online self-service password reset is currently pending backend service integration.
-            The production Spring Boot backend does not currently expose automated password reset endpoints.
+          <Alert variant="warning" title="Online Reset Unavailable">
+            Online password reset is not available right now. Please use one of the options below to reset your password.
           </Alert>
 
           <div className="rounded-xl bg-[var(--bg-secondary)]/70 border border-[var(--border-subtle)] p-4 space-y-3.5 text-xs text-[var(--text-secondary)]">
@@ -32,7 +31,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <div>
                 <p className="font-semibold text-[var(--text-primary)]">In-Person Assistance</p>
                 <p className="mt-0.5 leading-relaxed">
-                  Visit the Central Security Office with your physical University Student ID card to request an administrative password reset.
+                  Visit the Central Security Office with your Student ID card to request a password reset.
                 </p>
               </div>
             </div>
@@ -42,7 +41,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <div>
                 <p className="font-semibold text-[var(--text-primary)]">Administrative Support</p>
                 <p className="mt-0.5 leading-relaxed">
-                  Email the system administrators from your official university account to verify your identity.
+                  Email campus support from your @uom.lk university account for help recovering access.
                 </p>
               </div>
             </div>

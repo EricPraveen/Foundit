@@ -3,7 +3,6 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { PlusCircle, PackageSearch, RefreshCw, Shield, Search, X } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Alert } from '@/components/ui/Alert';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -117,16 +116,11 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
     <PageContainer>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2.5 flex-wrap mb-2">
-            <Badge variant="brand" size="sm" dot>
-              Official Custody Tracking
-            </Badge>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
             Found Items
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-            Report items you discovered on campus and track physical handover verification with the Central Security Office.
+            Report items you found on campus and track handover to the Central Security Office.
           </p>
         </div>
 
@@ -288,9 +282,9 @@ export const MyFoundReportsPage: React.FC<MyFoundReportsPageProps> = ({
                   ? `No found reports match "${searchQuery.trim()}"`
                   : activeStatusTab === 'ALL'
                   ? 'No found item reports submitted yet'
-                  : `No ${activeStatusTab.toLowerCase()} found reports`
+                  : 'No reports in this category'
               }
-              description="If you find a lost item on campus, submit a report here and bring it to the Central Security Desk. Confirmed items are matched automatically against active Lost Reports."
+              description="Found an item on campus? Submit a report here and drop it off at the Central Security Office so its owner can claim it."
               action={
                 activeStatusTab === 'ALL' ? (
                   <Button variant="primary" size="sm" onClick={handleOpenReport}>

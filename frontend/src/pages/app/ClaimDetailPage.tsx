@@ -145,8 +145,8 @@ export const ClaimDetailPage: React.FC = () => {
         </div>
         <EmptyState
           icon={<ShieldAlert className="h-10 w-10 text-rose-500" />}
-          title="Claim Not Found or Access Restricted"
-          description="This ownership claim does not exist or you do not have permission to access it. Claim evidence and claimant identity are protected against unauthorized enumeration."
+          title="Claim Not Found"
+          description="This claim does not exist or you do not have permission to view it."
           action={
             <Button
               variant="primary"
@@ -257,13 +257,13 @@ export const ClaimDetailPage: React.FC = () => {
             <div className="mt-5 rounded-2xl border border-amber-200/80 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20 p-5 text-xs text-amber-950 dark:text-amber-200 space-y-2">
               <p className="font-semibold text-sm">
                 {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
-                  ? 'Item Handed Over to Security Office — Ready for Offline Collection'
-                  : 'Item Currently Still with Finder — Handover Requested'}
+                  ? 'Ready for Security Office Collection'
+                  : 'Waiting for Finder Handover'}
               </p>
-              <p className="leading-relaxed">
+              <p className="mt-1 leading-relaxed">
                 {claim.foundItemHandoverStatus === 'SELF_CONFIRMED'
-                  ? `Visit ${claim.designatedSecurityOfficeName} with your physical University Student ID card. The Security Team verifies ownership offline before releasing the item. Once collected, click "I Have Collected My Item" above.`
-                  : `The finder has been notified to physically deliver this item to ${claim.designatedSecurityOfficeName}. Once handed over, you can collect it at the Security Office and confirm collection here.`}
+                  ? `Visit ${claim.designatedSecurityOfficeName} with your Student ID card to verify ownership and collect your item. Once collected, click "I Have Collected My Item" above.`
+                  : `The finder has been notified to drop this item off at ${claim.designatedSecurityOfficeName}. Once handed over, you can collect it there and confirm pickup here.`}
               </p>
               {canConfirmMode2Collection && (
                 <Button
@@ -516,9 +516,7 @@ export const ClaimDetailPage: React.FC = () => {
       >
         <div className="space-y-4">
           <div className="rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/70 dark:bg-amber-950/30 p-3.5 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
-            Confirming collection for <strong>{claim.foundItemTitle}</strong> marks this claim as{' '}
-            <strong>Completed</strong>, closes any competing claims as <strong>Not Fulfilled</strong>,
-            resolves your linked lost report (if any), and releases reserved reputation points to the finder.
+            Confirm only after you have received <strong>{claim.foundItemTitle}</strong> from the Security Office. This marks your claim as completed.
           </div>
 
           {collectionError && (

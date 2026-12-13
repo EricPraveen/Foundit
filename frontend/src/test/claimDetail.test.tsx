@@ -126,8 +126,8 @@ describe('ClaimDetailPage Component', () => {
 
     renderWithRouter('other-student-claim');
 
-    expect(await screen.findByText('Claim Not Found or Access Restricted')).toBeInTheDocument();
-    expect(screen.getByText(/Claim evidence and claimant identity are protected against unauthorized enumeration/i)).toBeInTheDocument();
+    expect(await screen.findByText('Claim Not Found')).toBeInTheDocument();
+    expect(screen.getByText(/This claim does not exist or you do not have permission to view it/i)).toBeInTheDocument();
   });
 
   it('triggers evidence download when clicking download button', async () => {

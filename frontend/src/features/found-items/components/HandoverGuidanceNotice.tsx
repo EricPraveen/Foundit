@@ -28,10 +28,10 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
                 Physical Handover Required for Catalog Listing
               </p>
               <p className="mt-1 text-xs text-amber-800 dark:text-amber-300/90 leading-relaxed">
-                Found reports start in <Badge variant="warning" size="sm">PENDING</Badge> status and are{' '}
-                <strong>hidden from public search</strong>. Please hand over the item to an authorized officer
-                at the {office?.name || 'Central Security Office'}{' '}
-                {office?.campusLocation ? `(${office.campusLocation})` : ''} to verify and publish it.
+                New found reports start as <Badge variant="warning" size="sm">Pending Handover</Badge> and are{' '}
+                <strong>hidden from public search</strong>. Please hand over the item at the{' '}
+                {office?.name || 'Central Security Office'}{' '}
+                {office?.campusLocation ? `(${office.campusLocation})` : ''} so it can be verified and listed.
               </p>
             </div>
           </div>
@@ -72,9 +72,9 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
               <span>Pending Handover</span>
             </div>
             <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-              When you submit a report, the item is registered in{' '}
-              <strong className="text-slate-800">PENDING_HANDOVER</strong>. It is strictly private to you and{' '}
-              <span className="font-medium text-rose-700">excluded from the public catalog</span>.
+              After you submit a report, it starts as{' '}
+              <strong className="text-slate-800">Pending Handover</strong>. Your report stays private and is{' '}
+              <span className="font-medium text-rose-700">excluded from the public catalog</span> until handover.
             </p>
           </div>
 
@@ -101,8 +101,8 @@ export const HandoverGuidanceNotice: React.FC<HandoverGuidanceNoticeProps> = ({
               <span>Published &amp; Points Awarded</span>
             </div>
             <p className="mt-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-              Once verified by an officer, the item transitions to{' '}
-              <strong className="text-emerald-700 dark:text-emerald-400">AVAILABLE</strong> in the catalog, and your reputation points
+              Once verified by an officer, the item becomes{' '}
+              <strong className="text-emerald-700 dark:text-emerald-400">Available to Claim</strong>, and your reputation points
               are awarded!
             </p>
           </div>

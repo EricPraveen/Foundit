@@ -164,7 +164,7 @@ export const PublicLayout: React.FC = () => {
                 <span className="font-bold text-sm tracking-tight">University of Moratuwa Central Security Office</span>
               </div>
               <p className="text-xs leading-relaxed text-[#9CA396] max-w-xs">
-                Central university Lost &amp; Found management platform with privacy-protected listings and Security Office custody verification.
+                University of Moratuwa Lost &amp; Found platform with privacy-first listings and Security Office verification.
               </p>
               <div className="text-[11px] text-[#6E766B]">
                 &copy; {new Date().getFullYear()} University of Moratuwa
@@ -193,11 +193,11 @@ export const PublicLayout: React.FC = () => {
                 </ul>
               </div>
               <div className="space-y-3">
-                <div className="font-semibold text-[#F5F7F2] tracking-tight">Workflows</div>
+                <div className="font-semibold text-[#F5F7F2] tracking-tight">How It Works</div>
                 <ul className="space-y-2 text-[#9CA396]">
-                  <li>Mode 1 Custody</li>
-                  <li>Mode 2 Direct Notice</li>
-                  <li>Manual Matching</li>
+                  <li>Report Lost or Found</li>
+                  <li>Match &amp; Claim Items</li>
+                  <li>Security Office Pickup</li>
                 </ul>
               </div>
               <div className="space-y-3">

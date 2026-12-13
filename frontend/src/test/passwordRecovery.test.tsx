@@ -12,7 +12,7 @@ describe('ForgotPasswordPage Component', () => {
     );
 
     expect(screen.getByText('Password Recovery')).toBeInTheDocument();
-    expect(screen.getByText(/Self-Service Recovery Pending/i)).toBeInTheDocument();
+    expect(screen.getByText(/Online Reset Unavailable/i)).toBeInTheDocument();
     expect(screen.getByText(/In-Person Assistance/i)).toBeInTheDocument();
     expect(screen.getByText(/Administrative Support/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Back to Login/i })).toBeInTheDocument();

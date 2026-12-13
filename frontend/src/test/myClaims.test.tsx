@@ -93,8 +93,8 @@ describe('ClaimsPage Component', () => {
 
     await screen.findByText('Sony WH-1000XM4 Headphones');
 
-    // Click "Under Review" filter tab
-    const pendingTab = screen.getByRole('button', { name: /Under Review/i });
+    // Click "Pending" filter tab
+    const pendingTab = screen.getByRole('button', { name: /^Pending/i });
     await user.click(pendingTab);
 
     expect(screen.getByText('Sony WH-1000XM4 Headphones')).toBeInTheDocument();

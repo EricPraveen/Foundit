@@ -139,7 +139,7 @@ describe('Browse Lost Items & Potential Matches', () => {
     });
 
     expect(screen.getAllByText('Civil Complex').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Anonymized Board')).toBeInTheDocument();
+    expect(screen.getByText(/Personal contact details stay hidden/i)).toBeInTheDocument();
 
     // Filter by search keyword
     const searchInput = screen.getByLabelText('Search lost items');
@@ -175,7 +175,7 @@ describe('Browse Lost Items & Potential Matches', () => {
     // View details modal shows notice that match is not automatic ownership proof
     await user.click(screen.getByRole('button', { name: /View Match Details/i }));
     expect(
-      await screen.findByText(/A rule-based potential match is only a suggestion and does not grant ownership/i)
+      await screen.findByText(/This is a suggested match\. Please submit a claim with your ownership details/i)
     ).toBeInTheDocument();
   });
 });

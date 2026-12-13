@@ -7,12 +7,10 @@ import {
   ChevronRight,
   RotateCcw,
   PackageSearch,
-  ShieldCheck,
   CheckCircle2,
 } from 'lucide-react';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Alert } from '@/components/ui/Alert';
@@ -93,22 +91,13 @@ export const PublicFoundItemsPage: React.FC = () => {
       {/* Editorial Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 mb-6 border-b border-[var(--border-subtle)]">
         <div>
-          <div className="flex items-center gap-2.5 flex-wrap mb-2">
-            <Badge variant="brand" size="sm" dot>
-              <ShieldCheck className="mr-1 h-3 w-3" />
-              {isMode2 ? 'Campus Found Board' : 'Verified Custody Listings'}
-            </Badge>
-            <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
-              Privacy-Protected Discovery
-            </span>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--text-primary)] leading-tight">
             Browse Found Items
           </h1>
           <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
             {isMode2
-              ? 'Explore all student-reported found items across campus—including items currently still with finders and items already handed over to the University Security Office.'
-              : 'Explore items physically verified at the Central Security Office. Finder identities, confidential storage locations, and identifying clues stay protected.'}
+              ? 'Browse items found on campus—both items still with finders and items already dropped off at the Security Office.'
+              : 'Browse found items held at the Central Security Office. Finder identities and private details stay protected.'}
           </p>
         </div>
 
@@ -140,7 +129,7 @@ export const PublicFoundItemsPage: React.FC = () => {
                     Your claim for <strong>{submittedClaim.foundItemTitle}</strong> has been submitted.
                     {submittedClaim.foundItemHandoverStatus === 'WITH_FINDER'
                       ? ' The finder has been notified to hand the item over to the University Security Office.'
-                      : ' Visit the University Security Office for offline ownership verification and confirm collection in My Claims.'}
+                      : ' Visit the University Security Office with your Student ID to verify and collect it, then confirm pickup in My Claims.'}
                   </>
                 ) : (
                   <>
@@ -216,13 +205,13 @@ export const PublicFoundItemsPage: React.FC = () => {
               }
               className="h-[42px] py-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-orange)]/40"
             >
-              <option value="">{isMode2 ? 'All Claim States' : 'All Eligible'}</option>
-              <option value="AVAILABLE">{isMode2 ? 'Unclaimed (Available)' : 'Available to Claim'}</option>
+              <option value="">{isMode2 ? 'All Statuses' : 'All Items'}</option>
+              <option value="AVAILABLE">Available to Claim</option>
               {isMode2 ? (
-                <option value="CLAIMED">Claimed</option>
+                <option value="CLAIMED">Claim Submitted</option>
               ) : (
                 <>
-                  <option value="CLAIM_PENDING">Claim Pending Review</option>
+                  <option value="CLAIM_PENDING">Claim Under Review</option>
                   <option value="RETURNED">Returned to Owner</option>
                 </>
               )}
@@ -294,11 +283,11 @@ export const PublicFoundItemsPage: React.FC = () => {
       ) : items.length === 0 ? (
         <EmptyState
           icon={<PackageSearch className="h-8 w-8" />}
-          title={isMode2 ? 'No found items match your filters' : 'No verified found items match your filters'}
+          title="No found items match your filters"
           description={
             isMode2
-              ? 'No reported found items match your current filters. Try clearing your filters or submit a Lost Item report.'
-              : 'Items appear here only after Security Officers physically receive and verify them. Try broadening your search or submit a private Lost Report.'
+              ? 'Try clearing your filters or submit a Lost Report so we can notify you if it turns up.'
+              : 'Found items appear here once verified by the Security Office. Try broadening your search or submit a Lost Report.'
           }
           action={
             <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -319,7 +308,7 @@ export const PublicFoundItemsPage: React.FC = () => {
             <span>
               Showing <strong className="text-[var(--text-primary)]">{items.length}</strong> of{' '}
               <strong className="text-[var(--text-primary)]">{pageData?.totalElements ?? items.length}</strong>{' '}
-              {isMode2 ? 'reported listings' : 'security-verified listings'}
+              found items
             </span>
           </div>
 

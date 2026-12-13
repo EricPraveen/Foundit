@@ -53,7 +53,7 @@ export const HomePage: React.FC = () => {
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
-              Report missing belongings or turned-in items across campus with anonymized listings, privacy-first matching, and physical verification through the Central Security Office.
+              Report missing belongings or found items across campus and recover them safely with verification at the Central Security Office.
             </p>
 
             <div className="flex flex-wrap items-center gap-5 pt-2">
@@ -135,15 +135,15 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
             <div className="space-y-1">
-              <div className="text-xs font-medium text-[var(--text-secondary)]">Workflow Modes</div>
+              <div className="text-xs font-medium text-[var(--text-secondary)]">Verification Desk</div>
               <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
-                2 Modes
+                Security Office
               </div>
             </div>
             <div className="space-y-1">
-              <div className="text-xs font-medium text-[var(--text-secondary)]">Private Evidence</div>
+              <div className="text-xs font-medium text-[var(--text-secondary)]">Personal Details</div>
               <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-[var(--text-primary)]">
-                100% Hidden
+                100% Private
               </div>
             </div>
             <div className="flex items-center justify-between lg:justify-end gap-4 border-t border-[var(--border-subtle)] pt-4 sm:border-t-0 sm:pt-0">
@@ -215,13 +215,13 @@ export const HomePage: React.FC = () => {
           {/* Right Narrative Column */}
           <div className="lg:col-span-5 space-y-4">
             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
-              Campus Workflow
+              Built for Students
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-[var(--text-primary)]">
-              Fast, Accountable Item Recovery
+              Fast, Safe Item Recovery
             </h2>
             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-              Whether a Security Officer verifies physical custody online or students submit directly for offline desk pickup, CampusFind tracks every handover, match, and collection cleanly.
+              Report lost or found items in minutes, get notified when something matches, and collect your belongings safely at the Security Office.
             </p>
             <div className="pt-2">
               <Link
@@ -236,18 +236,18 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Pale Frost Dual-Card Showcase Section matching reference lower split */}
+      {/* How It Works Dual-Card Showcase Section */}
       <section className="relative mx-auto max-w-editorial px-4 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-3">
             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-text)]">
-              Operating Modes
+              How It Works
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-              Two Flexible Workflows
+              Two Simple Steps
             </h2>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-              Configured centrally by University Super Admins to fit current campus Security Office staffing.
+              Report items online and verify ownership safely at the University Security Office.
             </p>
           </div>
 
@@ -256,16 +256,16 @@ export const HomePage: React.FC = () => {
             <div className="rounded-[22px] bg-[#E6EAE4] text-[#0B0E0A] p-6 sm:p-7 shadow-bento flex flex-col justify-between space-y-6">
               <div className="flex items-center justify-between">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#090B09] text-[#D4E759]">
-                  <ShieldCheck className="h-5 w-5" />
+                  <PackageCheck className="h-5 w-5" />
                 </span>
                 <span className="rounded-lg bg-[#090B09]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#0B0E0A]">
-                  Mode 1
+                  Step 1
                 </span>
               </div>
               <div className="space-y-2">
-                <h3 className="text-lg font-bold tracking-tight">Security-Managed Custody</h3>
+                <h3 className="text-lg font-bold tracking-tight">Report &amp; Discover</h3>
                 <p className="text-xs leading-relaxed text-[#3D453B]">
-                  Officers inspect physical handovers, approve private ownership evidence claims, and sign off verified student pickup.
+                  Submit a lost or found report in seconds, or browse found items with your personal details kept private.
                 </p>
               </div>
             </div>
@@ -274,16 +274,16 @@ export const HomePage: React.FC = () => {
             <div className="rounded-[22px] bg-[#E6EAE4] text-[#0B0E0A] p-6 sm:p-7 shadow-bento flex flex-col justify-between space-y-6">
               <div className="flex items-center justify-between">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#D4E759] text-[#090B09]">
-                  <PackageCheck className="h-5 w-5" />
+                  <ShieldCheck className="h-5 w-5" />
                 </span>
                 <span className="rounded-lg bg-[#090B09]/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-[#0B0E0A]">
-                  Mode 2
+                  Step 2
                 </span>
               </div>
               <div className="space-y-2">
-                <h3 className="text-lg font-bold tracking-tight">Student-Reported Collection</h3>
+                <h3 className="text-lg font-bold tracking-tight">Verify &amp; Collect</h3>
                 <p className="text-xs leading-relaxed text-[#3D453B]">
-                  Finders list items directly for public discovery while Security conducts physical ownership verification offline at the desk.
+                  Claim your item online and visit the Central Security Office with your Student ID to confirm ownership and collect it.
                 </p>
               </div>
             </div>

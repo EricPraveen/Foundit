@@ -64,20 +64,20 @@ export const DashboardPage: React.FC = () => {
       return <Badge variant="warning" size="sm">Still with Finder</Badge>;
     }
     if (handoverStatus === 'OVERDUE') {
-      return <Badge variant="danger" size="sm">Overdue (7-Day Policy)</Badge>;
+      return <Badge variant="danger" size="sm">Handover Overdue</Badge>;
     }
     if (handoverStatus === 'SELF_CONFIRMED' && status === 'AVAILABLE') {
       return <Badge variant="success" size="sm">Handed Over to Security</Badge>;
     }
     switch (status) {
       case 'AVAILABLE':
-        return <Badge variant="success" size="sm">Available at Counter</Badge>;
+        return <Badge variant="success" size="sm">Available to Claim</Badge>;
       case 'PENDING_HANDOVER':
         return <Badge variant="warning" size="sm">Handover Pending</Badge>;
       case 'CLAIM_PENDING':
-        return <Badge variant="info" size="sm">Claim Pending</Badge>;
+        return <Badge variant="info" size="sm">Claim Under Review</Badge>;
       case 'CLAIMED':
-        return <Badge variant="info" size="sm">Claimed</Badge>;
+        return <Badge variant="info" size="sm">Claim Submitted</Badge>;
       case 'COMPLETED':
       case 'RETURNED':
         return <Badge variant="default" size="sm">{status === 'COMPLETED' ? 'Completed' : 'Returned to Owner'}</Badge>;
@@ -89,7 +89,7 @@ export const DashboardPage: React.FC = () => {
   const renderLostStatusBadge = (status: string) => {
     switch (status) {
       case 'ACTIVE':
-        return <Badge variant="warning" size="sm">Searching (Active)</Badge>;
+        return <Badge variant="warning" size="sm">Active</Badge>;
       case 'RESOLVED':
       case 'RECOVERED':
         return <Badge variant="success" size="sm">Recovered</Badge>;
@@ -129,7 +129,7 @@ export const DashboardPage: React.FC = () => {
               <div className="inline-flex items-center gap-2">
                 <Badge variant="brand" size="sm" dot>Student</Badge>
                 <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-secondary)] font-medium">
-                  University of Moratuwa &bull; {isMode2 ? 'Student-Reported Collection' : 'Central Custody'}
+                  University of Moratuwa &bull; Lost &amp; Found
                 </span>
               </div>
               <Button
@@ -150,9 +150,7 @@ export const DashboardPage: React.FC = () => {
             </h1>
 
             <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-              {isMode2
-                ? 'Report found or lost items, discover matches across campus, collect your item from the University Security Office offline, and confirm pickup in CampusFind.'
-                : 'Manage your private lost reports, track items handed in at the Central Security Desk, and review potential matches verified by university custody.'}
+              Report lost or found items, check potential matches, and track your claims in one place.
             </p>
           </div>
 
@@ -386,7 +384,7 @@ export const DashboardPage: React.FC = () => {
             <div className="flex items-center justify-between gap-3 mb-5 pb-4 border-b border-[var(--border-subtle)]">
               <div>
                 <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--accent-orange)] font-semibold">
-                  Rule-Based Verification
+                  Suggested For You
                 </span>
                 <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
                   Your Potential Matches
@@ -431,7 +429,7 @@ export const DashboardPage: React.FC = () => {
                   No potential matches right now
                 </p>
                 <p className="mt-1 text-xs text-[var(--text-secondary)] max-w-md mx-auto">
-                  Keep an active Lost Report updated with clear keywords. We notify you automatically once Security Officers confirm custody of a matching item.
+                  Keep an active Lost Report updated with clear details. We will notify you when a matching item is reported.
                 </p>
               </div>
             )}
@@ -443,7 +441,7 @@ export const DashboardPage: React.FC = () => {
           <div>
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--accent-orange)] font-semibold">
-                Shared Campus Board
+                Campus Community
               </span>
               <Search className="h-4 w-4 text-[var(--text-secondary)]" />
             </div>
@@ -451,7 +449,7 @@ export const DashboardPage: React.FC = () => {
               Browse Lost Items
             </h2>
             <p className="mt-2 text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-              Spot something someone lost on campus? Browse anonymized community listings by category or location without exposing reporter privacy.
+              Found something on campus? Browse lost and found listings by category or location to help return it to its owner.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -462,7 +460,7 @@ export const DashboardPage: React.FC = () => {
                 Category &amp; Location Filters
               </span>
               <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-medium text-[var(--text-primary)]">
-                Zero Personal PII
+                Privacy Protected
               </span>
             </div>
           </div>

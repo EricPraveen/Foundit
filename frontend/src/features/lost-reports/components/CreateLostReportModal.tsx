@@ -272,18 +272,17 @@ export const CreateLostReportModal: React.FC<CreateLostReportModalProps> = ({
 
   const modalTitle = 'Report a Lost Item';
   const modalDescription =
-    'Create a private lost report. Authorized Security Officers cross-reference reported items when found items are handed over.';
+    'Submit details of your lost item. Your report stays private and helps match it when found items are turned in.';
 
   const formContent = (
       <form noValidate onSubmit={handleSubmit} className="space-y-5">
-        {/* Privacy Invariant Banner */}
+        {/* Privacy Notice */}
         <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/20 p-4 text-xs text-emerald-950 dark:text-emerald-200">
           <Lock className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private & Confidential</p>
+            <p className="font-semibold text-emerald-950 dark:text-emerald-100">Private &amp; Confidential</p>
             <p className="mt-0.5 text-slate-600 dark:text-slate-300 leading-relaxed">
-              Your lost report is visible <strong>only to you and verified Security Officers</strong>.
-              It is never shown in public listings or search results.
+              Your personal details and identifying marks are visible <strong>only to you and Security Officers</strong>.
             </p>
           </div>
         </div>

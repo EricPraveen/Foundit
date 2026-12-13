@@ -378,7 +378,7 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
     });
 
     rerender(<MyFoundReportCard report={overdueReport} onConfirmHandover={onConfirmHandover} />);
-    expect(screen.getByText('Overdue (7-Day Policy)')).toBeInTheDocument();
+    expect(screen.getByText('Handover Overdue')).toBeInTheDocument();
   });
 
   it('shows WITH_FINDER and CLAIMED items in PublicFoundItemsPage under Mode 2 and opens SubmitClaimModal cleanly', async () => {
@@ -706,7 +706,7 @@ describe('Configurable Workflow Modes (Mode 1 & Mode 2)', () => {
     );
 
     expect(
-      await screen.findByText(/Student-Reported Collection Mode \(Mode 2\) Is Active/i)
+      await screen.findByText(/Direct Student Reporting Is Active/i)
     ).toBeInTheDocument();
   });
 });

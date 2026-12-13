@@ -97,8 +97,8 @@ describe('LostReportDetailPage Component', () => {
 
     renderWithRouter('unauthorized-id');
 
-    expect(await screen.findByText('Report Not Found or Access Restricted')).toBeInTheDocument();
-    expect(screen.getByText(/To protect student privacy, lost reports are strictly restricted/i)).toBeInTheDocument();
+    expect(await screen.findByText('Report Not Found')).toBeInTheDocument();
+    expect(screen.getByText(/This lost report does not exist or you do not have permission to view it/i)).toBeInTheDocument();
   });
 
   it('navigates back to lost reports list when clicking return button', async () => {

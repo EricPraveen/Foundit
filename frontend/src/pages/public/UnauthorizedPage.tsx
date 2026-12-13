@@ -15,13 +15,13 @@ export const UnauthorizedPage: React.FC = () => {
           </div>
           <CardTitle className="text-2xl text-slate-900 dark:text-white">403 — Access Restricted</CardTitle>
           <CardDescription className="dark:text-slate-400">
-            You do not have the required role or authorization to access this area of CampusFind.
+            You do not have permission to access this page.
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-2">
           <div className="rounded-2xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200/70 dark:border-rose-900/40 p-4 text-xs text-rose-800 dark:text-rose-300 leading-relaxed">
-            Operations under Security Office or Super Admin governance require designated university staff privileges.
-            If you believe this is an error, please contact the Central Security Office or the system administrator.
+            This section is restricted to authorized university staff.
+            If you think this is a mistake, contact the Central Security Office.
           </div>
         </CardContent>
         <CardFooter className="flex flex-col sm:flex-row gap-3 pt-3">

@@ -200,7 +200,11 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
               </p>
               <div className="mt-3 flex justify-center">
                 <Badge variant={createdMatch.matchStatus === 'AWAITING_HANDOVER' ? 'warning' : 'success'}>
-                  {createdMatch.matchStatus.replace(/_/g, ' ')}
+                  {createdMatch.matchStatus === 'AWAITING_HANDOVER'
+                    ? 'Waiting for Handover'
+                    : createdMatch.matchStatus === 'READY_FOR_OWNER_REVIEW'
+                      ? 'Owner Notified'
+                      : 'Submitted'}
                 </Badge>
               </div>
             </div>
@@ -223,13 +227,13 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
               variant="info"
               title={
                 isMode2Lost
-                  ? 'Security Office Offline Collection Notice'
-                  : 'Handover Verification Required Before Notification'
+                  ? 'Security Office Collection'
+                  : 'Handover Verification Required'
               }
             >
               {isMode2Lost
-                ? 'Matching a report never reveals personal identities. The Lost Report owner will be notified so they can submit a claim and collect the item from the University Security Office.'
-                : 'Matching a report never reveals personal identities or grants automatic ownership. If your Found Item is not yet verified in custody, the Lost Report owner is notified only after the Security Officer confirms physical handover.'}
+                ? 'Personal identities stay hidden. The owner will be notified so they can submit a claim and collect the item at the University Security Office.'
+                : 'Personal identities stay hidden. If your Found Item is not yet at the Security Office, the owner is notified once an officer confirms handover.'}
             </Alert>
 
             {loadError && <Alert variant="danger">{loadError}</Alert>}
@@ -344,9 +348,7 @@ export const LinkFoundItemModal: React.FC<LinkFoundItemModalProps> = ({
                   <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
                     {alreadyLinkedReports.length > 0
                       ? `Already linked: ${alreadyLinkedReports.map((r) => r.title).join(', ')}. If you found another item, submit a new Found Item report below.`
-                      : isMode2Lost
-                        ? 'You do not have an unlinked Found Item report in Student-Reported Collection mode yet. Create one now — we will keep this Lost Item selected and link them.'
-                        : 'You do not have an unlinked Pending Handover or Available Found Item report yet. Create one now — we will keep this Lost Item selected and automatically link them.'}
+                      : 'You do not have an unlinked Found Item report yet. Create one now — we will keep this Lost Item selected and automatically link them.'}
                   </p>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 pt-2">

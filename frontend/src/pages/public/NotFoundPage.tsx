@@ -15,18 +15,18 @@ export const NotFoundPage: React.FC = () => {
           </div>
           <CardTitle className="text-2xl text-slate-900 dark:text-white">404 — Page Not Found</CardTitle>
           <CardDescription className="dark:text-slate-400">
-            The page or resource you are looking for does not exist or may have been relocated.
+            The page you are looking for does not exist or may have moved.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Please check the URL in your address bar or return to the CampusFind homepage.
+            Check the web address or go back to the CampusFind homepage.
           </p>
         </CardContent>
         <CardFooter>
           <Link to={ROUTES.PUBLIC.HOME} className="w-full">
             <Button variant="primary" size="sm" className="w-full shadow-fern-md" leftIcon={<Home className="h-4 w-4" />}>
-              Return to Safety
+              Back to Home
             </Button>
           </Link>
         </CardFooter>

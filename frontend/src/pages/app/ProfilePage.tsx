@@ -147,7 +147,7 @@ export const ProfilePage: React.FC = () => {
           Student Profile & Reputation
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Manage your student identity details and review verified reputation point provenance.
+          Update your contact details and view your reward points history.
         </p>
       </div>
 
@@ -164,7 +164,7 @@ export const ProfilePage: React.FC = () => {
       {/* Save Success Alert */}
       {saveSuccess && (
         <Alert variant="success" title="Profile updated successfully" className="mb-6">
-          Your student profile details have been saved and synchronized across the platform.
+          Your profile details have been saved.
         </Alert>
       )}
 
@@ -253,7 +253,7 @@ export const ProfilePage: React.FC = () => {
                       </Badge>
                     </div>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
-                      Institutional email domain cannot be modified.
+                      University email cannot be changed.
                     </p>
                   </div>
 
@@ -384,11 +384,11 @@ export const ProfilePage: React.FC = () => {
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg">Reputation Points Ledger</CardTitle>
+                  <CardTitle className="text-lg">Reputation Points</CardTitle>
                   <CardDescription>
                     {isMode2
-                      ? 'Points are reserved upon self-confirmed Security Office handover and credited once the owner confirms collection'
-                      : 'Auditable points awarded by the Central Security Office for handovers and returns'}
+                      ? 'Points are reserved after Security Office handover and credited once the owner confirms collection.'
+                      : 'Points awarded for handing over found items and returning belongings to owners.'}
                   </CardDescription>
                 </div>
               </div>
@@ -535,17 +535,14 @@ export const ProfilePage: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* 3. Strict Student Privacy Notice */}
+        {/* 3. Student Privacy Notice */}
         <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 p-5 text-xs text-slate-600 dark:text-slate-400 space-y-1.5 shadow-sm">
           <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-fern-600 dark:text-fern-400" />
-            <span>Institutional Identity & Privacy Protection</span>
+            <span>Your Privacy</span>
           </p>
           <p className="leading-relaxed">
-            Your sensitive university identity documents (such as Student ID card photos and Index
-            Numbers) are encrypted and isolated in compliance with university privacy policies. They
-            are accessible only to authorized Security Officers during in-person claim verification
-            and are never exposed publicly or across other students' accounts.
+            Your Student ID photos and Index Number are kept private. Only authorized Security Officers can view them when verifying a claim, and they are never shown to other students.
           </p>
         </div>
       </div>
